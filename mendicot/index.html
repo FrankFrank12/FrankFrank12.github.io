@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2f7f6c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Mendicot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1b1b1b;
+    --orange:#f5a01a;
+    --blue:#1f93ff;
+    --red:#ff4545;
+    --teamA:#3d7fd6;
+    --teamB:#d6743d;
+    --gold:#ffd34d;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{
+    margin:0; height:100%; overflow:hidden; background:#2c7a68;
+    font-family:'Pixelify Sans','Segoe UI',system-ui,sans-serif;
+    user-select:none; -webkit-user-select:none; touch-action:manipulation; overscroll-behavior:none;
+  }
+  #bg{ position:fixed; inset:0; width:100%; height:100%; display:block; filter:blur(.7px); transform:scale(1.02); }
+  #stage{ position:absolute; left:0; top:0; width:857px; height:387px; transform-origin:0 0; }
+  .abs{ position:absolute; }
+
+  /* ---------- panels ---------- */
+  .panel{
+    position:absolute; background:rgba(52,66,70,.93);
+    border:3px solid #8a9ba0; border-radius:8px; box-shadow:0 3px 0 rgba(0,0,0,.5);
+  }
+  #tens{ left:10px; top:14px; width:202px; height:73px; padding:3px; display:flex; gap:3px; }
+  #hands{ left:698px; top:10px; width:146px; height:82px; padding:3px 10px; color:#fff; font-size:12px; line-height:1.38; }
+  #hands .h{ color:var(--orange); }
+  #hands .r{ display:flex; justify-content:space-between; }
+  #hands .o{ color:var(--orange); }
+  #joker{
+    left:227px; top:18px; width:44px; height:65px; border-radius:6px; border:3px solid #2b3234;
+    background:#5d6669; color:#fff; font-size:10px; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 3px 0 rgba(0,0,0,.45);
+  }
+  #joker .card{ position:relative; width:44px; height:65px; border-radius:4px; }
+  #jokerCap{ left:216px; top:88px; width:66px; text-align:center; font-size:9px; color:#fff; text-shadow:0 1px 0 #000; }
+
+  /* ---------- cards ---------- */
+  svg.suit{ width:1em; height:1em; fill:currentColor; display:block; }
+  .card{
+    position:absolute; width:56px; height:80px; background:#fdfdfd; border:2px solid #1d1d1d; border-radius:6px;
+    font-size:14px; line-height:1; overflow:hidden; box-shadow:0 2px 0 rgba(0,0,0,.35);
+  }
+  .card.red{ color:#d92b2f; } .card.black{ color:#1d1d1d; }
+  .card .tl, .card .br{ position:absolute; display:flex; flex-direction:column; align-items:center; }
+  .card .tl{ left:4px; top:3px; }
+  .card .br{ right:4px; bottom:3px; transform:rotate(180deg); }
+  .card .rk{ font-weight:600; }
+  .card .tl svg.suit, .card .br svg.suit{ width:.8em; height:.8em; margin-top:1px; }
+  .card .mid{ position:absolute; left:50%; top:50%; transform:translate(-50%,-42%); }
+  .card .mid svg.suit{ width:2.2em; height:2.2em; }
+  .card.sm{ width:46px; height:65px; font-size:12px; }
+  .card.sm.tenonly .tl svg.suit, .card.sm.tenonly .br svg.suit{ display:none; }
+  .card.static{ position:relative; flex:0 0 auto; }
+  .card.back{
+    border:3px solid #e8f8ff;
+    background-color:#2fb4f2;
+    background-image:
+      repeating-linear-gradient(45deg,rgba(255,255,255,.55) 0 1.5px,transparent 1.5px 7px),
+      repeating-linear-gradient(-45deg,rgba(255,255,255,.55) 0 1.5px,transparent 1.5px 7px),
+      radial-gradient(ellipse at center,rgba(12,70,130,.0) 0 40%,rgba(12,70,130,.35) 100%);
+    box-shadow:0 0 0 2px var(--ink), 0 0 9px rgba(111,214,255,.85);
+  }
+  .card.back .tl,.card.back .mid,.card.back .br{ display:none; }
+  .card.teamA{ border-color:var(--teamA); box-shadow:0 0 0 1px var(--ink), 0 0 9px var(--teamA); }
+  .card.teamB{ border-color:var(--teamB); box-shadow:0 0 0 1px var(--ink), 0 0 9px var(--teamB); }
+  .card.jokerRev{ border-color:var(--gold); box-shadow:0 0 0 1px var(--ink), 0 0 9px var(--gold); }
+  .card.dim{ filter:grayscale(.85) brightness(.62); }
+  .card.selected{ box-shadow:0 0 0 2px #4fd1ff, 0 6px 10px rgba(0,0,0,.55); }
+  .card.indicated{ box-shadow:0 0 0 3px #ff4545, 0 0 14px 3px #ff4545; animation:shake .35s; }
+  .card.holo::before{
+    content:""; position:absolute; inset:-60%; pointer-events:none; mix-blend-mode:overlay;
+    background:linear-gradient(120deg,transparent 25%,rgba(255,255,255,.7) 38%,rgba(255,80,180,.55) 46%,rgba(80,200,255,.55) 54%,transparent 70%);
+    animation:holo 2.6s ease-in-out infinite;
+  }
+  @keyframes holo{ 0%,100%{ transform:translate(-25%,-25%);} 50%{ transform:translate(20%,20%);} }
+  @keyframes shake{ 0%,100%{ margin-left:0;} 25%{ margin-left:-3px;} 75%{ margin-left:3px;} }
+  @keyframes cardIn{ from{ opacity:0; margin-top:26px; } to{ opacity:1; margin-top:0; } }
+  #hand .card{ transition:transform .16s ease, left .2s ease, top .2s ease; cursor:pointer; animation:cardIn .22s ease both; }
+  #hand .card.flat{ animation:none; }
+  #play .card{ transition:left .38s cubic-bezier(.2,.8,.2,1), top .38s cubic-bezier(.2,.8,.2,1), transform .38s cubic-bezier(.2,.8,.2,1), opacity .35s; }
+
+  /* ---------- avatars ---------- */
+  .avatar{
+    width:70px; height:95px; border-radius:8px; background:#3b474a; border:3px solid #596a6d;
+    box-shadow:0 3px 0 rgba(0,0,0,.5);
+  }
+  .avatar.A{ border-color:var(--teamA); } .avatar.B{ border-color:var(--teamB); }
+  .avatar.active{ box-shadow:0 0 0 3px var(--gold), 0 0 16px var(--gold); animation:bob 1s ease-in-out infinite; }
+  @keyframes bob{ 50%{ transform:translateY(-3px);} }
+  .pname{ width:110px; text-align:center; color:#fff; font-size:11px; text-shadow:0 1px 0 #000,0 0 3px #000; margin-left:-20px; }
+  .badge{ width:50px; height:38px; }
+  .badge .card{ position:absolute; left:50%; top:50%; margin:-32px 0 0 -23px; transform:rotate(90deg); }
+  .badge b{
+    position:absolute; left:0; right:0; top:50%; margin-top:-8px; text-align:center; z-index:2;
+    color:#fff; font-size:13px; font-weight:600; text-shadow:0 1px 0 #000,0 0 3px #000,1px 0 0 #000,-1px 0 0 #000;
+  }
+  .star{ width:22px; height:22px; filter:drop-shadow(0 1px 0 #000); display:none; }
+  .star.on{ display:block; }
+
+  /* ---------- buttons ---------- */
+  button{ font-family:inherit; }
+  .btn{
+    position:absolute; border:3px solid var(--ink); border-radius:7px; color:#fff; font-size:13px; padding:0;
+    box-shadow:0 4px 0 var(--ink); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px;
+  }
+  .btn:active:not(:disabled){ transform:translateY(3px); box-shadow:0 1px 0 var(--ink); }
+  .btn:disabled{ opacity:.5; cursor:default; }
+  #bRank,#bSuit{ top:347px; width:42px; height:27px; background:var(--orange); font-size:11px; }
+  #bRank{ left:113px; } #bSuit{ left:162px; }
+  .sortOn{ outline:2px solid #fff; outline-offset:1px; }
+  #bPlay{ left:654px; top:291px; width:76px; height:32px; background:var(--blue); }
+  #bTeach{ left:654px; top:337px; width:76px; height:32px; background:var(--red); }
+  #bReveal{ left:640px; top:247px; width:104px; height:32px; background:#ffcb2e; color:#3a2a00; display:none; font-size:12px; }
+  #bChat{ left:778px; top:337px; width:40px; height:40px; border-radius:50%; background:#565f62; }
+  #bChat svg{ width:20px; height:20px; fill:#fff; }
+
+  #tag{
+    left:14px; top:296px; min-width:92px; padding:4px 9px; font-size:11px; color:#fff; border-radius:6px;
+    background:rgba(40,52,55,.92); border:2px solid #6b7c80; box-shadow:0 2px 0 rgba(0,0,0,.45);
+  }
+  #tag.mine{ border-color:var(--gold); box-shadow:0 0 12px var(--gold); color:var(--gold); }
+  #log{
+    left:222px; top:112px; width:158px; padding:5px 8px; font-size:11px; line-height:1.3; color:#fff;
+    background:rgba(30,44,46,.7); border-radius:6px; min-height:26px; text-shadow:0 1px 0 #000;
+  }
+  .chip{
+    position:absolute; left:528px; width:150px; height:21px; font-size:10px; color:#fff; border:2px solid rgba(0,0,0,.6);
+    border-radius:5px; background:rgba(25,35,37,.72); cursor:pointer; padding:0;
+  }
+  .chip.on{ background:rgba(34,140,90,.9); }
+
+  .float{
+    position:absolute; left:428px; top:150px; transform:translate(-50%,-50%); color:var(--gold); font-size:18px; font-weight:600;
+    text-shadow:2px 2px 0 #000,-1px -1px 0 #000; white-space:nowrap; pointer-events:none; z-index:60;
+    animation:floatUp 1.1s ease-out forwards;
+  }
+  @keyframes floatUp{ 0%{opacity:0; transform:translate(-50%,-50%) scale(.5);} 22%{opacity:1; transform:translate(-50%,-50%) scale(1.25);} 100%{opacity:0; transform:translate(-50%,-150%) scale(1);} }
+  @keyframes pop{ 35%{ transform:scale(1.5);} }
+  .pop{ display:inline-block; animation:pop .4s cubic-bezier(.3,1.6,.4,1); }
+
+  #toast{
+    left:428px; top:262px; transform:translate(-50%,0); padding:5px 12px; border-radius:14px; font-size:11px; z-index:70;
+    background:rgba(255,211,77,.97); color:#1b1b1b; opacity:0; transition:opacity .25s; pointer-events:none; white-space:nowrap;
+  }
+  #toast.show{ opacity:1; }
+
+  #overlay{
+    inset:0; z-index:80; display:flex; align-items:center; justify-content:center; background:rgba(10,25,22,.55);
+  }
+  #overlay .box{
+    background:#34464a; border:4px solid var(--ink); border-radius:14px; box-shadow:0 7px 0 var(--ink);
+    padding:18px 34px 22px; text-align:center; color:#fff; min-width:300px;
+  }
+  #overlay h1{ margin:0 0 6px; font-size:30px; color:var(--orange); letter-spacing:3px; font-weight:600; }
+  #overlay p{ margin:0 0 14px; font-size:12px; line-height:1.4; color:#dfe9ea; }
+  #overlay button{
+    border:3px solid var(--ink); border-radius:9px; background:var(--orange); color:#fff; font-size:16px; padding:8px 28px;
+    box-shadow:0 4px 0 var(--ink); cursor:pointer;
+  }
+  #overlay button:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--ink); }
+
+  #rotate{
+    position:fixed; inset:0; z-index:999; display:none; align-items:center; justify-content:center; text-align:center;
+    background:#1f4a40; color:#fff; font-size:18px; padding:30px;
+  }
+  @media (orientation:portrait){ #rotate{ display:flex; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="s-spade" viewBox="0 0 24 24"><path d="M12 2C9 6.5 3 9.5 3 14.5a4.6 4.6 0 0 0 8 3.1C10.8 19.8 10 21 8.5 22h7c-1.5-1-2.3-2.2-2.5-4.4a4.6 4.6 0 0 0 8-3.1C21 9.5 15 6.5 12 2z"/></symbol>
+    <symbol id="s-heart" viewBox="0 0 24 24"><path d="M12 21.5C5 16 2.5 12.6 2.5 8.8A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 9.5 2.2c0 3.800-2.500 7.200-9.500 12.700z"/></symbol>
+    <symbol id="s-diamond" viewBox="0 0 24 24"><path d="M12 1.5 20 12l-8 10.500L4 12z"/></symbol>
+    <symbol id="s-club" viewBox="0 0 24 24"><circle cx="12" cy="7.2" r="4.6"/><circle cx="6.8" cy="14" r="4.6"/><circle cx="17.2" cy="14" r="4.6"/><path d="M12 11c0 6-1 9-3.500 11.500h7C13 20 12 17 12 11z"/></symbol>
+    <symbol id="s-star" viewBox="0 0 24 24"><path d="m12 1.500 3.200 6.800 7.300.9-5.400 5.100 1.400 7.300L12 17.900 5.500 21.600l1.400-7.300L1.500 9.200l7.300-.9z" fill="#ffd34d" stroke="#1b1b1b" stroke-width="1.600" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<canvas id="bg"></canvas>
+
+<div id="stage">
+  <!-- top-left: tens + joker -->
+  <div id="tens" class="panel"></div>
+  <div id="joker" class="abs"><span>JOKER</span></div>
+  <div id="jokerCap" class="abs"></div>
+
+  <!-- top-right: hands -->
+  <div id="hands" class="panel">
+    <div class="h">Hands</div>
+    <div class="r"><span>Your team:</span><span id="hwA">0</span></div>
+    <div class="r"><span>Enemy team:</span><span id="hwB">0</span></div>
+    <div class="r"><span>Round:</span><span><span class="o" id="rd">0</span>/13</span></div>
+  </div>
+
+  <!-- avatars -->
+  <div id="av-top" class="abs avatar A" style="left:394px;top:10px"></div>
+  <svg id="st-top" class="abs star" style="left:452px;top:1px"><use href="#s-star"/></svg>
+  <div class="abs pname" id="nm-top" style="left:374px;top:109px">Partner</div>
+  <div id="bd-top" class="abs badge" style="left:462px;top:58px"></div>
+
+  <div id="av-left" class="abs avatar B" style="left:58px;top:130px"></div>
+  <svg id="st-left" class="abs star" style="left:116px;top:121px"><use href="#s-star"/></svg>
+  <div class="abs pname" id="nm-left" style="left:38px;top:229px">West</div>
+  <div id="bd-left" class="abs badge" style="left:127px;top:177px"></div>
+
+  <div id="av-right" class="abs avatar B" style="left:752px;top:130px"></div>
+  <svg id="st-right" class="abs star" style="left:810px;top:121px"><use href="#s-star"/></svg>
+  <div class="abs pname" id="nm-right" style="left:732px;top:229px">East</div>
+  <div id="bd-right" class="abs badge" style="left:706px;top:175px"></div>
+
+  <div id="play" class="abs" style="left:0;top:0;width:857px;height:387px;z-index:5;pointer-events:none"></div>
+  <div id="hand" class="abs" style="left:0;top:0;width:857px;height:387px;z-index:6"></div>
+
+  <div id="tag" class="abs">—</div>
+  <div id="log" class="abs">Press Deal to start.</div>
+
+  <button id="bRank" class="btn">Rank</button>
+  <button id="bSuit" class="btn sortOn">Suit</button>
+  <button id="bReveal" class="btn">Reveal Joker?</button>
+  <button id="bPlay" class="btn" disabled>Play Card</button>
+  <button id="bTeach" class="btn" disabled>🔥 Teach</button>
+  <button id="bChat" class="btn" aria-label="Chat"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></button>
+
+  <!-- test controls -->
+  <button id="cMode" class="chip" style="top:12px">Mode: solo vs dummies</button>
+  <button id="cAuto" class="chip" style="top:37px">Auto-play all: OFF</button>
+  <button id="cDeal" class="chip" style="top:62px">New deal</button>
+
+  <div id="toast" class="abs"></div>
+  <div id="overlay" class="abs">
+    <div class="box">
+      <h1 id="ovT">MENDICOT</h1>
+      <p id="ovP">4 players &middot; 2 teams &middot; one hidden Joker</p>
+      <button id="ovB">Deal</button>
+    </div>
+  </div>
+</div>
+
+<div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
+
+<script>
+/* =========================================================
+   Swirl background (port of the look of Balatro's paint shader)
+   ========================================================= */
+(function(){
+  const cv = document.getElementById('bg'), W = 192, H = 108;
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H);
+  const C1=[66,164,140], C2=[136,222,192], C3=[40,114,96];
+  const contrast=2.4, spinAmount=0.35, len=Math.hypot(W,H);
+  function frame(ms){
+    const t = ms/1000, d = img.data;
+    const spin = 302.2 + t*0.03;
+    let p = 0;
+    for(let y=0;y<H;y++){
+      for(let x=0;x<W;x++){
+        let ux=(x-0.5*W)/len, uy=(y-0.5*H)/len;
+        const ul=Math.hypot(ux,uy);
+        const ang=Math.atan2(uy,ux)+spin-20*(spinAmount*ul+(1-spinAmount));
+        ux=ul*Math.cos(ang); uy=ul*Math.sin(ang);
+        ux*=30; uy*=30;
+        const sp=t*2;
+        let vx=ux+uy, vy=ux+uy;
+        for(let i=0;i<5;i++){
+          const s=Math.sin(Math.max(ux,uy));
+          vx+=s+ux; vy+=s+uy;
+          ux+=0.5*Math.cos(5.1123314+0.353*vy+sp*0.131121);
+          uy+=0.5*Math.sin(vx-0.113*sp);
+          const k=Math.cos(ux+uy)-Math.sin(ux*0.711-uy);
+          ux-=k; uy-=k;
+        }
+        const cm=0.25*contrast+0.5*spinAmount+1.2;
+        const pr=Math.min(2,Math.max(0,Math.hypot(ux,uy)*0.035*cm));
+        const c1p=Math.max(0,1-cm*Math.abs(1-pr)), c2p=Math.max(0,1-cm*Math.abs(pr)), c3p=1-Math.min(1,c1p+c2p);
+        const a=0.3/contrast, b=1-a;
+        for(let c=0;c<3;c++) d[p+c]=a*C1[c]+b*(C1[c]*c1p+C2[c]*c2p+C3[c]*c3p);
+        d[p+3]=255; p+=4;
+      }
+    }
+    ctx.putImageData(img,0,0);
+  }
+  let last=0;
+  function loop(ms){ if(ms-last>100){ last=ms; frame(ms); } requestAnimationFrame(loop); }
+  frame(0); requestAnimationFrame(loop);
+})();
+
+/* =========================================================
+   Stage scaling (design size 857 x 387, landscape phone)
+   ========================================================= */
+const stage = document.getElementById('stage');
+let scale = 1;
+function fit(){
+  scale = Math.min(innerWidth/857, innerHeight/387);
+  stage.style.transform = `translate(${(innerWidth-857*scale)/2}px,${(innerHeight-387*scale)/2}px) scale(${scale})`;
+}
+addEventListener('resize', fit); fit();
+
+/* =========================================================
+   Game data
+   ========================================================= */
+const SUITS=[{sym:'♠',color:'black'},{sym:'♥',color:'red'},{sym:'♣',color:'black'},{sym:'♦',color:'red'}];
+const SUIT_ID={'♠':'spade','♥':'heart','♣':'club','♦':'diamond'};
+const RANKS=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const rv = r => RANKS.indexOf(r);
+const seatOrder=['bottom','left','top','right'];
+const TEAM={bottom:'A',top:'A',left:'B',right:'B'};
+const seatName={bottom:'South',left:'West',top:'Partner',right:'East'};
+const AV = {top:{x:429,y:57}, left:{x:93,y:177}, right:{x:787,y:177}, bottom:{x:428,y:336}};
+const BD = {top:{x:487,y:77}, left:{x:151,y:196}, right:{x:731,y:194}};
+const SLOT = {top:{x:430,y:168,r:0}, left:{x:348,y:195,r:90}, right:{x:488,y:190,r:-90}, bottom:{x:408,y:218,r:0}};
+
+let hands={bottom:[],left:[],top:[],right:[]};
+let jokerCard=null, jokerRevealed=false, ultimateSuit=null, twelveSeat=null;
+let currentTurn=null, trick=[], ledSuit=null, trickNo=1;
+let handsWon={A:0,B:0}, tensCap={A:[],B:[]};
+let gameActive=false, busy=false, autoAll=false, hotseat=false, sortMode='suit';
+let gen=0;
+let viewSeat='bottom', renderedSeat=null, viewDirty=true, selectedId=null, botTimer=null;
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+const handEl=$('hand'), playEl=$('play');
+
+/* ---------- helpers ---------- */
+const svgSuit = s => `<svg class="suit" viewBox="0 0 24 24"><use href="#s-${SUIT_ID[s]}"/></svg>`;
+function buildDeck(){ const d=[]; for(const s of SUITS) for(const r of RANKS) d.push({rank:r,suit:s.sym,color:s.color,id:r+s.sym}); return d; }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function sortHand(cards,mode){
+  return cards.slice().sort((a,b)=>{
+    if(mode==='rank'){ return rv(a.rank)-rv(b.rank) || a.suit.localeCompare(b.suit); }
+    return a.suit.localeCompare(b.suit) || rv(a.rank)-rv(b.rank);
+  });
+}
+function cardEl(card, sm){
+  const el=document.createElement('div');
+  el.className='card '+card.color+(sm?' sm':'');
+  el.dataset.id=card.id;
+  el.innerHTML=`<div class="tl"><span class="rk">${card.rank}</span>${svgSuit(card.suit)}</div><div class="mid">${svgSuit(card.suit)}</div><div class="br"><span class="rk">${card.rank}</span>${svgSuit(card.suit)}</div>`;
+  if(jokerRevealed && ((jokerCard&&card.id===jokerCard.id)||card.suit===ultimateSuit)) el.classList.add('holo');
+  return el;
+}
+function backEl(extra){ const el=document.createElement('div'); el.className='card back '+(extra||''); return el; }
+function log(m){ $('log').textContent=m; }
+let toastT; function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2300); }
+function popEl(el){ el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+function botControlled(seat){ return autoAll || (!hotseat && seat!=='bottom'); }
+
+/* ---------- rules ---------- */
+function legalMoves(seat){
+  if(trick.length===0) return hands[seat].slice();
+  const m=hands[seat].filter(c=>c.suit===ledSuit);
+  return m.length?m:hands[seat].slice();
+}
+function canReveal(seat){
+  if(!gameActive||busy||jokerRevealed||seat===twelveSeat||trick.length===0) return false;
+  return hands[seat].length>0 && !hands[seat].some(c=>c.suit===ledSuit);
+}
+
+/* ---------- rendering: stats ---------- */
+function renderStats(){
+  const a=$('hwA'), b=$('hwB'), r=$('rd');
+  if(a.textContent!=handsWon.A){ a.textContent=handsWon.A; popEl(a); }
+  if(b.textContent!=handsWon.B){ b.textContent=handsWon.B; popEl(b); }
+  r.textContent=Math.min(trickNo,13);
+  renderTens();
+}
+function renderTens(){
+  const box=$('tens'); box.innerHTML='';
+  for(const s of SUITS){
+    const capA=tensCap.A.includes(s.sym), capB=tensCap.B.includes(s.sym);
+    let el;
+    if(capA||capB){
+      el=cardEl({rank:'10',suit:s.sym,color:s.color,id:'10'+s.sym},true);
+      el.classList.add('static','tenonly',capA?'teamA':'teamB');
+    } else { el=backEl('sm static'); }
+    box.appendChild(el);
+  }
+  const j=$('joker'), cap=$('jokerCap');
+  if(jokerRevealed){
+    j.innerHTML=''; const el=cardEl(jokerCard,true); el.classList.add('static','jokerRev'); j.style.border='none'; j.style.background='none'; j.appendChild(el);
+    cap.innerHTML='ULTIMATE '+svgSuit(ultimateSuit).replace('class="suit"','class="suit" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-2px"');
+    cap.style.color = jokerCard.color==='red' ? '#ff8a8a' : '#fff';
+  } else { j.innerHTML='<span>JOKER</span>'; j.style.border=''; j.style.background=''; cap.textContent=''; }
+}
+function renderBadges(){
+  for(const s of ['top','left','right']){
+    const b=$('bd-'+s); b.innerHTML='';
+    const c=backEl('sm'); b.appendChild(c);
+    const n=document.createElement('b'); n.textContent=hands[s].length||''; b.appendChild(n);
+  }
+}
+function renderStars(){
+  for(const s of ['top','left','right']) $('st-'+s).classList.toggle('on', s===twelveSeat && gameActive);
+}
+
+/* ---------- rendering: bottom hand ---------- */
+function layoutHand(anim){
+  const els=[...handEl.children], n=els.length; if(!n) return;
+  const sp=Math.min(36,(420-56)/Math.max(n-1,1)), mid=(n-1)/2;
+  els.forEach((el,i)=>{
+    const d=i-mid, x=428-28+d*sp, y=296+Math.abs(d)*Math.abs(d)*0.1, r=d*0.8;
+    el.style.left=x+'px'; el.style.top=y+'px'; el._r=r;
+    el.style.zIndex=i;
+    el.classList.toggle('flat',!anim);
+    if(anim) el.style.animationDelay=(i*12)+'ms';
+    applyTransform(el);
+  });
+}
+function applyTransform(el){ el.style.transform=`translateY(${el.classList.contains('selected')?-24:0}px) rotate(${el._r||0}deg)`; }
+function renderBottom(){
+  handEl.innerHTML=''; selectedId=null; updateButtons();
+  const seat=viewSeat;
+  for(const c of sortHand(hands[seat],sortMode)){
+    const el=cardEl(c,false);
+    el.addEventListener('click',()=>onCardClick(c.id));
+    handEl.appendChild(el);
+  }
+  renderedSeat=seat; viewDirty=false;
+  layoutHand(true); updateLegality();
+}
+function updateLegality(){
+  const mine = gameActive && !busy && viewSeat===currentTurn && !botControlled(currentTurn);
+  const legal = mine ? legalMoves(viewSeat).map(c=>c.id) : null;
+  [...handEl.children].forEach(el=>el.classList.toggle('dim', !!legal && !legal.includes(el.dataset.id)));
+}
+function updateButtons(){
+  const mine = gameActive && !busy && viewSeat===currentTurn && !botControlled(currentTurn);
+  $('bPlay').disabled=$('bTeach').disabled=!(mine&&selectedId);
+  $('bReveal').style.display = (mine && canReveal(currentTurn)) ? 'flex' : 'none';
+}
+function updateTag(){
+  const t=$('tag'); let txt='—', mine=false;
+  if(gameActive){
+    const star = viewSeat===twelveSeat ? ' ★' : '';
+    if(botControlled(currentTurn) && !autoAll){ txt=`${seatName[currentTurn]} is thinking…`; }
+    else if(autoAll){ txt=`Auto: ${seatName[currentTurn]}'s turn`; }
+    else if(hotseat){ txt=`${seatName[currentTurn]}'s turn${star}`; mine=true; }
+    else { txt=`Your turn${star}`; mine=true; }
+    if(!botControlled(currentTurn) && viewSeat!==currentTurn) mine=false;
+  }
+  t.textContent=txt; t.classList.toggle('mine',mine);
+}
+function updateActive(){
+  for(const s of ['top','left','right']) $('av-'+s).classList.toggle('active', gameActive && currentTurn===s);
+}
+function syncUI(bot=true){
+  viewSeat = hotseat ? (currentTurn||'bottom') : 'bottom';
+  if(viewSeat!==renderedSeat || viewDirty) renderBottom();
+  renderBadges(); renderStars(); updateActive(); updateLegality(); updateButtons(); updateTag();
+  if(bot) maybeBot();
+}
+
+/* ---------- interaction ---------- */
+function onCardClick(id){
+  if(!gameActive||busy||viewSeat!==currentTurn||botControlled(currentTurn)) return;
+  if(!legalMoves(viewSeat).some(c=>c.id===id)) return;
+  const prev=selectedId && [...handEl.children].find(e=>e.dataset.id===selectedId);
+  if(prev){ prev.classList.remove('selected'); applyTransform(prev); }
+  if(selectedId===id){ selectedId=null; }
+  else { selectedId=id; const el=[...handEl.children].find(e=>e.dataset.id===id); el.classList.add('selected'); applyTransform(el); }
+  updateButtons();
+}
+function playSelected(ind){
+  if(!selectedId||busy||!gameActive) return;
+  const seat=currentTurn, card=hands[seat].find(c=>c.id===selectedId);
+  if(card) playCard(seat,card,ind);
+}
+$('bPlay').onclick=()=>playSelected(false);
+$('bTeach').onclick=()=>playSelected(true);
+$('bReveal').onclick=()=>revealJoker(currentTurn);
+$('bRank').onclick=()=>{ sortMode='rank'; $('bRank').classList.add('sortOn'); $('bSuit').classList.remove('sortOn'); viewDirty=true; syncUI(false); };
+$('bSuit').onclick=()=>{ sortMode='suit'; $('bSuit').classList.add('sortOn'); $('bRank').classList.remove('sortOn'); viewDirty=true; syncUI(false); };
+$('bChat').onclick=()=>toast('Chat arrives with online multiplayer');
+$('cMode').onclick=()=>{ hotseat=!hotseat; $('cMode').textContent= hotseat?'Mode: hot-seat (control all 4)':'Mode: solo vs dummies'; $('cMode').classList.toggle('on',hotseat); viewDirty=true; syncUI(); };
+$('cAuto').onclick=()=>{ autoAll=!autoAll; $('cAuto').textContent='Auto-play all: '+(autoAll?'ON':'OFF'); $('cAuto').classList.toggle('on',autoAll); viewDirty=true; syncUI(); };
+$('cDeal').onclick=()=>deal();
+function goFullscreen(){
+  try{
+    const el=document.documentElement;
+    const req=el.requestFullscreen||el.webkitRequestFullscreen;
+    if(req && !document.fullscreenElement){
+      Promise.resolve(req.call(el)).then(()=>{ try{ screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} }).catch(()=>{});
+    }
+  }catch(e){}
+}
+$('ovB').onclick=()=>{ goFullscreen(); deal(); };
+
+/* ---------- playing ---------- */
+function takeFromView(id){
+  const el=[...handEl.children].find(e=>e.dataset.id===id); if(!el) return null;
+  const r=el.getBoundingClientRect(), s=stage.getBoundingClientRect();
+  const pos={x:(r.left+r.width/2-s.left)/scale, y:(r.top+r.height/2-s.top)/scale};
+  el.remove(); layoutHand(false); return pos;
+}
+async function playCard(seat,card,indicate){
+  const g=gen; busy=true; selectedId=null; updateButtons();
+  hands[seat]=hands[seat].filter(c=>c.id!==card.id);
+  let from = (seat===viewSeat) ? takeFromView(card.id) : null;
+  if(!from) from = BD[seat] || AV.bottom;
+  if(trick.length===0) ledSuit=card.suit;
+  trick.push({seat,card,indicate});
+  renderBadges();
+
+  const el=cardEl(card,true);
+  el.style.left=(from.x-23)+'px'; el.style.top=(from.y-32)+'px'; el.style.transform='scale(1.25)';
+  if(indicate) el.classList.add('indicated');
+  playEl.appendChild(el);
+  void el.offsetWidth;
+  const sl=SLOT[seat];
+  el.style.left=(sl.x-23)+'px'; el.style.top=(sl.y-32)+'px'; el.style.transform=`rotate(${sl.r+(Math.random()*8-4)}deg)`;
+  log(`${seatName[seat]} played ${card.rank}${card.suit}${indicate?'  (signalling!)':''}`);
+  if(indicate) toast(`${seatName[seat]} threw it with a flourish…`);
+  await sleep(480);
+  if(g!==gen) return;
+
+  if(trick.length===4) await resolveTrick();
+  else await beginTurn(seatOrder[(seatOrder.indexOf(seat)+1)%4]);
+}
+async function beginTurn(seat){
+  const g=gen; currentTurn=seat;
+  await forcedReveal(seat);
+  if(g!==gen) return;
+  busy=false;
+  syncUI();
+}
+async function revealJoker(seat){
+  if(!canReveal(seat)) return;
+  busy=true; updateButtons();
+  jokerRevealed=true; ultimateSuit=jokerCard.suit; hands[twelveSeat].push(jokerCard);
+  viewDirty=true; renderStats();
+  toast(`${seatName[seat]} revealed the Joker: ${jokerCard.rank}${jokerCard.suit} — ${jokerCard.suit} is Ultimate!`);
+  log(`Joker revealed: ${jokerCard.rank}${jokerCard.suit}. ${jokerCard.suit} is the Ultimate suit.`);
+  const g=gen; await sleep(650);
+  if(g!==gen) return;
+  busy=false; syncUI(false);
+}
+async function forcedReveal(seat){
+  if(seat===twelveSeat && hands[seat].length===0 && !jokerRevealed){
+    jokerRevealed=true; ultimateSuit=jokerCard.suit; hands[seat].push(jokerCard); viewDirty=true; renderStats();
+    toast(`Joker forced open: ${jokerCard.rank}${jokerCard.suit} — ${jokerCard.suit} is Ultimate!`);
+    log(`${seatName[seat]} ran out of cards — Joker auto-revealed.`);
+    await sleep(650);
+  }
+}
+function floatText(t,i){ const e=document.createElement('div'); e.className='float'; e.textContent=t; e.style.marginTop=(i*22)+'px'; stage.appendChild(e); setTimeout(()=>e.remove(),1200); }
+async function resolveTrick(){
+  const g=gen;
+  const ult = ultimateSuit ? trick.filter(p=>p.card.suit===ultimateSuit) : [];
+  const pool = ult.length ? ult : trick.filter(p=>p.card.suit===ledSuit);
+  const win = pool.reduce((a,b)=>rv(b.card.rank)>rv(a.card.rank)?b:a);
+  const team=TEAM[win.seat], tens=trick.filter(p=>p.card.rank==='10');
+  log(`${seatName[win.seat]} takes it with ${win.card.rank}${win.card.suit}`);
+  floatText(`+1 HAND — ${team==='A'?'Your team':'Enemy team'}`,0);
+  await sleep(560); if(g!==gen) return;
+  for(let i=0;i<tens.length;i++){ floatText(`+10${tens[i].card.suit} captured!`,i+1); await sleep(380); if(g!==gen) return; }
+  handsWon[team]++; tens.forEach(p=>tensCap[team].push(p.card.suit)); renderStats();
+  await sleep(380); if(g!==gen) return;
+  const t=AV[win.seat];
+  [...playEl.children].forEach(e=>{ e.style.left=(t.x-23)+'px'; e.style.top=(t.y-32)+'px'; e.style.transform='scale(.4)'; e.style.opacity='0'; });
+  await sleep(420); if(g!==gen) return;
+  playEl.innerHTML=''; trick=[]; ledSuit=null; trickNo++;
+  if(seatOrder.every(s=>hands[s].length===0)){ endRound(); return; }
+  await beginTurn(win.seat);
+}
+function endRound(){
+  gameActive=false; busy=false; autoAll=false; $('cAuto').textContent='Auto-play all: OFF'; $('cAuto').classList.remove('on');
+  clearTimeout(botTimer);
+  const a=tensCap.A.length, b=tensCap.B.length; let w, why;
+  if(a!==b){ w=a>b?'A':'B'; why=`More 10s captured (${a} vs ${b}).`; }
+  else { w=handsWon.A>handsWon.B?'A':'B'; why=`10s tied ${a}-${b}, so hands decide (${handsWon.A} vs ${handsWon.B}).`; }
+  $('ovT').textContent = w==='A' ? 'YOUR TEAM WINS!' : 'ENEMY TEAM WINS';
+  $('ovP').textContent = why; $('ovB').textContent='Play again'; $('overlay').style.display='flex';
+  syncUI(false);
+}
+
+/* ---------- dummies / auto ---------- */
+function maybeBot(){
+  clearTimeout(botTimer);
+  if(gameActive && !busy && botControlled(currentTurn)) botTimer=setTimeout(botMove, autoAll?650:850);
+}
+async function botMove(){
+  if(!gameActive||busy||!botControlled(currentTurn)) return;
+  const seat=currentTurn;
+  if(canReveal(seat) && Math.random()<0.4) await revealJoker(seat);
+  const mv=legalMoves(seat);
+  await playCard(seat, mv[Math.floor(Math.random()*mv.length)], Math.random()<0.1);
+}
+
+/* ---------- dealing ---------- */
+async function deal(){
+  if(currentTurn==='dealing') return;
+  clearTimeout(botTimer); gen++; const g=gen;
+  currentTurn='dealing'; busy=true; gameActive=false;
+  $('overlay').style.display='none';
+  playEl.innerHTML=''; handEl.innerHTML=''; trick=[]; ledSuit=null; trickNo=1; selectedId=null;
+  handsWon={A:0,B:0}; tensCap={A:[],B:[]}; jokerCard=null; jokerRevealed=false; ultimateSuit=null;
+  hands={bottom:[],left:[],top:[],right:[]};
+  const deck=shuffle(buildDeck()); jokerCard=deck.pop();
+  twelveSeat=seatOrder[Math.floor(Math.random()*4)];
+  const cnt={}; seatOrder.forEach(s=>cnt[s]=s===twelveSeat?12:13);
+  const seq=[]; for(let r=0;r<13;r++) for(const s of seatOrder) if(r<cnt[s]){ hands[s].push(deck.pop()); seq.push(s); }
+  renderStats(); renderStars(); updateActive(); updateButtons(); updateTag();
+  $('rd').textContent='0'; log('Dealing…');
+  for(const s of seq){
+    const e=backEl('sm'); e.style.left=(428-23)+'px'; e.style.top=(193-32)+'px'; e.style.zIndex=30; playEl.appendChild(e);
+    void e.offsetWidth;
+    const t=AV[s]; e.style.left=(t.x-23)+'px'; e.style.top=(t.y-32)+'px'; e.style.transform='scale(.55)'; e.style.opacity='.9';
+    setTimeout(()=>e.remove(),420);
+    await sleep(15); if(g!==gen) return;
+  }
+  await sleep(420); if(g!==gen) return;
+  currentTurn=twelveSeat; gameActive=true; busy=false; viewDirty=true;
+  renderStats();
+  log(`${seatName[twelveSeat]} had only 12 cards and leads first.`);
+  syncUI();
+}
+
+/* start screen */
+renderStats(); renderBadges(); updateTag();
+</script>
+</body>
+</html>

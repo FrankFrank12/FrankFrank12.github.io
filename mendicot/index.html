@@ -140,7 +140,7 @@
   /* ---------- buttons ---------- */
   button{ font-family:inherit; z-index:20; }
   .btn{
-    position:absolute; border:3px solid var(--ink); border-radius:7px; color:#fff; font-size:13px; padding:0;
+    position:absolute; border:2px solid var(--ink); border-radius:7px; color:#fff; font-size:13px; padding:0;
     box-shadow:0 4px 0 var(--ink); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px;
   }
   .btn:active:not(:disabled){ transform:translateY(3px); box-shadow:0 1px 0 var(--ink); }
@@ -156,7 +156,16 @@
     left:14px; top:296px; min-width:92px; padding:4px 9px; font-size:11px; color:#fff; border-radius:6px;
     background:rgba(40,52,55,.92); border:2px solid #6b7c80; box-shadow:0 2px 0 rgba(0,0,0,.45);
   }
-  #tag.mine{ border-color:var(--gold); box-shadow:0 0 12px var(--gold); color:var(--gold); }
+  #tag.mine{ border-color:var(--gold); color:#fff; background:#d98a00; font-weight:600; letter-spacing:1px; overflow:hidden; transform-origin:center;
+    animation:urgent .7s ease-in-out infinite; }
+  #tag.mine::after{ content:""; position:absolute; top:0; bottom:0; width:40%; left:-60%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);
+    animation:sweep 1.1s linear infinite; }
+  @keyframes urgent{
+    0%,100%{ transform:scale(1) rotate(0); box-shadow:0 0 6px 1px var(--gold), 0 2px 0 rgba(0,0,0,.45); }
+    25%{ transform:scale(1.1) rotate(-2.5deg); }
+    50%{ transform:scale(1.16) rotate(0); box-shadow:0 0 20px 7px #ffe27a, 0 2px 0 rgba(0,0,0,.45); }
+    75%{ transform:scale(1.1) rotate(2.5deg); } }
+  @keyframes sweep{ to{ left:130%; } }
   .chip{
     position:absolute; left:528px; width:150px; height:21px; font-size:10px; color:#fff; border:2px solid rgba(0,0,0,.6);
     border-radius:5px; background:rgba(25,35,37,.72); cursor:pointer; padding:0;
@@ -164,11 +173,11 @@
   .chip.on{ background:rgba(34,140,90,.9); }
 
   .float{
-    position:absolute; left:428px; top:150px; transform:translate(-50%,-50%); color:var(--gold); font-size:18px; font-weight:600;
-    text-shadow:2px 2px 0 #000,-1px -1px 0 #000; white-space:nowrap; pointer-events:none; z-index:60;
-    animation:floatUp 1.1s ease-out forwards;
+    position:absolute; left:428px; top:140px; transform:translate(-50%,-50%); color:var(--gold); font-size:30px; font-weight:600;
+    text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000; white-space:nowrap; pointer-events:none; z-index:60;
+    animation:floatUp 1.5s ease-out forwards;
   }
-  @keyframes floatUp{ 0%{opacity:0; transform:translate(-50%,-50%) scale(.5);} 22%{opacity:1; transform:translate(-50%,-50%) scale(1.25);} 100%{opacity:0; transform:translate(-50%,-150%) scale(1);} }
+  @keyframes floatUp{ 0%{opacity:0; transform:translate(-50%,-50%) scale(.4);} 14%{opacity:1; transform:translate(-50%,-50%) scale(1.45);} 28%{opacity:1; transform:translate(-50%,-50%) scale(1);} 75%{opacity:1; transform:translate(-50%,-70%) scale(1);} 100%{opacity:0; transform:translate(-50%,-130%) scale(1);} }
   @keyframes pop{ 35%{ transform:scale(1.5);} }
   .pop{ display:inline-block; animation:pop .4s cubic-bezier(.3,1.6,.4,1); }
 
@@ -272,7 +281,7 @@
 </div>
 </div>
 
-<div id="build" style="position:fixed;left:6px;bottom:3px;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;pointer-events:none">build 5</div>
+<div id="build" style="position:fixed;left:6px;bottom:3px;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;pointer-events:none">build 6</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -587,8 +596,8 @@ function updateTag(){
     const star = viewSeat===twelveSeat ? ' ★' : '';
     if(botControlled(currentTurn) && !autoAll){ txt=`${seatName[currentTurn]} is thinking…`; }
     else if(autoAll){ txt=`Auto: ${seatName[currentTurn]}'s turn`; }
-    else if(hotseat){ txt=`${seatName[currentTurn]}'s turn${star}`; mine=true; }
-    else { txt=`Your turn${star}`; mine=true; }
+    else if(hotseat){ txt=`${seatName[currentTurn]}'s turn!${star}`; mine=true; }
+    else { txt=`YOUR TURN!${star}`; mine=true; }
     if(!botControlled(currentTurn) && viewSeat!==currentTurn) mine=false;
   }
   t.textContent=txt; t.classList.toggle('mine',mine);
@@ -710,7 +719,7 @@ async function doReveal(seat,forced){
   const card=jokerCard, j=$('joker'), cx=428, cy=190, SC=2.7;
   j.classList.remove('armed'); j.style.visibility='hidden'; $('jokerCap').textContent='';
   const dim=document.createElement('div'); dim.className='dimmer'; fxEl.appendChild(dim);
-  dim.animate([{opacity:0},{opacity:1}],{duration:260,fill:'forwards'});
+  dim.animate([{opacity:0},{opacity:1}],{duration:420,fill:'forwards'});
   const rays=document.createElement('div'); rays.className='rays';
   rays.style.cssText=`left:${cx-260}px;top:${cy-260}px;width:520px;height:520px;opacity:0`; fxEl.appendChild(rays);
   const w=document.createElement('div'); w.className='rvw'; w.style.left=(cx-28)+'px'; w.style.top=(cy-40)+'px';
@@ -719,34 +728,34 @@ async function doReveal(seat,forced){
   const tf=(x,y,sx,sy,r)=>`translate(${x}px,${y}px) rotate(${r||0}deg) scale(${sx},${sy})`;
   const ox=249-cx, oy=50-cy, s0=0.79;
   w.style.transform=tf(ox,oy,s0,s0,0);
-  await w.animate([{transform:tf(ox,oy,s0,s0,0)},{transform:tf(0,0,SC,SC,-6),offset:.7},{transform:tf(0,0,SC,SC,0)}],{duration:620,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}).finished.catch(()=>{});
+  await w.animate([{transform:tf(ox,oy,s0,s0,0)},{transform:tf(0,0,SC,SC,-6),offset:.7},{transform:tf(0,0,SC,SC,0)}],{duration:1000,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}).finished.catch(()=>{});
   if(g!==gen) return;
-  w.animate([{transform:tf(0,0,SC,SC,0)},{transform:tf(0,0,SC*1.04,SC*1.04,0),offset:.5},{transform:tf(0,0,SC,SC,0)}],{duration:260,iterations:1,fill:'forwards'});
-  await sleep(240); if(g!==gen) return;
-  await w.animate([{transform:tf(0,0,SC,SC,0)},{transform:tf(0,0,0,SC*1.08,0)}],{duration:150,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{});
+  w.animate([{transform:tf(0,0,SC,SC,0)},{transform:tf(0,0,SC*1.04,SC*1.04,0),offset:.5},{transform:tf(0,0,SC,SC,0)}],{duration:420,iterations:1,fill:'forwards'});
+  await sleep(520); if(g!==gen) return;
+  await w.animate([{transform:tf(0,0,SC,SC,0)},{transform:tf(0,0,0,SC*1.08,0)}],{duration:260,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{});
   if(g!==gen) return;
   back.style.display='none'; front.style.display='block';
   /* ---- state changes at the flip ---- */
   jokerRevealed=true; ultimateSuit=card.suit; hands[twelveSeat].push(card); viewDirty=true; renderStats();
   j.style.visibility='hidden';
   const sc=card.color==='red'?'#ff5a5a':'#e8e8e8', gold='#ffd34d';
-  w.animate([{transform:tf(0,0,0,SC*1.08,0)},{transform:tf(0,0,SC*1.22,SC*1.22,3),offset:.55},{transform:tf(0,0,SC,SC,0)}],{duration:330,easing:'ease-out',fill:'forwards'});
-  flash('#fff',.95,520); shake(9,520);
-  rays.animate([{opacity:0,transform:'rotate(0deg) scale(.4)'},{opacity:1,transform:'rotate(40deg) scale(1)',offset:.2},{opacity:.8,transform:'rotate(260deg) scale(1)'}],{duration:2000,fill:'forwards'});
-  ring(cx,cy,gold,260,700,8); ring(cx,cy,'#fff',180,520,5); ring(cx,cy,sc,360,900,4);
-  burst(cx,cy,26,[gold,'#fff',sc,'#ff9a3d'],190,7,900);
-  burst(cx,cy,14,[sc,gold],210,7,1100,card.suit);
+  w.animate([{transform:tf(0,0,0,SC*1.08,0)},{transform:tf(0,0,SC*1.22,SC*1.22,3),offset:.55},{transform:tf(0,0,SC,SC,0)}],{duration:520,easing:'ease-out',fill:'forwards'});
+  flash('#fff',.95,800); shake(9,800);
+  rays.animate([{opacity:0,transform:'rotate(0deg) scale(.4)'},{opacity:1,transform:'rotate(40deg) scale(1)',offset:.2},{opacity:.8,transform:'rotate(260deg) scale(1)'}],{duration:4600,fill:'forwards'});
+  ring(cx,cy,gold,260,1100,8); ring(cx,cy,'#fff',180,800,5); ring(cx,cy,sc,360,1400,4);
+  burst(cx,cy,26,[gold,'#fff',sc,'#ff9a3d'],190,7,1400);
+  burst(cx,cy,14,[sc,gold],210,7,1700,card.suit);
   const bn=document.createElement('div'); bn.className='banner'; bn.style.top='14px'; bn.textContent='JOKER REVEALED!'; fxEl.appendChild(bn);
-  bn.animate([{transform:'scale(2.6)',opacity:0},{transform:'scale(.9)',opacity:1,offset:.45},{transform:'scale(1)',opacity:1}],{duration:420,easing:'ease-out',fill:'forwards'});
+  bn.animate([{transform:'scale(2.6)',opacity:0},{transform:'scale(.9)',opacity:1,offset:.45},{transform:'scale(1)',opacity:1}],{duration:650,easing:'ease-out',fill:'forwards'});
   const sb=document.createElement('div'); sb.className='sub'; sb.style.top='338px';
   sb.innerHTML=`<span style="color:${sc}">${card.suit}</span> ${card.suit==='♠'?'SPADES':card.suit==='♥'?'HEARTS':card.suit==='♦'?'DIAMONDS':'CLUBS'} ARE ULTIMATE!<br><span style="font-size:11px;color:#cfe">${forced?seatName[seat]+' ran out of cards':seatName[seat]+' asked for the Joker'} &middot; Joker goes to ${seatName[twelveSeat]}</span>`;
   fxEl.appendChild(sb);
-  sb.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'translateY(0)'}],{duration:350,delay:200,fill:'both'});
-  await sleep(1500); if(g!==gen) return;
+  sb.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'translateY(0)'}],{duration:600,delay:500,fill:'both'});
+  await sleep(3600); if(g!==gen) return;
   /* ---- fly home ---- */
-  bn.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'}); sb.animate([{opacity:1},{opacity:0}],{duration:300,fill:'forwards'});
-  rays.animate([{opacity:.8},{opacity:0}],{duration:300,fill:'forwards'}); dim.animate([{opacity:1},{opacity:0}],{duration:450,fill:'forwards'});
-  await w.animate([{transform:tf(0,0,SC,SC,0)},{transform:tf(ox,oy,s0,s0,0)}],{duration:480,easing:'cubic-bezier(.5,0,.8,.4)',fill:'forwards'}).finished.catch(()=>{});
+  bn.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'}); sb.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'});
+  rays.animate([{opacity:.8},{opacity:0}],{duration:500,fill:'forwards'}); dim.animate([{opacity:1},{opacity:0}],{duration:700,fill:'forwards'});
+  await w.animate([{transform:tf(0,0,SC,SC,0)},{transform:tf(ox,oy,s0,s0,0)}],{duration:750,easing:'cubic-bezier(.5,0,.8,.4)',fill:'forwards'}).finished.catch(()=>{});
   if(g!==gen) return;
   fxEl.innerHTML=''; j.style.visibility='';
   const jc=j.firstElementChild; if(jc) jc.animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:380,easing:'cubic-bezier(.3,1.6,.4,1)'});
@@ -767,7 +776,11 @@ function ultFlash(){
   if(!ultimateSuit) return;
   [...handEl.children].filter(e=>e.dataset.id.endsWith(ultimateSuit)).forEach((e,i)=>e.animate([{filter:'brightness(2.4)'},{filter:'brightness(1)'}],{duration:600,delay:i*40}));
 }
-function floatText(t,i){ const e=document.createElement('div'); e.className='float'; e.textContent=t; e.style.marginTop=(i*22)+'px'; stage.appendChild(e); setTimeout(()=>e.remove(),1200); }
+function floatText(t,i,suit){
+  const e=document.createElement('div'); e.className='float'; e.textContent=t;
+  if(suit){ const sp=document.createElement('span'); sp.textContent=suit; sp.style.color=(suit==='♥'||suit==='♦')?'#ff5a5a':'#fff'; e.appendChild(sp); }
+  e.style.marginTop=(i*38)+'px'; $('shake').appendChild(e); setTimeout(()=>e.remove(),1600);
+}
 async function resolveTrick(){
   const g=gen;
   const ult = ultimateSuit ? trick.filter(p=>p.card.suit===ultimateSuit) : [];
@@ -775,9 +788,9 @@ async function resolveTrick(){
   const win = pool.reduce((a,b)=>rv(b.card.rank)>rv(a.card.rank)?b:a);
   const team=TEAM[win.seat], tens=trick.filter(p=>p.card.rank==='10');
   log(`${seatName[win.seat]} takes it with ${win.card.rank}${win.card.suit}`);
-  floatText(`+1 HAND — ${team==='A'?'Your team':'Enemy team'}`,0);
-  await sleep(560); if(g!==gen) return;
-  for(let i=0;i<tens.length;i++){ floatText(`+10${tens[i].card.suit} captured!`,i+1); await sleep(380); if(g!==gen) return; }
+  floatText('+1 HAND',0);
+  await sleep(750); if(g!==gen) return;
+  for(let i=0;i<tens.length;i++){ floatText('+10',i+1,tens[i].card.suit); await sleep(650); if(g!==gen) return; }
   handsWon[team]++; tens.forEach(p=>tensCap[team].push(p.card.suit)); renderStats();
   await sleep(380); if(g!==gen) return;
   const t=AV[win.seat];

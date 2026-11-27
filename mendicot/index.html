@@ -109,6 +109,7 @@
   #fx .sub{ position:absolute; left:0; right:0; text-align:center; font-size:17px; color:#fff; text-shadow:2px 2px 0 #000,-1px -1px 0 #000; }
   #fx .rvw{ position:absolute; width:56px; height:80px; }
   #fx .rvw .card{ left:0; top:0; }
+  .tb{ position:absolute; top:14px; width:26px; height:26px; z-index:90; display:none; border:2px solid #1b1b1b; border-radius:6px; background:#ffd34d; color:#1b1b1b; font:600 11px 'Pixelify Sans',sans-serif; padding:0; }
   .mark{ position:absolute; width:20px; height:20px; border-radius:50%; background:var(--red); border:2px solid #fff; color:#fff; font-size:14px; font-weight:600;
     display:flex; align-items:center; justify-content:center; box-shadow:0 2px 0 #000; z-index:3; pointer-events:none; }
   .btn.ready{ animation:ready 0.8s ease-in-out infinite alternate; }
@@ -163,7 +164,7 @@
     animation:sweep 2.2s linear infinite; }
   @keyframes urgent{
     0%,100%{ transform:scale(1); box-shadow:0 0 6px 1px var(--gold), 0 2px 0 rgba(0,0,0,.45); }
-    50%{ transform:scale(1.12); box-shadow:0 0 18px 6px #ffe27a, 0 2px 0 rgba(0,0,0,.45); } }
+    50%{ transform:scale(1.06); box-shadow:0 0 18px 6px #ffe27a, 0 2px 0 rgba(0,0,0,.45); } }
   @keyframes sweep{ to{ left:130%; } }
   .chip{
     position:absolute; left:528px; width:150px; height:21px; font-size:10px; color:#fff; border:2px solid rgba(0,0,0,.6);
@@ -172,8 +173,8 @@
   .chip.on{ background:rgba(34,140,90,.9); }
 
   .float{
-    position:absolute; left:428px; top:140px; transform:translate(-50%,-50%); color:var(--gold); font-size:22px; font-weight:600;
-    text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000; white-space:nowrap; pointer-events:none; z-index:60;
+    position:absolute; left:428px; top:140px; transform:translate(-50%,-50%); color:var(--gold); font-size:20px; font-weight:600;
+    text-shadow:0 2px 8px rgba(0,0,0,.35); white-space:nowrap; pointer-events:none; z-index:60;
     animation:floatUp 1.05s ease-out forwards;
   }
   @keyframes floatUp{ 0%{opacity:0; transform:translate(-50%,-50%) scale(.4);} 14%{opacity:1; transform:translate(-50%,-50%) scale(1.45);} 28%{opacity:1; transform:translate(-50%,-50%) scale(1);} 75%{opacity:1; transform:translate(-50%,-70%) scale(1);} 100%{opacity:0; transform:translate(-50%,-130%) scale(1);} }
@@ -266,6 +267,7 @@
   <!-- test controls -->
   <button id="cDeal" class="btn" aria-label="New deal" title="New deal"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6.500 12 11V8a5 5 0 1 1-5 5H5a7 7 0 1 0 7-8z"/></svg></button>
 
+  <button class="tb" style="left:278px" onclick="testTens(1)">1</button><button class="tb" style="left:308px" onclick="testTens(2)">2</button><button class="tb" style="left:338px" onclick="testTens(3)">3</button><button class="tb" style="left:368px" onclick="testTens(4)">4</button>
   <div id="toast" class="abs"></div>
   <div id="fx"></div>
   <div id="overlay" class="abs">
@@ -278,7 +280,7 @@
 </div>
 </div>
 
-<div id="build" style="position:fixed;left:6px;bottom:3px;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;pointer-events:none">build 7</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 8</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -773,6 +775,83 @@ function ultFlash(){
   if(!ultimateSuit) return;
   [...handEl.children].filter(e=>e.dataset.id.endsWith(ultimateSuit)).forEach((e,i)=>e.animate([{filter:'brightness(2.4)'},{filter:'brightness(1)'}],{duration:600,delay:i*40}));
 }
+
+/* ---------- 10-capture tiers ---------- */
+function toggleTest(){ const on=document.querySelector('.tb').style.display!=='block'; document.querySelectorAll('.tb').forEach(b=>b.style.display=on?'block':'none'); }
+if(/[?&]test/.test(location.search)) setTimeout(toggleTest,0);
+function raysFx(cx,cy,size,dur,col){
+  const e=document.createElement('div'); e.className='rays';
+  e.style.cssText=`left:${cx-size/2}px;top:${cy-size/2}px;width:${size}px;height:${size}px;opacity:0`;
+  if(col) e.style.background=`repeating-conic-gradient(from 0deg, ${col} 0deg 8deg, rgba(0,0,0,0) 8deg 24deg)`;
+  fxEl.appendChild(e);
+  const a=e.animate([{opacity:0,transform:'rotate(0deg) scale(.3)'},{opacity:1,transform:'rotate(25deg) scale(1)',offset:.15},{opacity:.85,transform:`rotate(${dur/9}deg) scale(1.05)`,offset:.8},{opacity:0,transform:`rotate(${dur/8}deg) scale(1.1)`}],{duration:dur});
+  a.onfinish=()=>e.remove();
+}
+function dimFx(dur,peak){
+  const e=document.createElement('div'); e.className='p'; e.style.cssText='left:0;top:0;width:857px;height:387px;background:#05080a';
+  fxEl.appendChild(e);
+  const a=e.animate([{opacity:0},{opacity:peak,offset:.12},{opacity:peak,offset:.85},{opacity:0}],{duration:dur}); a.onfinish=()=>e.remove();
+}
+function confetti(n,dur,cols,delay){
+  for(let i=0;i<n;i++){
+    const e=document.createElement('div'); e.className='p'; const x=Math.random()*857;
+    e.style.cssText=`left:${x}px;top:-14px;width:6px;height:11px;background:${cols[i%cols.length]};border:1px solid #1b1b1b`;
+    fxEl.appendChild(e);
+    const sway=(Math.random()*120-60), a=e.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:`translate(${sway}px,410px) rotate(${Math.random()*900-450}deg)`,opacity:1}],
+      {duration:1400+Math.random()*900,delay:(delay||0)+Math.random()*dur,easing:'ease-in',fill:'backwards'});
+    a.onfinish=()=>e.remove();
+  }
+}
+function tenCards(suits,y,sc,ms,hold){
+  suits.forEach((su,i)=>{
+    const col=(su==='♥'||su==='♦')?'red':'black', el=cardEl({rank:'10',suit:su,color:col,id:'10'+su},false);
+    el.classList.add('jokerRev'); el.style.left=(428-28)+'px'; el.style.top=(y-40)+'px'; el.style.opacity='0'; fxEl.appendChild(el);
+    const n=suits.length, x=(i-(n-1)/2)*(n===4?66:76), r=(i-(n-1)/2)*11, from=(i%2?1:-1);
+    const tf=(x,y,s,r)=>`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;
+    const a=el.animate([{opacity:0,transform:tf(from*320,-170,.2,from*260)},{opacity:1,transform:tf(x,0,sc*1.25,r),offset:.45,easing:'ease-out'},
+      {opacity:1,transform:tf(x,0,sc,r),offset:.58},{opacity:1,transform:tf(x,-6,sc,r),offset:.88},{opacity:0,transform:tf(x,-30,sc*.8,r)}],{duration:ms+hold,delay:i*90,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});
+    a.onfinish=()=>el.remove();
+  });
+}
+async function tenFX(suits,team,g){
+  const n=suits.length, tint=team==='A'?'#5aa9ff':'#ff6b6b', gold='#ffd34d', cx=428, cy=190, cols=[gold,'#fff',tint,'#ff9a3d'];
+  const at=(ms,f)=>setTimeout(()=>{ if(g===gen) f(); },ms);
+  [...playEl.querySelectorAll('.card')].filter(e=>e.dataset.id&&e.dataset.id.startsWith('10')).forEach(e=>e.animate([{filter:'brightness(1)'},{filter:'brightness(2.4)'},{filter:'brightness(1)'}],{duration:450,iterations:n>=3?4:1}));
+  const glyphs=(k,d,dur)=>suits.forEach(su=>burst(cx,cy,k,[gold,tint,(su==='♥'||su==='♦')?'#ff5a5a':'#fff'],d,7,dur,su));
+  if(n===1){                                   // tier 3
+    ring(cx,cy,gold,170,650,6); ring(cx,cy,'#fff',100,450,4); burst(cx,cy,18,cols,100,6,700); glyphs(4,110,800);
+    flash(gold,.28,260); shake(5,300); await sleep(900);
+  } else if(n===2){                            // tier 2
+    dimFx(1500,.38); raysFx(cx,cy,400,1500,'rgba(255,226,120,.5)');
+    [0,140,280].forEach((d,i)=>at(d,()=>ring(cx,cy,i===1?'#fff':gold,170+i*80,750,6)));
+    burst(cx,cy,28,cols,140,7,1000); glyphs(7,150,1100); flash('#fff',.55,300); shake(8,450); at(450,()=>{ shake(6,300); burst(cx,cy,16,cols,120,6,800); });
+    confetti(14,500,cols); await sleep(1500);
+  } else if(n===3){                            // tier 1
+    dimFx(2100,.5); raysFx(cx,cy,540,2100,'rgba(255,226,120,.55)'); tenCards(suits,cy-5,1.5,1700,0);
+    [0,150,300,450,600].forEach((d,i)=>at(d,()=>ring(cx,cy,[gold,'#fff',tint,gold,'#fff'][i],160+i*70,800,6)));
+    at(0,()=>{ flash('#fff',.7,380); shake(11,600); burst(cx,cy,34,cols,170,7,1200); });
+    at(350,()=>lightning(cx,cy)); at(850,()=>{ lightning(cx-60,cy); shake(8,350); glyphs(9,190,1300); });
+    at(1300,()=>{ flash(gold,.4,400); shake(7,350); burst(cx,cy,24,cols,150,6,1000); });
+    confetti(36,1100,cols,300); await sleep(2100);
+  } else {                                     // tier 0: the big one
+    dimFx(3800,.66); raysFx(cx,cy,680,3800,'rgba(255,226,120,.6)'); at(1200,()=>raysFx(cx,cy,520,2400,'rgba(120,200,255,.45)'));
+    tenCards(suits,cy-5,1.8,3000,700);
+    for(let i=0;i<9;i++) at(i*260,()=>ring(cx,cy,[gold,'#fff',tint][i%3],150+i*34,900,5));
+    at(0,()=>{ flash('#fff',.8,500); shake(12,700); burst(cx,cy,40,cols,200,7,1400); });
+    at(400,()=>lightning(cx,cy)); at(1000,()=>{ lightning(cx-70,cy); shake(9,400); glyphs(10,210,1500); });
+    at(1600,()=>{ lightning(cx+70,cy); shake(9,400); flash(tint,.35,400); burst(cx,cy,30,cols,180,7,1200); });
+    at(2200,()=>{ lightning(cx,cy); glyphs(10,230,1600); shake(10,500); });
+    at(2700,()=>{ flash('#fff',1,900); shake(18,950); ring(cx,cy,'#fff',420,1000,10); ring(cx,cy,gold,560,1200,8); ring(cx,cy,tint,700,1400,6);
+      burst(cx,cy,70,cols,300,8,1800); glyphs(16,320,2000); });
+    confetti(90,2000,cols,900); await sleep(3800);
+  }
+}
+let testing=false;
+async function testTens(n){
+  if(testing) return; testing=true; const g=gen, suits=['♠','♥','♦','♣'].slice(0,n);
+  suits.forEach((su,i)=>setTimeout(()=>floatText('+10',i+1,su,false),i*(n===4?500:300)));
+  await tenFX(suits,'A',g); testing=false;
+}
 function floatText(t,i,suit,loss){
   const e=document.createElement('div'); e.className='float'; e.textContent=t; if(loss) e.style.color='#ff4545';
   if(suit){ const sp=document.createElement('span'); sp.textContent=suit; sp.style.color=loss?'#ffb3b3':((suit==='♥'||suit==='♦')?'#ff5a5a':'#fff'); e.appendChild(sp); }
@@ -787,7 +866,10 @@ async function resolveTrick(){
   log(`${seatName[win.seat]} takes it with ${win.card.rank}${win.card.suit}`);
   floatText(team==='A'?'+1 HAND':'-1 HAND',0,null,team!=='A');
   await sleep(520); if(g!==gen) return;
-  for(let i=0;i<tens.length;i++){ floatText(team==='A'?'+10':'-10',i+1,tens[i].card.suit,team!=='A'); await sleep(430); if(g!==gen) return; }
+  if(tens.length){
+    tens.forEach((p,i)=>setTimeout(()=>{ if(g===gen) floatText(team==='A'?'+10':'-10',i+1,p.card.suit,team!=='A'); },i*(tens.length===4?500:300)));
+    await tenFX(tens.map(p=>p.card.suit),team,g); if(g!==gen) return;
+  }
   handsWon[team]++; tens.forEach(p=>tensCap[team].push(p.card.suit)); renderStats();
   await sleep(380); if(g!==gen) return;
   const t=AV[win.seat];

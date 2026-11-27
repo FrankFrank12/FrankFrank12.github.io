@@ -92,7 +92,8 @@
   @keyframes holo{ 0%,100%{ transform:translate(-25%,-25%);} 50%{ transform:translate(20%,20%);} }
   @keyframes shake{ 0%,100%{ margin-left:0;} 25%{ margin-left:-3px;} 75%{ margin-left:3px;} }
   @keyframes cardIn{ from{ opacity:0; margin-top:26px; } to{ opacity:1; margin-top:0; } }
-  #hand .card{ transition:transform .16s ease, left .2s ease, top .2s ease; cursor:pointer; animation:cardIn .22s ease both; }
+  #hand{ pointer-events:none; }
+  #hand .card{ pointer-events:auto; transition:transform .16s ease, left .2s ease, top .2s ease; cursor:pointer; animation:cardIn .22s ease both; }
   #hand .card.flat{ animation:none; }
   #play .card{ transition:left .38s cubic-bezier(.2,.8,.2,1), top .38s cubic-bezier(.2,.8,.2,1), transform .38s cubic-bezier(.2,.8,.2,1), opacity .35s; }
 
@@ -115,7 +116,7 @@
   .star.on{ display:block; }
 
   /* ---------- buttons ---------- */
-  button{ font-family:inherit; }
+  button{ font-family:inherit; z-index:20; }
   .btn{
     position:absolute; border:3px solid var(--ink); border-radius:7px; color:#fff; font-size:13px; padding:0;
     box-shadow:0 4px 0 var(--ink); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px;

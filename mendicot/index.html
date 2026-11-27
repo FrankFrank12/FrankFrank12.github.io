@@ -122,13 +122,13 @@
   /* ---------- avatars ---------- */
   .avatar{
     width:70px; height:95px; border-radius:8px; background:#3b474a; border:3px solid #596a6d;
-    box-shadow:0 3px 0 rgba(0,0,0,.5);
+    box-shadow:0 3px 0 rgba(0,0,0,.5); z-index:2;
   }
   .avatar.A{ border-color:var(--teamA); } .avatar.B{ border-color:var(--teamB); }
   .avatar.active{ box-shadow:0 0 0 3px var(--gold), 0 0 16px var(--gold); animation:bob 1s ease-in-out infinite; }
   @keyframes bob{ 50%{ transform:translateY(-3px);} }
   .pname{ width:110px; text-align:center; color:#fff; font-size:11px; text-shadow:0 1px 0 #000,0 0 3px #000; margin-left:-20px; }
-  .badge{ width:50px; height:38px; }
+  .badge{ width:50px; height:38px; z-index:1; }
   .badge .card{ position:absolute; left:50%; top:50%; margin:-32px 0 0 -23px; transform:rotate(90deg); }
   .badge b{
     position:absolute; left:0; right:0; top:50%; margin-top:-8px; text-align:center; z-index:2;
@@ -147,7 +147,6 @@
   .btn:disabled{ opacity:.5; cursor:default; }
   #bRank,#bSuit{ top:347px; width:42px; height:27px; background:var(--orange); font-size:11px; }
   #bRank{ left:113px; } #bSuit{ left:162px; }
-  .sortOn{ outline:2px solid #fff; outline-offset:1px; }
   #bPlay{ left:654px; top:291px; width:76px; height:32px; background:var(--blue); }
   #bTeach{ left:654px; top:337px; width:76px; height:32px; background:var(--red); }
   #bChat{ left:778px; top:337px; width:40px; height:40px; border-radius:50%; background:#565f62; }
@@ -233,17 +232,17 @@
   <div id="av-top" class="abs avatar A" style="left:394px;top:10px"></div>
   <svg id="st-top" class="abs star" style="left:452px;top:1px"><use href="#s-star"/></svg>
   <div class="abs pname" id="nm-top" style="left:374px;top:109px">Partner</div>
-  <div id="bd-top" class="abs badge" style="left:462px;top:58px"></div>
+  <div id="bd-top" class="abs badge" style="left:439px;top:43px"></div>
 
   <div id="av-left" class="abs avatar B" style="left:58px;top:130px"></div>
   <svg id="st-left" class="abs star" style="left:116px;top:121px"><use href="#s-star"/></svg>
   <div class="abs pname" id="nm-left" style="left:38px;top:229px">West</div>
-  <div id="bd-left" class="abs badge" style="left:127px;top:177px"></div>
+  <div id="bd-left" class="abs badge" style="left:103px;top:177px"></div>
 
   <div id="av-right" class="abs avatar B" style="left:752px;top:130px"></div>
   <svg id="st-right" class="abs star" style="left:810px;top:121px"><use href="#s-star"/></svg>
   <div class="abs pname" id="nm-right" style="left:732px;top:229px">East</div>
-  <div id="bd-right" class="abs badge" style="left:706px;top:175px"></div>
+  <div id="bd-right" class="abs badge" style="left:727px;top:175px"></div>
 
   <div id="play" class="abs" style="left:0;top:0;width:857px;height:387px;z-index:5;pointer-events:none"></div>
   <div id="hand" class="abs" style="left:0;top:0;width:857px;height:387px;z-index:6"></div>
@@ -273,7 +272,7 @@
 </div>
 </div>
 
-<div id="build" style="position:fixed;left:6px;bottom:3px;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;pointer-events:none">build 4</div>
+<div id="build" style="position:fixed;left:6px;bottom:3px;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;pointer-events:none">build 5</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -416,6 +415,22 @@ function flash(color,peak,ms){
   const e=document.createElement('div'); e.className='p'; e.style.cssText=`inset:0;left:0;top:0;width:857px;height:387px;background:${color}`;
   fxEl.appendChild(e); const a=e.animate([{opacity:peak},{opacity:0}],{duration:ms,easing:'ease-out'}); a.onfinish=()=>e.remove();
 }
+function lightning(x,y){
+  const NS='http://www.w3.org/2000/svg';
+  for(let k=0;k<3;k++){
+    const sx=x+(Math.random()*160-80)*(k?1.6:0.5); let pts=[[sx,-10]]; const n=7;
+    for(let i=1;i<n;i++){ const t=i/n; pts.push([sx+(x-sx)*t+(Math.random()*34-17),-10+(y+10)*t+(Math.random()*8-4)]); }
+    pts.push([x,y]);
+    const sv=document.createElementNS(NS,'svg'); sv.setAttribute('width','857'); sv.setAttribute('height','387'); sv.style.cssText='position:absolute;left:0;top:0;overflow:visible';
+    const d=pts.map(p=>p.join(',')).join(' ');
+    sv.innerHTML=`<polyline points="${d}" fill="none" stroke="#6fd3ff" stroke-width="${k?4:11}" stroke-linejoin="round" opacity=".55"/><polyline points="${d}" fill="none" stroke="#fff" stroke-width="${k?2:4}" stroke-linejoin="round"/>`;
+    fxEl.appendChild(sv);
+    const a=sv.animate([{opacity:1},{opacity:.2},{opacity:1},{opacity:.1},{opacity:.9},{opacity:0}],{duration:420+k*60,delay:k*50}); a.onfinish=()=>sv.remove();
+  }
+  flash('#bfe6ff',.55,300); shake(7,360);
+  ring(x,y,'#6fd3ff',130,520,5); ring(x,y,'#fff',80,380,3);
+  burst(x,y,18,['#6fd3ff','#fff','#ffe27a'],90,5,600);
+}
 function botControlled(seat){ return autoAll || (!hotseat && seat!=='bottom'); }
 
 /* ---------- rules ---------- */
@@ -467,8 +482,7 @@ function updateJokerSlot(){
 function renderBadges(){
   for(const s of ['top','left','right']){
     const b=$('bd-'+s); b.innerHTML='';
-    const c=backEl('sm'); b.appendChild(c);
-    const n=document.createElement('b'); n.textContent=hands[s].length||''; b.appendChild(n);
+    if(hands[s].length) b.appendChild(backEl('sm'));
   }
 }
 function renderStars(){
@@ -558,11 +572,11 @@ function attachDrag(el,id){
 function updateLegality(){
   const mine = gameActive && !busy && viewSeat===currentTurn && !botControlled(currentTurn);
   const legal = mine ? legalMoves(viewSeat).map(c=>c.id) : null;
-  [...handEl.children].forEach(el=>el.classList.toggle('dim', !!legal && !legal.includes(el.dataset.id)));
+  [...handEl.children].forEach(el=>el.classList.remove('dim'));
 }
 function updateButtons(){
   const mine = gameActive && !busy && viewSeat===currentTurn && !botControlled(currentTurn);
-  const ok=!!(mine&&selectedId);
+  const ok=!!(mine&&selectedId&&legalMoves(viewSeat).some(c=>c.id===selectedId));
   $('bPlay').disabled=$('bTeach').disabled=!ok;
   $('bPlay').classList.toggle('ready',ok); $('bTeach').classList.toggle('ready',ok);
   updateJokerSlot();
@@ -592,7 +606,6 @@ function syncUI(bot=true){
 /* ---------- interaction ---------- */
 function onCardClick(id){
   if(!gameActive||busy||viewSeat!==currentTurn||botControlled(currentTurn)) return;
-  if(!legalMoves(viewSeat).some(c=>c.id===id)) return;
   const prev=selectedId && [...handEl.children].find(e=>e.dataset.id===selectedId);
   if(prev){ prev.classList.remove('selected'); applyTransform(prev); }
   if(selectedId===id){ selectedId=null; }
@@ -607,6 +620,7 @@ function buttonFX(ind){
 }
 function playSelected(ind){
   if(!selectedId||busy||!gameActive) return;
+  if(!legalMoves(currentTurn).some(c=>c.id===selectedId)) return;
   buttonFX(ind);
   const seat=currentTurn, card=hands[seat].find(c=>c.id===selectedId);
   if(card) playCard(seat,card,ind);
@@ -670,11 +684,13 @@ async function playCard(seat,card,indicate){
       m.style.left=(sl.x+14)+'px'; m.style.top=(sl.y-44)+'px'; playEl.appendChild(m);
       m.animate([{transform:'scale(0)'},{transform:'scale(1.6)',offset:.5},{transform:'scale(1)'}],{duration:350,easing:'ease-out'});
     },510);
+    if(ultimateSuit&&card.suit===ultimateSuit) setTimeout(()=>{ if(g===gen) lightning(sl.x,sl.y); },510);
     await sleep(900);
   } else {
     el.style.left=(from.x-23)+'px'; el.style.top=(from.y-32)+'px'; el.style.transform='scale(1.25)';
     void el.offsetWidth;
     el.style.left=(sl.x-23)+'px'; el.style.top=(sl.y-32)+'px'; el.style.transform=`rotate(${fr}deg)`;
+    if(ultimateSuit&&card.suit===ultimateSuit) setTimeout(()=>{ if(g===gen) lightning(sl.x,sl.y); },340);
     await sleep(480);
   }
   if(g!==gen) return;

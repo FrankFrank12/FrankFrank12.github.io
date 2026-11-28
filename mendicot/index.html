@@ -461,7 +461,7 @@
 </div>
 </div>
 
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 39</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 40</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -1708,7 +1708,7 @@ function drawWord(id,word,tint){
   out.style.width=(w*K)+'px'; out.style.height=(h*K)+'px';
   const host=$(id); host.innerHTML=''; host.appendChild(out);
 }
-function drawLogo(){ drawWord('wDeli','DELI',0); drawWord('wCoat','COAT',2.4); }
+function drawLogo(){ drawWord('wDeli','DELi',0); drawWord('wCoat','COAT',2.4); }
 function showMenu(){ window.bgMenu=true; $('stage').classList.add('inmenu'); $('menu').classList.remove('hide'); $('overlay').style.display='none'; }
 function startMatch(){ window.bgMenu=false; $('stage').classList.remove('inmenu'); $('menu').classList.add('hide'); goFullscreen(); deal(); }
 $('mPlay').onclick=startMatch;

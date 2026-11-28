@@ -16,6 +16,7 @@
 <style>
   :root{
     --ink:#1b1b1b;
+    --line:#7d868b;
     --orange:#f5a01a;
     --blue:#1f93ff;
     --red:#ff4545;
@@ -54,7 +55,7 @@
   /* ---------- cards ---------- */
   svg.suit{ width:1em; height:1em; fill:currentColor; display:block; }
   .card{
-    position:absolute; width:56px; height:80px; background:#fdfdfd; border:2px solid #1d1d1d; border-radius:6px;
+    position:absolute; width:56px; height:80px; background:#fdfdfd; border:2px solid var(--line); border-radius:6px;
     font-size:14px; line-height:1; overflow:hidden; box-shadow:0 2px 0 rgba(0,0,0,.35);
   }
   .card.red{ color:#d92b2f; } .card.black{ color:#1d1d1d; }
@@ -75,12 +76,12 @@
       repeating-linear-gradient(45deg,rgba(255,255,255,.55) 0 1.5px,transparent 1.5px 7px),
       repeating-linear-gradient(-45deg,rgba(255,255,255,.55) 0 1.5px,transparent 1.5px 7px),
       radial-gradient(ellipse at center,rgba(12,70,130,.0) 0 40%,rgba(12,70,130,.35) 100%);
-    box-shadow:0 0 0 2px var(--ink), 0 0 9px rgba(111,214,255,.85);
+    box-shadow:0 0 0 2px var(--line), 0 0 9px rgba(111,214,255,.85);
   }
   .card.back .tl,.card.back .mid,.card.back .br{ display:none; }
-  .card.teamA{ border-color:var(--teamA); box-shadow:0 0 0 1px var(--ink), 0 0 9px var(--teamA); }
-  .card.teamB{ border-color:var(--teamB); box-shadow:0 0 0 1px var(--ink), 0 0 9px var(--teamB); }
-  .card.jokerRev{ border-color:var(--gold); box-shadow:0 0 0 1px var(--ink), 0 0 9px var(--gold); }
+  .card.teamA{ border-color:var(--teamA); box-shadow:0 0 0 1px var(--line), 0 0 9px var(--teamA); }
+  .card.teamB{ border-color:var(--teamB); box-shadow:0 0 0 1px var(--line), 0 0 9px var(--teamB); }
+  .card.jokerRev{ border-color:var(--gold); box-shadow:0 0 0 1px var(--line), 0 0 9px var(--gold); }
   .card.dim{ filter:grayscale(.85) brightness(.62); }
   .card.selected{ box-shadow:0 0 0 2px #4fd1ff, 0 6px 10px rgba(0,0,0,.55); }
   .card.indicated{ box-shadow:0 0 0 3px #ff4545, 0 0 14px 3px #ff4545; }
@@ -94,8 +95,8 @@
   @keyframes cardIn{ from{ opacity:0; margin-top:26px; } to{ opacity:1; margin-top:0; } }
   /* strongest-card editions (Balatro-style foil / holographic) */
   #play .card.lead-foil, #play .card.lead-holo{ z-index:4; }
-  #play .card.lead-foil{ background:linear-gradient(135deg,#e8f5ff,#bfe0ff 50%,#f2faff); box-shadow:0 0 0 1px var(--ink), 0 0 12px 3px #8fd8ff; }
-  #play .card.lead-holo{ background:linear-gradient(135deg,#ffe6f5,#e2ecff 50%,#e6ffee); box-shadow:0 0 0 1px var(--ink), 0 0 14px 4px #ffd34d, 0 0 22px 6px rgba(255,90,200,.55); animation:holoGlow 1.6s ease-in-out infinite alternate; }
+  #play .card.lead-foil{ background:linear-gradient(135deg,#e8f5ff,#bfe0ff 50%,#f2faff); box-shadow:0 0 0 1px var(--line), 0 0 12px 3px #8fd8ff; }
+  #play .card.lead-holo{ background:linear-gradient(135deg,#ffe6f5,#e2ecff 50%,#e6ffee); box-shadow:0 0 0 1px var(--line), 0 0 14px 4px #ffd34d, 0 0 22px 6px rgba(255,90,200,.55); animation:holoGlow 1.6s ease-in-out infinite alternate; }
   @keyframes holoGlow{ to{ filter:hue-rotate(40deg) saturate(1.3); } }
   .card.lead-foil::before, .card.lead-holo::before{
     content:""; position:absolute; inset:-70%; pointer-events:none; z-index:2;
@@ -122,7 +123,7 @@
       radial-gradient(circle at 66% 16%,rgba(0,0,0,.22) 0 5%,transparent 6%),
       radial-gradient(circle at 10% 60%,rgba(0,0,0,.2) 0 4%,transparent 5%),
       linear-gradient(135deg,#a7acb0,#7d8388 55%,#9ca2a6);
-    border-color:#3a3f43; box-shadow:0 0 0 1px #1d1d1d, inset 0 0 9px rgba(0,0,0,.5), 0 2px 0 rgba(0,0,0,.4);
+    border-color:#5a6165; box-shadow:0 0 0 1px var(--line), inset 0 0 9px rgba(0,0,0,.5), 0 2px 0 rgba(0,0,0,.4);
   }
   .card.stone.red{ color:#a01c21; } .card.stone.black{ color:#101214; }
   .card.stone .rk, .card.stone svg.suit{ filter:drop-shadow(0 1px 0 rgba(255,255,255,.4)); }
@@ -183,10 +184,11 @@
   }
   .btn:active:not(:disabled){ transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.45); }
   .btn:disabled{ opacity:.5; cursor:default; }
+  #bRank,#bSuit,#bPlay,#bTeach{ border:none; }
   #bRank,#bSuit{ top:347px; width:42px; height:27px; background:var(--orange); font-size:11px; }
   #bRank{ left:113px; } #bSuit{ left:162px; }
-  #bPlay{ left:654px; top:291px; width:76px; height:32px; background:var(--blue); }
-  #bTeach{ left:654px; top:337px; width:76px; height:32px; background:var(--red); }
+  #bPlay{ left:654px; top:299px; width:76px; height:32px; background:var(--blue); }
+  #bTeach{ left:654px; top:345px; width:76px; height:32px; background:var(--red); }
   #bChat{ left:778px; top:337px; width:40px; height:40px; border-radius:50%; background:#565f62; }
   #bChat svg, #cDeal svg{ width:20px; height:20px; fill:#fff; }
   #cDeal{ left:652px; top:16px; width:34px; height:34px; border-radius:50%; background:#565f62; }
@@ -318,7 +320,7 @@
 </div>
 </div>
 
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 18</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 19</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -664,7 +666,7 @@ function onCardClick(id){
   updateButtons();
 }
 function buttonFX(ind){
-  const b=$(ind?'bTeach':'bPlay'), cy=ind?353:307, col=ind?['#ff4545','#ffb0a0','#fff']:['#1f93ff','#9fd4ff','#fff'];
+  const b=$(ind?'bTeach':'bPlay'), cy=ind?361:315, col=ind?['#ff4545','#ffb0a0','#fff']:['#1f93ff','#9fd4ff','#fff'];
   b.animate([{transform:'scale(1,1)'},{transform:'scale(.86,.74)',offset:.3},{transform:'scale(1.1,1.14)',offset:.65},{transform:'scale(1,1)'}],{duration:300,easing:'ease-out'});
   ring(692,cy,col[0],70,420,5); ring(692,cy,'#fff',46,320,3);
   burst(692,cy,ind?14:10,col,ind?60:44,5,520);

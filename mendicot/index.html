@@ -398,6 +398,10 @@
   /* ---------- rank screen ---------- */
   #rankScene{ position:absolute; inset:0; z-index:252; display:none; overflow:visible; }
   #rankScene.show{ display:block; }
+  #rankScene.dbg{ z-index:400; }
+  #dbg{ position:fixed; left:6px; top:6px; z-index:120; width:236px; max-height:92vh; overflow:auto; display:none; background:rgba(0,0,0,.88); color:#fff; font:11px/1.25 sans-serif; padding:7px 8px; border-radius:8px; border:1px solid #555; }
+  #dbg b{ color:#ffd34d; } #dbg button{ font:600 10px sans-serif; padding:3px 5px; margin:2px 2px 0 0; border:1px solid #333; border-radius:5px; background:#ffd34d; color:#1b1b1b; cursor:pointer; }
+  #dbg input,#dbg select{ font:11px sans-serif; width:52px; padding:1px 2px; } #dbg .r{ margin:3px 0; }
   #rkDim{ position:absolute; inset:0; background:rgba(6,12,14,.9); box-shadow:0 0 0 3000px rgba(6,12,14,.9); }
   #rkBox{ position:absolute; inset:0; }
   #rkT{ position:absolute; left:0; right:0; top:8px; text-align:center; font-size:30px; letter-spacing:4px; color:#f5a21b; text-shadow:0 3px 0 #101a1d; }
@@ -640,7 +644,17 @@
 </div>
 </div>
 
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 47</div>
+<div id="dbg">
+  <b>DEBUG · rank screen</b>
+  <div class="r">Rank <select id="dR"></select> RR <input id="dRR" type="number" min="0" max="100" value="0"> <label><input id="dSh" type="checkbox" style="width:auto"> shield</label> <button id="dSet">Set</button></div>
+  <div class="r">Unlocked up to <select id="dBest"></select> <button id="dRst">Reset</button></div>
+  <div class="r"><b>Match results</b><br><button data-w="1" data-t="4">Win 4</button><button data-w="1" data-t="3">Win 3</button><button data-w="1" data-t="2">Win 2</button><button data-w="0" data-t="4">Lose 4</button><button data-w="0" data-t="3">Lose 3</button><button data-w="0" data-t="2">Lose 2</button></div>
+  <div class="r"><b>Each rank up</b><br><span id="dUps"></span></div>
+  <div class="r"><b>Events</b><br><button id="dUp">Rank up</button><button id="dDown">Rank down</button><button id="dShd">Shield break</button><button id="dBig">Double rank up</button></div>
+  <div class="r">Custom Δ <input id="dD" type="number" value="25"> <button id="dRun">Run</button></div>
+  <div class="r" id="dInfo" style="color:#9fd"></div>
+</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 48</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -1565,7 +1579,7 @@ function ultFlash(){ return;
 }
 
 /* ---------- 10-capture tiers ---------- */
-function toggleTest(){ const on=document.querySelector('.tb').style.display!=='block'; document.querySelectorAll('.tb').forEach(b=>b.style.display=on?'block':'none'); }
+function toggleTest(){ const on=document.querySelector('.tb').style.display!=='block'; $('dbg').style.display=on?'block':'none'; document.querySelectorAll('.tb').forEach(b=>b.style.display=on?'block':'none'); }
 if(/[?&]test/.test(location.search)) setTimeout(toggleTest,0);
 function raysFx(cx,cy,size,dur,col){
   const e=document.createElement('div'); e.className='rays';
@@ -2295,7 +2309,7 @@ function recordRank(youWin){
 function renderProfRank(){
   const k=prof.rk, i=k.r; $('pRank').innerHTML=`<div class="rkPr">${badge(i,46)}<b>${RANKS_INFO[i].n}<small>${k.rr} / 100 RR${k.sh?' · shield':''}</small></b></div><div class="rkMini">${ladderHTML(k.best,i,24)}</div>`;
 }
-function hideRank(){ rkTok++; $('rankScene').classList.remove('show'); }
+function hideRank(){ rkTok++; $('rankScene').classList.remove('show'); if(!rkDebug) $('rankScene').classList.remove('dbg'); }
 let rkTok=0;
 async function showRank(){
   const pr=pendingRank; if(!pr){ toLobby(); return; }
@@ -2308,7 +2322,7 @@ async function showRank(){
   const setShield=on=>{ $('rkShield').className=on?'on':''; $('rkShield').innerHTML=shieldSVG(on)+`<div>${on?'RANK SHIELD ACTIVE':'NO RANK SHIELD'}</div>`; };
   const setLadder=()=>{ $('rkLadder').innerHTML=ladderHTML(best,curR,44); };
   const ban=$('rkBan'), btn=$('rkBtn');
-  btn.style.opacity=0; btn.style.pointerEvents='none'; ban.style.opacity=0;
+  btn.textContent=rkDebug?'Close (debug)':'Return to Lobby'; btn.style.opacity=0; btn.style.pointerEvents='none'; ban.style.opacity=0;
   $('rkLines').innerHTML=''; setBadge(); setBar(curRR); setShield(curSh); setLadder();
   sc.classList.add('show'); A($('rkDim'),[{opacity:0},{opacity:1}],{duration:300});
   A($('rkBadge'),[{transform:'scale(.3) rotate(-12deg)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.7},{transform:'scale(1)',opacity:1}],{duration:520,easing:'ease-out'});
@@ -2360,8 +2374,35 @@ async function showRank(){
   await sl(500); if(!alive()) return;
   btn.style.pointerEvents='auto'; A(btn,[{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'translateY(0)'}],{duration:420,easing:'cubic-bezier(.2,1.4,.4,1)'});
 }
-$('rkBtn').onclick=()=>{ hideRank(); toLobby(); };
+$('rkBtn').onclick=()=>{ if(rkDebug){ rkDebug=false; hideRank(); return; } hideRank(); toLobby(); };
 $('esLobby').onclick=()=>{ hideEnd(); showRank(); };
+
+
+/* ================= debug: rank screen tester ================= */
+let rkDebug=false;
+const dbg={r:0,rr:0,sh:false,best:0};
+(function(){
+  const opts=RANKS_INFO.map((k,i)=>`<option value="${i}">${i} ${k.n}</option>`).join('');
+  $('dR').innerHTML=opts; $('dBest').innerHTML=opts;
+  $('dUps').innerHTML=[1,2,3,4,5,6].map(i=>`<button data-up="${i}">→ ${i}</button>`).join('');
+  const info=()=>{ $('dInfo').textContent=`now: rank ${dbg.r} · ${dbg.rr} RR · shield ${dbg.sh?'on':'off'} · unlocked ${dbg.best}`; $('dR').value=dbg.r; $('dRR').value=dbg.rr; $('dSh').checked=dbg.sh; $('dBest').value=dbg.best; };
+  const run=(old,d,win)=>{ const o=Object.assign({},old); o.best=Math.max(o.best,o.r); const calc=rankCalc(o,d);
+    pendingRank={old:o,calc,d,win:d>=0,lines:win&&win.lines||[[d>=0?'Debug gain':'Debug loss',d]]};
+    rkDebug=true; $('rankScene').classList.add('dbg'); showRank();
+    dbg.r=calc.r; dbg.rr=calc.rr; dbg.sh=calc.sh; dbg.best=Math.max(o.best,calc.r); info(); };
+  window.dbgRun=run;
+  $('dSet').onclick=()=>{ dbg.r=+$('dR').value; dbg.rr=Math.max(0,Math.min(100,+$('dRR').value||0)); dbg.sh=$('dSh').checked; dbg.best=Math.max(+$('dBest').value,dbg.r); info(); };
+  $('dBest').onchange=()=>{ dbg.best=Math.max(+$('dBest').value,dbg.r); info(); };
+  $('dRst').onclick=()=>{ Object.assign(dbg,{r:0,rr:0,sh:false,best:0}); info(); };
+  document.querySelectorAll('#dbg [data-w]').forEach(b=>b.onclick=()=>{ const win=b.dataset.w==='1', t=+b.dataset.t; const hw=win?9:4, hl=win?4:9; const r=rankDelta(win,t,hw,hl); run(dbg,r.d,r); });
+  document.querySelectorAll('#dbg [data-up]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.up; run({r:i-1,rr:80,sh:false,best:i-1},30,{lines:[['Debug rank-up',30]]}); });
+  $('dUp').onclick=()=>run(dbg,Math.max(1,100-dbg.rr+10),null);
+  $('dBig').onclick=()=>run(dbg,Math.max(1,300-dbg.rr),null);
+  $('dDown').onclick=()=>{ const o=Object.assign({},dbg,{sh:false}); run(o,-(o.rr+20),null); };
+  $('dShd').onclick=()=>{ const o=Object.assign({},dbg,{sh:true}); run(o,-(o.rr+10),null); };
+  $('dRun').onclick=()=>run(dbg,+$('dD').value||0,null);
+  info();
+})();
 
 /* start screen */
 renderStats(); renderBadges(); updateTag(); colorNames();

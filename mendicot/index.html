@@ -174,8 +174,8 @@
   @keyframes ripple{ 0%,100%{ transform:scale(.97); opacity:1; } 50%{ transform:scale(1.05); opacity:.55; } }
   @keyframes bob{ 50%{ transform:translateY(-3px);} }
   .pname{ text-align:center; color:#fff; font-size:13px; text-shadow:0 1px 0 #000,0 0 3px #000; white-space:nowrap; transform:translateX(-50%); }
-  .badge{ width:50px; height:38px; z-index:1; }
-  .badge .card{ position:absolute; left:50%; top:50%; margin:-32px 0 0 -23px; transform:rotate(90deg); }
+  .badge{ width:0; height:0; z-index:1; }
+  .badge .card{ position:absolute; left:-23px; top:-65px; margin:0; transform-origin:50% 100%; transition:transform .3s cubic-bezier(.2,.8,.2,1); }
   .badge b{
     position:absolute; left:0; right:0; top:50%; margin-top:-8px; text-align:center; z-index:2;
     color:#fff; font-size:15px; font-weight:600; text-shadow:0 1px 0 #000,0 0 3px #000,1px 0 0 #000,-1px 0 0 #000;
@@ -298,17 +298,17 @@
   <div id="av-top" class="abs avatar A" style="left:394px;top:10px"></div>
   <svg id="st-top" class="abs star" style="left:452px;top:1px"><use href="#s-star"/></svg>
   <div class="abs pname" id="nm-top" style="left:429px;top:118px">Partner</div>
-  <div id="bd-top" class="abs badge" style="left:439px;top:43px"></div>
+  <div id="bd-top" class="abs badge" style="left:440px;top:57px"></div>
 
   <div id="av-left" class="abs avatar B" style="left:58px;top:130px"></div>
   <svg id="st-left" class="abs star" style="left:116px;top:121px"><use href="#s-star"/></svg>
   <div class="abs pname" id="nm-left" style="left:93px;top:238px">West</div>
-  <div id="bd-left" class="abs badge" style="left:103px;top:177px"></div>
+  <div id="bd-left" class="abs badge" style="left:104px;top:177px"></div>
 
   <div id="av-right" class="abs avatar B" style="left:752px;top:130px"></div>
   <svg id="st-right" class="abs star" style="left:810px;top:121px"><use href="#s-star"/></svg>
   <div class="abs pname" id="nm-right" style="left:787px;top:238px">East</div>
-  <div id="bd-right" class="abs badge" style="left:727px;top:175px"></div>
+  <div id="bd-right" class="abs badge" style="left:770px;top:177px"></div>
 
   <div id="play" class="abs" style="left:0;top:0;width:857px;height:387px;z-index:5;pointer-events:none"></div>
   <div id="hand" class="abs" style="left:0;top:0;width:857px;height:387px;z-index:6"></div>
@@ -337,7 +337,7 @@
 </div>
 </div>
 
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 32</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 33</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -412,7 +412,7 @@ const seatOrder=['bottom','left','top','right'];
 const TEAM={bottom:'A',top:'A',left:'B',right:'B'};
 const seatName={bottom:'South',left:'West',top:'Partner',right:'East'};
 const AV = {top:{x:429,y:57}, left:{x:93,y:177}, right:{x:787,y:177}, bottom:{x:428,y:336}};
-const BD = {top:{x:487,y:77}, left:{x:151,y:196}, right:{x:731,y:194}};
+const BD = {top:{x:490,y:58}, left:{x:160,y:178}, right:{x:716,y:178}};
 const SLOT = {top:{x:430,y:168,r:0}, left:{x:348,y:195,r:90}, right:{x:488,y:190,r:-90}, bottom:{x:408,y:218,r:0}};
 
 let hands={bottom:[],left:[],top:[],right:[]};
@@ -618,9 +618,12 @@ function updateJokerSlot(){
   j.classList.toggle('armed',a); cap.classList.toggle('armedCap',a); cap.textContent=a?'TAP TO REVEAL':'';
 }
 function renderBadges(){
-  for(const s of ['top','left','right']){
-    const b=$('bd-'+s); b.innerHTML='';
-    if(hands[s].length) b.appendChild(backEl('sm'));
+  for(const sd of ['top','left','right']){
+    const b=$('bd-'+sd), n=hands[sd].length;
+    while(b.children.length>n) b.lastChild.remove();
+    while(b.children.length<n) b.appendChild(backEl('sm'));
+    const spread=Math.min(80,6.5*(n-1)), step=n>1?spread/(n-1):0, base=sd==='right'?-90:90;
+    [...b.children].forEach((c,i)=>{ c.style.transform=`rotate(${base+(i-(n-1)/2)*step}deg)`; });
   }
 }
 function renderStars(){

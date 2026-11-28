@@ -394,6 +394,37 @@
   #esBtns .mb{ height:42px; font-size:22px; width:170px; position:relative; }
   .esP{ position:absolute; border-radius:50%; pointer-events:none; }
 
+
+  /* ---------- rank screen ---------- */
+  #rankScene{ position:absolute; inset:0; z-index:252; display:none; overflow:visible; }
+  #rankScene.show{ display:block; }
+  #rkDim{ position:absolute; inset:0; background:rgba(6,12,14,.9); box-shadow:0 0 0 3000px rgba(6,12,14,.9); }
+  #rkBox{ position:absolute; inset:0; }
+  #rkT{ position:absolute; left:0; right:0; top:8px; text-align:center; font-size:30px; letter-spacing:4px; color:#f5a21b; text-shadow:0 3px 0 #101a1d; }
+  #rkLines{ position:absolute; left:26px; top:62px; width:250px; }
+  .rkL{ display:flex; justify-content:space-between; gap:8px; font-size:16px; padding:5px 9px; margin-bottom:6px; background:#142226; border:2px solid #34434a; border-radius:8px; color:#cfe2e0; opacity:0; }
+  .rkL b{ font-weight:400; } .rkL.p b{ color:#5dff8f; } .rkL.m b{ color:#ff6a5a; }
+  .rkL.tot{ font-size:20px; border-color:#f5a21b; color:#fff; }
+  #rkBadge{ position:absolute; left:369px; top:50px; width:120px; height:124px; }
+  #rkBadge svg{ width:100%; height:100%; display:block; filter:drop-shadow(0 6px 0 rgba(0,0,0,.45)); }
+  #rkName{ position:absolute; left:0; right:0; top:178px; text-align:center; font-size:28px; color:#fff; text-shadow:0 3px 0 #101a1d; }
+  #rkBar{ position:absolute; left:309px; top:216px; width:240px; height:20px; border-radius:10px; background:#111d20; border:3px solid #34434a; overflow:hidden; }
+  #rkFill{ height:100%; width:0; background:linear-gradient(#7dffa0,#2fae5a); }
+  #rkRR{ position:absolute; left:309px; width:240px; top:217px; text-align:center; font-size:15px; color:#fff; text-shadow:0 1px 0 #000,0 0 3px #000; }
+  #rkShield{ position:absolute; left:575px; top:70px; width:230px; text-align:center; opacity:.35; }
+  #rkShield svg{ width:58px; height:64px; filter:drop-shadow(0 4px 0 rgba(0,0,0,.4)); }
+  #rkShield div{ font-size:16px; color:#9fd6c9; margin-top:4px; letter-spacing:1px; }
+  #rkShield.on{ opacity:1; } #rkShield.on div{ color:#7dd8ff; }
+  #rkLadder{ position:absolute; left:0; right:0; top:254px; display:flex; justify-content:center; gap:10px; }
+  .rkS{ width:44px; height:46px; position:relative; display:flex; align-items:center; justify-content:center; }
+  .rkS svg{ width:100%; height:100%; } .rkS.lock{ background:#26343a; border:2px solid #3b4a50; border-radius:10px; color:#6d8283; font-size:26px; }
+  .rkS.cur::after{ content:''; position:absolute; inset:-5px; border:3px solid #fff; border-radius:12px; box-shadow:0 0 12px #fff; }
+  #rkBan{ position:absolute; left:0; right:0; top:128px; text-align:center; font-size:56px; letter-spacing:3px; opacity:0; pointer-events:none; text-shadow:-3px 0 #101a1d,3px 0 #101a1d,0 -3px #101a1d,0 3px #101a1d,0 7px 0 #101a1d; }
+  #rkBtn{ position:absolute; left:318px; top:322px; width:220px; height:46px; font-size:22px; opacity:0; pointer-events:none; }
+  .rkMini{ display:flex; gap:4px; margin-top:8px; } .rkMini .rkS{ width:24px; height:26px; } .rkMini .rkS.lock{ font-size:15px; border-radius:6px; border-width:1px; }
+  .rkPr{ display:flex; align-items:center; gap:8px; } .rkPr b{ font-weight:400; font-size:17px; line-height:1.05; color:#fff; }
+  .rkPr small{ display:block; font-size:13px; color:#9fb3b1; }
+
   #rotate{
     position:fixed; inset:0; z-index:999; display:none; align-items:center; justify-content:center; text-align:center;
     background:#1f4a40; color:#fff; font-size:21px; padding:30px;
@@ -487,6 +518,10 @@
 </div>
 <div id="endScene"><div id="esDim"></div><div id="esBox"></div><div id="esT"></div><div id="esS"></div>
   <div id="esBtns"><button class="mb c blu" id="esAgain">Play again</button><button class="mb c org" id="esMenu">Menu</button><button class="mb c blu" id="esLobby">Lobby</button></div></div>
+<div id="rankScene"><div id="rkDim"></div><div id="rkBox"><div id="rkT">RANKED RESULT</div><div id="rkLines"></div>
+  <div id="rkBadge"></div><div id="rkName"></div><div id="rkBar"><div id="rkFill"></div></div><div id="rkRR"></div>
+  <div id="rkShield"></div><div id="rkLadder"></div><div id="rkBan"></div></div>
+  <button class="mb c grn" id="rkBtn">Return to Lobby</button></div>
 <div id="menu">
   <div id="mMain">
   <div class="m-chip" id="mChip"></div>
@@ -585,6 +620,10 @@
         <h3>AVATAR</h3>
         <div class="agrid" id="pGrid"></div>
       </div>
+      <div class="pc" style="left:262px;top:204px;width:196px">
+        <h3>RANK</h3>
+        <div id="pRank"></div>
+      </div>
       <div class="pc" style="left:470px;width:285px">
         <h3>STATS</h3>
         <div id="pStats"></div>
@@ -601,7 +640,7 @@
 </div>
 </div>
 
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 46</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 47</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -1688,7 +1727,7 @@ function endRound(){
   else { w=handsWon.A>handsWon.B?'A':'B'; why=`10s tied ${a}-${b}, so hands decide (${handsWon.A} vs ${handsWon.B}).`; }
   statsGame(w==='A');
   $('ovT').textContent = w==='A' ? 'YOUR TEAM WINS!' : 'ENEMY TEAM WINS';
-  $('ovP').textContent = why; $('ovB').textContent='Play again'; if(online.on) hostGameOver();
+  $('ovP').textContent = why; $('ovB').textContent='Play again'; if(online.on){ recordRank(w==='A'); hostGameOver(); }
   showEnd(w==='A',why);
   syncUI(false);
 }
@@ -1745,7 +1784,7 @@ async function deal(od){
   clearTimeout(botTimer); gen++; const g=gen;
   currentTurn='dealing'; busy=true; gameActive=false;
   $('overlay').style.display='none'; $('ovB').style.display=''; hideEnd();
-  playEl.innerHTML=''; handEl.innerHTML=''; fxEl.innerHTML=''; $('joker').style.visibility=''; $('joker').classList.remove('armed'); manualOrder={}; drag=null; setSort('suit');
+  hideRank(); playEl.innerHTML=''; handEl.innerHTML=''; fxEl.innerHTML=''; $('joker').style.visibility=''; $('joker').classList.remove('armed'); manualOrder={}; drag=null; setSort('suit');
   trick=[]; ledSuit=null; leadSeat=null; trickNo=1; selectedId=null;
   handsWon={A:0,B:0}; tensCap={A:[],B:[]}; jokerCard=null; jokerRevealed=false; ultimateSuit=null; stoneReady=false; pendingMorph=false; stopFire(); memReset(); ultByA=false;
   hands={bottom:[],left:[],top:[],right:[]};
@@ -1805,8 +1844,8 @@ const AVATARS=[
   {bg:'#4a5a66',svg:'<path d="M15 2a10 10 0 1 0 7 15A8 8 0 0 1 15 2z"/>'}
 ];
 const STAT0={tens:0,hw:0,hp:0,gw:0,gp:0,t4:0,t3:0,t2:0,nu:0};
-let prof={name:'Player',avatar:0,stats:Object.assign({},STAT0)};
-try{ const r=JSON.parse(localStorage.getItem(PROF_KEY)||'null'); if(r){ prof.name=String(r.name||'Player').slice(0,24); prof.avatar=Math.max(0,Math.min(AVATARS.length-1,r.avatar|0)); prof.stats=Object.assign({},STAT0,r.stats||{}); } }catch(e){}
+let prof={name:'Player',avatar:0,stats:Object.assign({},STAT0),rk:{r:0,rr:0,sh:false,best:0}};
+try{ const r=JSON.parse(localStorage.getItem(PROF_KEY)||'null'); if(r){ prof.name=String(r.name||'Player').slice(0,24); prof.avatar=Math.max(0,Math.min(AVATARS.length-1,r.avatar|0)); prof.stats=Object.assign({},STAT0,r.stats||{}); if(r.rk){ const q=r.rk; prof.rk={r:Math.max(0,Math.min(6,q.r|0)),rr:Math.max(0,Math.min(100,q.rr|0)),sh:!!q.sh,best:Math.max(0,Math.min(6,q.best|0))}; prof.rk.best=Math.max(prof.rk.best,prof.rk.r); } } }catch(e){}
 function saveProf(){ try{ localStorage.setItem(PROF_KEY,JSON.stringify(prof)); }catch(e){} }
 function avTile(i,size){ const a=AVATARS[i]; return `<div class="m-av" style="width:${size}px;height:${size}px;background:${a.bg}"><svg viewBox="0 0 24 24">${a.svg}</svg></div>`; }
 function applyProf(){
@@ -1868,10 +1907,10 @@ function drawWord(id,word,tint,tailI){
   const host=$(id); host.innerHTML=''; host.appendChild(out);
 }
 function drawLogo(){ drawWord('wDeli','DEL',0,true); drawWord('wCoat','COAT',2.4); }
-function showMenu(){ hideEnd(); showScr(null); $('mMain').classList.remove('out'); window.bgMenu=true; $('stage').classList.add('inmenu'); $('menu').classList.remove('hide'); $('overlay').style.display='none'; }
+function showMenu(){ hideEnd(); hideRank(); showScr(null); $('mMain').classList.remove('out'); window.bgMenu=true; $('stage').classList.add('inmenu'); $('menu').classList.remove('hide'); $('overlay').style.display='none'; }
 function startMatch(){ online.on=false; showScr(null); $('mMain').classList.remove('out'); window.bgMenu=false; $('stage').classList.remove('inmenu'); $('menu').classList.add('hide'); goFullscreen(); deal(); }
 $('mPlay').onclick=openMode;
-$('mProfBtn').onclick=()=>{ renderProfStats(); $('pName').value=prof.name; $('mProf').classList.add('show'); };
+$('mProfBtn').onclick=()=>{ renderProfStats(); renderProfRank(); $('pName').value=prof.name; $('mProf').classList.add('show'); };
 $('pBack').onclick=()=>$('mProf').classList.remove('show');
 $('mChip').onclick=$('mProfBtn').onclick;
 $('mQuitBtn').onclick=()=>$('mQuit').classList.add('show');
@@ -1940,7 +1979,7 @@ function hostRoom(name,pw){
     cleanupNet(); let done=false;
     const p=new Peer('delicoat-'+name.toLowerCase(),peerOpts()); net.peer=p;
     p.on('open',id=>{ done=true; net.pid=id; net.isHost=true; net.room=name; net.pw=pw;
-      net.lobby={room:name,players:[{pid:id,name:prof.name,avatar:prof.avatar,team:0,ready:false}],phase:'lobby'}; res(); });
+      net.lobby={room:name,players:[{pid:id,name:prof.name,avatar:prof.avatar,rk:prof.rk.r,team:0,ready:false}],phase:'lobby'}; res(); });
     p.on('error',e=>{ if(!done){ done=true; rej(e); } else mtoast('Network error: '+(e.type||'')); });
     p.on('connection',c=>{
       c.on('data',m=>hostData(c,m));
@@ -1988,7 +2027,7 @@ function hostData(c,m){
     if(L.phase!=='lobby') return deny('Game already started');
     if(L.players.length>=4) return deny('Room is full');
     net.conns[c.peer]=c; L.players.forEach(p=>{p.team=0;p.ready=false;});
-    L.players.push({pid:c.peer,name:String(m.name||'Player').slice(0,24),avatar:(m.avatar|0)%AVATARS.length,team:0,ready:false});
+    L.players.push({pid:c.peer,name:String(m.name||'Player').slice(0,24),avatar:(m.avatar|0)%AVATARS.length,rk:Math.max(0,Math.min(6,m.rk|0)),team:0,ready:false});
     try{ c.send({t:'ok'}); }catch(e){} bcastLobby(); return;
   }
   if(!net.conns[c.peer]) return;
@@ -2016,7 +2055,7 @@ function joinRoom(name,pw){
     p.on('error',e=>{ if(!ok) fail(e.type==='peer-unavailable'?'Room not found':'Could not reach the online server'); });
     p.on('open',id=>{
       net.pid=id; const c=p.connect('delicoat-'+name.toLowerCase(),{reliable:true}); net.hostConn=c;
-      c.on('open',()=>c.send({t:'join',pw,name:prof.name,avatar:prof.avatar}));
+      c.on('open',()=>c.send({t:'join',pw,name:prof.name,avatar:prof.avatar,rk:prof.rk.r}));
       c.on('data',m=>{ if(!m) return; if(m.t==='ok'){ ok=true; fin=true; net.room=name; net.pw=pw; res(); } else if(m.t==='deny'){ fail(m.why); } else clientData(m); });
       c.on('close',()=>{ if(!ok) fail('Could not join'); else netLost('The host left the room'); });
       c.on('error',()=>{ if(!ok) fail('Could not join'); });
@@ -2051,7 +2090,7 @@ function renderLobby(){
   $('lbRoom').textContent=L.room;
   let h='';
   for(let i=0;i<4;i++){ const p=L.players[i], top=10+i*62;
-    if(p) h+=`<div class="prow ${p.ready?'rdy':''}" style="top:${top}px">${avTile(p.avatar,38)}<div class="pn"><b>${esc(p.name)}</b><small>${i===0?'ADMIN':''}${i===0&&p.pid===net.pid?' · ':''}${p.pid===net.pid?'YOU':''}</small></div>${p.ready?'<span class="rtag">READY</span>':''}<span class="tdot t${p.team}"></span></div>`;
+    if(p) h+=`<div class="prow ${p.ready?'rdy':''}" style="top:${top}px">${avTile(p.avatar,38)}<div class="pn"><b>${esc(p.name)}</b><small>${i===0?'ADMIN':''}${i===0&&p.pid===net.pid?' · ':''}${p.pid===net.pid?'YOU':''}</small></div>${p.ready?'<span class="rtag">READY</span>':''}<span style="flex:none;display:flex">${badge(p.rk|0,26)}</span><span class="tdot t${p.team}"></span></div>`;
     else h+=`<div class="prow empty" style="top:${top}px"><div class="m-av" style="width:38px;height:38px"></div><div class="pn"><b>Waiting<span class="dots"></span></b></div></div>`; }
   $('lbPlayers').innerHTML=h;
   let t='';
@@ -2114,7 +2153,7 @@ function beginOnline(d){
 }
 function resetSeatNames(){ Object.assign(seatAv,{bottom:prof.avatar,top:5,left:4,right:7}); Object.assign(seatName,DEFAULT_NAMES); seatName.bottom=prof.name||'Player'; seatOrder.forEach(sd=>{ const el=$('nm-'+sd); if(el&&sd!=='bottom') el.textContent=DEFAULT_NAMES[sd]; }); }
 function toLobby(){
-  hideEnd(); online.on=false; resetSeatNames(); gameActive=false; gen++; busy=false; clearTimeout(botTimer); fxEl.innerHTML=''; $('overlay').style.display='none';
+  hideEnd(); hideRank(); online.on=false; resetSeatNames(); gameActive=false; gen++; busy=false; clearTimeout(botTimer); fxEl.innerHTML=''; $('overlay').style.display='none';
   window.bgMenu=true; $('stage').classList.add('inmenu'); $('menu').classList.remove('hide'); $('mMain').classList.add('out'); showScr('sLobby'); renderLobby();
 }
 function leaveOnline(){ const was=online.on; online.on=false; resetSeatNames(); if(net.peer) leaveRoom(); }
@@ -2152,7 +2191,7 @@ async function showEnd(youWin,why){
   const T=$('esT'), S=$('esS'), B=$('esBtns');
   T.style.opacity=S.style.opacity=0; B.style.opacity=0; B.style.pointerEvents='none';
   $('esAgain').style.display=online.on?'none':''; $('esMenu').style.display=online.on?'none':''; $('esLobby').style.display=online.on?'':'none';
-  $('esMenu').textContent='Menu';
+  $('esMenu').textContent='Menu'; $('esLobby').textContent='NEXT';
   sc.classList.add('show');
   const A=(el,kf,o)=>el.animate(kf,Object.assign({fill:'forwards'},o)).finished.catch(()=>{});
   const sl=ms=>new Promise(r=>setTimeout(r,ms));
@@ -2203,6 +2242,126 @@ async function showEnd(youWin,why){
 $('esAgain').onclick=()=>{ hideEnd(); deal(); };
 $('esMenu').onclick=()=>{ hideEnd(); showMenu(); };
 $('esLobby').onclick=()=>{ hideEnd(); toLobby(); };
+
+
+/* ================= ranks ================= */
+const RANKS_INFO=[
+  {n:'Unranked',c1:'#9aa8ae',c2:'#4c5a60'},{n:'Ghar no Khiladi',c1:'#e09450',c2:'#7a431c'},{n:'Deli Ramva Layak',c1:'#eef4f7',c2:'#7f909a'},
+  {n:'Deli Champion',c1:'#ffe36a',c2:'#c28a00'},{n:'Bara Champion',c1:'#86f5e8',c2:'#1b9a93'},{n:'Sim no Khiladi',c1:'#d0adff',c2:'#6c3fd0'},{n:'Annu Bapu Level',c1:'#ff9070',c2:'#b01822'}];
+function starPts(cx,cy,R,r){ const p=[]; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r:R; p.push((cx+Math.cos(a)*rr).toFixed(1)+','+(cy+Math.sin(a)*rr).toFixed(1)); } return p.join(' '); }
+const RK_GLYPH=[
+  '<text x="32" y="43" font-size="30" text-anchor="middle" fill="#fff" font-family="m6x11">?</text>',
+  '<path d="M19 35 32 22 45 35V47H36V39H28V47H19Z" fill="#fff"/>',
+  '<path d="M32 19C27 27 18 30 18 38a7 7 0 0 0 12 5c0 3-1 5-3 7h10c-2-2-3-4-3-7a7 7 0 0 0 12-5c0-8-9-11-14-19Z" fill="#fff"/>',
+  '<path d="M22 21h20v9c0 6-4 10-10 10s-10-4-10-10Z" fill="#fff"/><rect x="29.500" y="39" width="5" height="6" fill="#fff"/><rect x="24" y="45" width="16" height="4" rx="1" fill="#fff"/><path d="M22 24h-5v4c0 3 2 5 5 5M42 24h5v4c0 3-2 5-5 5" fill="none" stroke="#fff" stroke-width="2.500"/>',
+  '<path d="M19 45 17 25l9 7 6-11 6 11 9-7-2 20Z" fill="#fff"/><rect x="19" y="46" width="26" height="4" rx="1" fill="#fff"/>',
+  '<path d="M32 19 46 31 32 49 18 31Z" fill="#fff"/><path d="M18 31H46M26 31 32 19 38 31 32 49Z" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="1.500"/>',
+  '<polygon points="'+starPts(32,34,17,7.500)+'" fill="#fff3a8" stroke="#7a5200" stroke-width="1.500"/><circle cx="32" cy="34" r="3" fill="#ff6a5a"/>'];
+let bdgN=0;
+function badge(i,size){ const k=RANKS_INFO[i], id='bg'+(++bdgN), top=i===6;
+  return `<svg viewBox="0 0 64 68" style="width:${size}px;height:${Math.round(size*68/64)}px"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${k.c1}"/><stop offset="1" stop-color="${k.c2}"/></linearGradient></defs>
+  <path d="M32 3 59 13V35C59 49 48 59 32 65 16 59 5 49 5 35V13Z" fill="url(#${id})" stroke="${top?'#ffd84a':'#101a1d'}" stroke-width="${top?4:3}" stroke-linejoin="round"/>
+  <path d="M32 9 53 17V35C53 46 44 54 32 59 20 54 11 46 11 35V17Z" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2"/>${RK_GLYPH[i]}</svg>`; }
+function shieldSVG(on){ return `<svg viewBox="0 0 64 70"><path d="M32 3 58 12V34C58 49 47 60 32 67 17 60 6 49 6 34V12Z" fill="${on?'#4db6ff':'#56666c'}" stroke="#101a1d" stroke-width="3"/><path d="M32 12 50 19V34C50 44 43 52 32 58 21 52 14 44 14 34V19Z" fill="${on?'#b5e4ff':'#7b8b90'}"/><path d="M24 35 30 41 41 28" fill="none" stroke="#101a1d" stroke-width="4" stroke-linecap="round"/></svg>`; }
+function ladderHTML(best,cur,size){ let h=''; for(let i=0;i<RANKS_INFO.length;i++){ h+= i<=best?`<div class="rkS ${i===cur?'cur':''}" data-i="${i}">${badge(i,size)}</div>`:`<div class="rkS lock" data-i="${i}">?</div>`; } return h; }
+/* rank math: +/- result, carry-over, shield protects against one demotion */
+function rankCalc(rk,d){
+  let r=rk.r, rr=rk.rr+d, sh=!!rk.sh, from=rk.rr; const segs=[];
+  while(rr>=100&&r<6){ segs.push({from,to:100,ev:'up',rank:r+1}); r++; rr-=100; sh=true; from=0; }
+  if(r===6&&rr>100) rr=100;
+  while(rr<0){
+    if(r<=1){ rr=0; break; }
+    if(sh){ segs.push({from,to:0,ev:'shield'}); sh=false; rr=0; from=0; break; }
+    segs.push({from,to:0,ev:'down',rank:r-1}); r--; rr=100+rr; from=100;
+  }
+  segs.push({from,to:rr,ev:null});
+  return {r,rr,sh,segs};
+}
+function rankDelta(youWin,tens,hw,hl){
+  const t=Math.max(2,Math.min(4,tens)), W={4:45,3:30,2:20}, Lz={4:40,3:25,2:15};
+  const base=youWin?W[t]:Lz[t]; const hands=youWin?hw:hl;
+  const lab=t===4?'all four 10s':t===3?'three 10s':'two 10s (hands decide)';
+  const lines=[[youWin?`Win · ${lab}`:`Loss · ${lab}`,youWin?base:-base],[youWin?`Hands won (${hw})`:`Hands lost (${hl})`,youWin?hw:-hl]];
+  return {d:(youWin?1:-1)*(base+hands),lines};
+}
+let pendingRank=null;
+function recordRank(youWin){
+  const myT=tensCap.A.length, opT=tensCap.B.length, tens=youWin?Math.max(myT,opT):Math.max(myT,opT);
+  const wTens=youWin?myT:opT; const info=rankDelta(youWin,wTens,handsWon.A,handsWon.B);
+  const old=Object.assign({},prof.rk), calc=rankCalc(old,info.d);
+  prof.rk={r:calc.r,rr:calc.rr,sh:calc.sh,best:Math.max(old.best,calc.r)}; saveProf();
+  pendingRank={old,calc,d:info.d,lines:info.lines,win:youWin};
+}
+function renderProfRank(){
+  const k=prof.rk, i=k.r; $('pRank').innerHTML=`<div class="rkPr">${badge(i,46)}<b>${RANKS_INFO[i].n}<small>${k.rr} / 100 RR${k.sh?' · shield':''}</small></b></div><div class="rkMini">${ladderHTML(k.best,i,24)}</div>`;
+}
+function hideRank(){ rkTok++; $('rankScene').classList.remove('show'); }
+let rkTok=0;
+async function showRank(){
+  const pr=pendingRank; if(!pr){ toLobby(); return; }
+  const tok=++rkTok, alive=()=>tok===rkTok, sl=ms=>new Promise(r=>setTimeout(r,ms));
+  const A=(el,kf,o)=>el.animate(kf,Object.assign({fill:'forwards'},o)).finished.catch(()=>{});
+  const box=$('rkBox'); const sc=$('rankScene');
+  let curR=pr.old.r, curRR=pr.old.rr, curSh=!!pr.old.sh, best=pr.old.best;
+  const setBadge=()=>{ $('rkBadge').innerHTML=badge(curR,120); $('rkName').textContent=RANKS_INFO[curR].n.toUpperCase(); };
+  const setBar=v=>{ $('rkFill').style.width=Math.max(0,Math.min(100,v))+'%'; $('rkRR').textContent=Math.round(v)+' / 100 RR'; };
+  const setShield=on=>{ $('rkShield').className=on?'on':''; $('rkShield').innerHTML=shieldSVG(on)+`<div>${on?'RANK SHIELD ACTIVE':'NO RANK SHIELD'}</div>`; };
+  const setLadder=()=>{ $('rkLadder').innerHTML=ladderHTML(best,curR,44); };
+  const ban=$('rkBan'), btn=$('rkBtn');
+  btn.style.opacity=0; btn.style.pointerEvents='none'; ban.style.opacity=0;
+  $('rkLines').innerHTML=''; setBadge(); setBar(curRR); setShield(curSh); setLadder();
+  sc.classList.add('show'); A($('rkDim'),[{opacity:0},{opacity:1}],{duration:300});
+  A($('rkBadge'),[{transform:'scale(.3) rotate(-12deg)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.7},{transform:'scale(1)',opacity:1}],{duration:520,easing:'ease-out'});
+  await sl(650); if(!alive()) return;
+  // breakdown lines
+  const lines=pr.lines.concat([['Total RR',pr.d]]);
+  for(let i=0;i<lines.length;i++){
+    const tot=i===lines.length-1, v=lines[i][1];
+    const d=document.createElement('div'); d.className='rkL '+(tot?'tot ':'')+(v>=0?'p':'m'); d.innerHTML=`<span>${esc(lines[i][0])}</span><b>${v>=0?'+':'−'}${Math.abs(v)}</b>`; $('rkLines').appendChild(d);
+    A(d,[{opacity:0,transform:'translateX(-40px)'},{opacity:1,transform:'translateX(0)'}],{duration:320,easing:'cubic-bezier(.2,1.4,.4,1)'});
+    await sl(tot?500:420); if(!alive()) return;
+  }
+  // bar segments
+  const burst=(color,n)=>{ const bx=429, by=100; for(let k=0;k<n;k++){ const p=document.createElement('div'); p.className='esP'; const sz=5+Math.random()*7; p.style.cssText=`left:${bx}px;top:${by}px;width:${sz}px;height:${sz}px;background:${Array.isArray(color)?color[k%color.length]:color};border-radius:2px;`; box.appendChild(p);
+      const a=Math.random()*Math.PI*2, v2=90+Math.random()*190; A(p,[{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*v2}px,${Math.sin(a)*v2*.8}px) rotate(${Math.random()*540}deg)`,opacity:0}],{duration:800+Math.random()*500,easing:'ease-out'}).then(()=>p.remove()); } };
+  const flash=(c)=>{ const f=document.createElement('div'); f.style.cssText=`position:absolute;inset:0;background:${c};opacity:.55;pointer-events:none`; box.appendChild(f); A(f,[{opacity:.55},{opacity:0}],{duration:420}).then(()=>f.remove()); };
+  const banner=async(txt,col)=>{ ban.textContent=txt; ban.style.color=col; await A(ban,[{opacity:0,transform:'scale(2.4) rotate(-6deg)'},{opacity:1,transform:'scale(.94) rotate(2deg)',offset:.55},{opacity:1,transform:'scale(1) rotate(0)'},{opacity:1,transform:'scale(1)',offset:.8},{opacity:0,transform:'scale(1.1)'}],{duration:1500}); };
+  const tween=(a,b,ms)=>new Promise(res=>{ const t0=performance.now(); (function f(){ if(!alive()) return res(); const k=Math.min(1,(performance.now()-t0)/ms), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; setBar(a+(b-a)*e); if(k<1) requestAnimationFrame(f); else res(); })(); });
+  for(const sg of pr.calc.segs){
+    if(!alive()) return;
+    if(sg.from!==sg.to) await tween(sg.from,sg.to,Math.max(500,Math.abs(sg.to-sg.from)*14)); else setBar(sg.to);
+    if(!alive()) return;
+    if(sg.ev==='up'){
+      flash('#fff'); burst(['#ffd84a','#fff','#7dffa0','#4db6ff'],42);
+      A(box,[{transform:'translate(0,0)'},{transform:'translate(-6px,4px)'},{transform:'translate(6px,-4px)'},{transform:'translate(0,0)'}],{duration:300});
+      curR=sg.rank; curSh=true; setBadge(); setShield(true);
+      const unlock=curR>best; if(unlock) best=curR; setLadder();
+      A($('rkBadge'),[{transform:'scale(.2) rotate(-25deg)'},{transform:'scale(1.35) rotate(6deg)',offset:.6},{transform:'scale(1) rotate(0)'}],{duration:700,easing:'ease-out'});
+      A($('rkShield'),[{transform:'scale(.3)'},{transform:'scale(1.3)',offset:.6},{transform:'scale(1)'}],{duration:600});
+      if(unlock){ const el=$('rkLadder').querySelector(`[data-i="${curR}"]`); if(el) A(el,[{transform:'scale(.2) rotate(-90deg)'},{transform:'scale(1.4) rotate(10deg)',offset:.6},{transform:'scale(1)'}],{duration:700}); }
+      await banner(unlock?'NEW RANK UNLOCKED!':'RANK UP!','#ffd84a'); if(!alive()) return;
+      setBar(0); await sl(150);
+    } else if(sg.ev==='down'){
+      flash('#ff2a2a'); burst(['#ff6a5a','#8d2218','#777'],26);
+      A(box,[{transform:'translate(0,0)'},{transform:'translate(-10px,0)'},{transform:'translate(10px,0)'},{transform:'translate(-6px,0)'},{transform:'translate(0,0)'}],{duration:420});
+      await A($('rkBadge'),[{transform:'translateY(0) scale(1)',opacity:1},{transform:'translateY(40px) scale(.6) rotate(12deg)',opacity:0}],{duration:420,easing:'ease-in'});
+      curR=sg.rank; curSh=false; setBadge(); setShield(false); setLadder();
+      A($('rkBadge'),[{transform:'translateY(-30px) scale(.8)',opacity:0},{transform:'translateY(0) scale(1)',opacity:1}],{duration:420,easing:'ease-out'});
+      await banner('RANK DOWN','#ff6a5a'); if(!alive()) return;
+      setBar(100); await sl(150);
+    } else if(sg.ev==='shield'){
+      flash('#4db6ff'); burst(['#4db6ff','#b5e4ff','#fff'],30);
+      await A($('rkShield'),[{transform:'scale(1)',opacity:1},{transform:'scale(1.6) rotate(10deg)',opacity:0}],{duration:450});
+      curSh=false; setShield(false); A($('rkShield'),[{opacity:.35,transform:'scale(1)'}],{duration:10});
+      await banner('SHIELD BROKEN','#7dd8ff'); if(!alive()) return;
+    }
+  }
+  setBar(pr.calc.rr); curRR=pr.calc.rr; curSh=pr.calc.sh; setShield(curSh);
+  await sl(500); if(!alive()) return;
+  btn.style.pointerEvents='auto'; A(btn,[{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'translateY(0)'}],{duration:420,easing:'cubic-bezier(.2,1.4,.4,1)'});
+}
+$('rkBtn').onclick=()=>{ hideRank(); toLobby(); };
+$('esLobby').onclick=()=>{ hideEnd(); showRank(); };
 
 /* start screen */
 renderStats(); renderBadges(); updateTag(); colorNames();

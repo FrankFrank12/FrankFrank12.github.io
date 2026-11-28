@@ -461,7 +461,7 @@
 </div>
 </div>
 
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 40</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 41</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -1679,10 +1679,12 @@ function buildProfUI(){
   (document.fonts&&document.fonts.load?document.fonts.load('33px MetalMania','DELICOAT'):Promise.resolve()).then(drawLogo,drawLogo);
 }
 
-function drawWord(id,word,tint){
+function drawWord(id,word,tint,tailI){
   const K=3, fs=33, pad=6, out=document.createElement('canvas'), cx=out.getContext('2d');
-  cx.font=fs+'px MetalMania'; const w=Math.ceil(cx.measureText(word).width)+pad*2, h=Math.round(fs*1.05)+pad*2;
+  cx.font=fs+'px MetalMania'; const tw=Math.ceil(cx.measureText(word).width), w=tw+pad*2+(tailI?13:0), h=Math.round(fs*1.05)+pad*2;
   out.width=w; out.height=h; cx.font=fs+'px MetalMania'; cx.textBaseline='alphabetic'; cx.fillStyle='#000'; cx.fillText(word,pad,h-pad-4);
+  if(tailI){ const base=h-pad-4, capH=Math.round(cx.measureText('D').actualBoundingBoxAscent||fs*.7), x0=pad+tw+3, top=base-Math.round(capH*.62);
+    cx.fillRect(x0+2,top,6,base-top); cx.fillRect(x0,top,4,3); cx.fillRect(x0-1,base-3,12,3); cx.fillRect(x0+2,base-capH,6,5); }
   const src=cx.getImageData(0,0,w,h).data, m=new Uint8Array(w*h);
   for(let i=0;i<w*h;i++) m[i]=src[i*4+3]>110?1:0;
   const dil=(a,r)=>{ const o=new Uint8Array(w*h); for(let y=0;y<h;y++)for(let x=0;x<w;x++){ let v=0; for(let dy=-r;dy<=r&&!v;dy++)for(let dx=-r;dx<=r;dx++){ const X=x+dx,Y=y+dy; if(X>=0&&Y>=0&&X<w&&Y<h&&a[Y*w+X]){ v=1; break; } } o[y*w+x]=v; } return o; };
@@ -1708,7 +1710,7 @@ function drawWord(id,word,tint){
   out.style.width=(w*K)+'px'; out.style.height=(h*K)+'px';
   const host=$(id); host.innerHTML=''; host.appendChild(out);
 }
-function drawLogo(){ drawWord('wDeli','DELi',0); drawWord('wCoat','COAT',2.4); }
+function drawLogo(){ drawWord('wDeli','DEL',0,true); drawWord('wCoat','COAT',2.4); }
 function showMenu(){ window.bgMenu=true; $('stage').classList.add('inmenu'); $('menu').classList.remove('hide'); $('overlay').style.display='none'; }
 function startMatch(){ window.bgMenu=false; $('stage').classList.remove('inmenu'); $('menu').classList.add('hide'); goFullscreen(); deal(); }
 $('mPlay').onclick=startMatch;

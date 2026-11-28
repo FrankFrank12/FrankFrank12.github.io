@@ -82,6 +82,8 @@
   .card.teamA{ border-color:var(--teamA); box-shadow:0 0 0 1px var(--line), 0 0 9px var(--teamA); }
   .card.teamB{ border-color:var(--teamB); box-shadow:0 0 0 1px var(--line), 0 0 9px var(--teamB); }
   .card.jokerRev{ border-color:var(--gold); box-shadow:0 0 0 1px var(--line), 0 0 9px var(--gold); }
+  .card.jokerface{ background:#5d666b; border-color:#2b3234; padding:0; }
+  #joker svg{ padding:1px; }
   .card.dim{ filter:grayscale(.85) brightness(.62); }
   .card.selected{ box-shadow:0 0 0 2px #4fd1ff, 0 6px 10px rgba(0,0,0,.55); }
   .card.indicated{ box-shadow:0 0 0 3px #ff4545, 0 0 14px 3px #ff4545; }
@@ -174,7 +176,7 @@
     position:absolute; left:0; right:0; top:50%; margin-top:-8px; text-align:center; z-index:2;
     color:#fff; font-size:13px; font-weight:600; text-shadow:0 1px 0 #000,0 0 3px #000,1px 0 0 #000,-1px 0 0 #000;
   }
-  .star{ width:22px; height:22px; filter:drop-shadow(0 1px 0 #000); display:none; }
+  .star{ width:22px; height:22px; filter:drop-shadow(0 0 3px rgba(255,200,60,.7)); display:none; z-index:3; }
   .star.on{ display:block; }
 
   /* ---------- buttons ---------- */
@@ -188,9 +190,12 @@
   #bRank,#bSuit,#bPlay,#bTeach{ border:none; }
   #bRank,#bSuit{ top:347px; width:42px; height:27px; background:var(--orange); font-size:11px; }
   #bRank{ left:113px; } #bSuit{ left:162px; }
-  #bPlay{ left:654px; top:299px; width:76px; height:32px; background:var(--blue); }
-  #bTeach{ left:654px; top:345px; width:76px; height:32px; background:var(--red); }
+  #bPlay{ left:646px; top:287px; width:84px; height:38px; background:var(--blue); }
+  #bTeach{ left:646px; top:339px; width:84px; height:38px; background:var(--red); }
   #bChat{ left:778px; top:337px; width:40px; height:40px; border-radius:50%; background:#565f62; }
+  #bTeach .hand{ width:18px; height:18px; transform-origin:50% 85%; }
+  #bTeach.ready .hand{ animation:handSlam 1.3s ease-in-out infinite; }
+  @keyframes handSlam{ 0%,100%{ transform:translateY(0) rotate(0) scale(1);} 30%{ transform:translateY(-4px) rotate(-20deg) scale(1.2);} 46%{ transform:translateY(-5px) rotate(-24deg) scale(1.25);} 56%{ transform:translateY(3px) rotate(10deg) scale(.88);} 66%{ transform:translateY(-1px) rotate(-3deg) scale(1.06);} 78%{ transform:translateY(0) rotate(0) scale(1);} }
   #bChat svg, #cDeal svg{ width:20px; height:20px; fill:#fff; }
   #cDeal{ left:652px; top:16px; width:34px; height:34px; border-radius:50%; background:#565f62; }
 
@@ -256,7 +261,7 @@
     <symbol id="s-heart" viewBox="0 0 24 24"><path d="M12 21.5C5 16 2.5 12.6 2.5 8.8A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 9.5 2.2c0 3.800-2.500 7.200-9.500 12.700z"/></symbol>
     <symbol id="s-diamond" viewBox="0 0 24 24"><path d="M12 1.5 20 12l-8 10.500L4 12z"/></symbol>
     <symbol id="s-club" viewBox="0 0 24 24"><circle cx="12" cy="7.2" r="4.6"/><circle cx="6.8" cy="14" r="4.6"/><circle cx="17.2" cy="14" r="4.6"/><path d="M12 11c0 6-1 9-3.500 11.500h7C13 20 12 17 12 11z"/></symbol>
-    <symbol id="s-star" viewBox="0 0 24 24"><path d="m12 1.500 3.200 6.800 7.300.9-5.400 5.100 1.400 7.300L12 17.900 5.500 21.600l1.400-7.300L1.500 9.200l7.300-.9z" fill="#ffd34d" stroke="#1b1b1b" stroke-width="1.600" stroke-linejoin="round"/></symbol>
+    <symbol id="s-star" viewBox="0 0 24 24"><path d="m12 1.500 3.200 6.800 7.300.9-5.400 5.100 1.400 7.300L12 17.900 5.500 21.600l1.400-7.300L1.500 9.200l7.300-.9z" fill="#ffd34d"/></symbol>
   </defs>
 </svg>
 
@@ -267,7 +272,7 @@
   <!-- top-left: tens + joker -->
   <div id="tens" class="panel"></div>
   <canvas id="fire" width="55" height="65"></canvas>
-  <div id="joker" class="abs"><span>JOKER</span></div>
+  <div id="joker" class="abs"></div>
   <div id="jokerCap" class="abs"></div>
 
   <!-- top-right: hands -->
@@ -302,7 +307,7 @@
   <button id="bRank" class="btn">Rank</button>
   <button id="bSuit" class="btn sortOn">Suit</button>
   <button id="bPlay" class="btn" disabled>Play Card</button>
-  <button id="bTeach" class="btn" disabled>🔥 Teach</button>
+  <button id="bTeach" class="btn" disabled><svg class="hand" viewBox="0 0 24 24"><g fill="#fff" stroke="rgba(0,0,0,.28)" stroke-width=".5"><rect x="5.200" y="7" width="3.200" height="9" rx="1.600"/><rect x="8.800" y="3.500" width="3.200" height="12" rx="1.600"/><rect x="12.400" y="4" width="3.200" height="12" rx="1.600"/><rect x="16" y="7" width="3.200" height="9" rx="1.600"/><rect x="5" y="11" width="14.400" height="9.500" rx="4.200"/><ellipse cx="4.200" cy="14.500" rx="1.900" ry="4" transform="rotate(-28 4.200 14.500)"/></g></svg> Teach</button>
   <button id="bChat" class="btn" aria-label="Chat"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></button>
 
   <!-- test controls -->
@@ -321,7 +326,7 @@
 </div>
 </div>
 
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 24</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 25</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -470,6 +475,25 @@ function faceSVG(rank,suit){
   }
   return `<svg class="face" viewBox="0 0 56 80" preserveAspectRatio="none">${body}</svg>`;
 }
+function jokerArt(){
+  const g='#f0b400', dg='#8a5a00';
+  return `<svg viewBox="0 0 56 80" style="width:100%;height:100%;display:block" preserveAspectRatio="xMidYMid meet">
+    <path d="M17 31 Q5 22 6 8 Q17 12 26 28Z" fill="#d92b2f" stroke="#7a1218" stroke-width=".6"/>
+    <path d="M39 31 Q51 22 50 8 Q39 12 30 28Z" fill="#3d7fd6" stroke="#1d3f73" stroke-width=".6"/>
+    <path d="M22 29 Q22 8 28 3 Q34 8 34 29Z" fill="${g}" stroke="${dg}" stroke-width=".6"/>
+    <circle cx="6" cy="8" r="3.200" fill="${g}" stroke="${dg}" stroke-width=".6"/><circle cx="50" cy="8" r="3.200" fill="${g}" stroke="${dg}" stroke-width=".6"/><circle cx="28" cy="3.500" r="3.200" fill="${g}" stroke="${dg}" stroke-width=".6"/>
+    <rect x="15" y="27" width="26" height="6" rx="2" fill="#7a3fb0" stroke="#3d1d63" stroke-width=".6"/>
+    <path d="M17 30 h4 M24 30 h4 M31 30 h4" stroke="#e9d3ff" stroke-width="1.200" stroke-linecap="round"/>
+    <ellipse cx="28" cy="43" rx="10.500" ry="11.500" fill="#f2c9a0" stroke="#7a4b2a" stroke-width=".6"/>
+    <circle cx="21.500" cy="46" r="2.300" fill="#ff8a8a" opacity=".6"/><circle cx="34.500" cy="46" r="2.300" fill="#ff8a8a" opacity=".6"/>
+    <path d="M22 40.500 Q24.200 38 26.400 40.500 M29.600 40.500 Q31.800 38 34 40.500" fill="none" stroke="#2a1a10" stroke-width="1.100" stroke-linecap="round"/>
+    <circle cx="28" cy="44" r="2" fill="#d92b2f"/>
+    <path d="M21.500 48 Q28 56.500 34.500 48 Q28 50.500 21.500 48Z" fill="#8a1b1b" stroke="#5a1010" stroke-width=".5"/>
+    <path d="M10 70 L14 57 L18 68 L22 57 L26 68 L30 57 L34 68 L38 57 L42 68 L46 57 L46 76 L10 76Z" fill="#d92b2f" stroke="#7a1218" stroke-width=".6"/>
+    <path d="M14 57 L18 68 L22 57Z M26 68 L30 57 L34 68Z M38 57 L42 68 L46 57Z" fill="#3d7fd6"/>
+  </svg>`;
+}
+function jokerFaceEl(){ const el=document.createElement('div'); el.className='card jokerface'; el.innerHTML=jokerArt(); return el; }
 function cardEl(card, sm){
   const el=document.createElement('div');
   el.className='card '+card.color+' s-'+SUIT_ID[card.suit]+(sm?' sm':'');
@@ -571,7 +595,7 @@ function renderTens(){
     j.innerHTML=''; const el=cardEl(jokerCard,true); el.classList.add('static','jokerRev'); j.style.border='none'; j.style.background='none'; j.appendChild(el);
     cap.innerHTML='ULTIMATE '+svgSuit(ultimateSuit).replace('class="suit"','class="suit" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-2px"');
     cap.style.color = SUIT_LIGHT[jokerCard.suit];
-  } else { j.innerHTML='<span>JOKER</span>'; j.style.border=''; j.style.background=''; updateJokerSlot(); }
+  } else { j.innerHTML=jokerArt(); j.style.border=''; j.style.background=''; updateJokerSlot(); }
 }
 function jokerArmed(){
   return gameActive && !busy && !jokerRevealed && viewSeat===currentTurn && !botControlled(currentTurn) && canReveal(currentTurn);
@@ -717,10 +741,10 @@ function onCardClick(id){
   updateButtons();
 }
 function buttonFX(ind){
-  const b=$(ind?'bTeach':'bPlay'), cy=ind?361:315, col=ind?['#ff4545','#ffb0a0','#fff']:['#1f93ff','#9fd4ff','#fff'];
+  const b=$(ind?'bTeach':'bPlay'), cy=ind?358:306, col=ind?['#ff4545','#ffb0a0','#fff']:['#1f93ff','#9fd4ff','#fff'];
   b.animate([{transform:'scale(1,1)'},{transform:'scale(.86,.74)',offset:.3},{transform:'scale(1.1,1.14)',offset:.65},{transform:'scale(1,1)'}],{duration:300,easing:'ease-out'});
-  ring(692,cy,col[0],70,420,5); ring(692,cy,'#fff',46,320,3);
-  burst(692,cy,ind?14:10,col,ind?60:44,5,520);
+  ring(688,cy,col[0],70,420,5); ring(688,cy,'#fff',46,320,3);
+  burst(688,cy,ind?14:10,col,ind?60:44,5,520);
 }
 function playSelected(ind){
   if(!selectedId||busy||!gameActive) return;
@@ -818,7 +842,7 @@ async function doReveal(seat,forced){
   const rays=document.createElement('div'); rays.className='rays';
   rays.style.cssText=`left:${cx-260}px;top:${cy-260}px;width:520px;height:520px;opacity:0`; fxEl.appendChild(rays);
   const w=document.createElement('div'); w.className='rvw'; w.style.left=(cx-28)+'px'; w.style.top=(cy-40)+'px';
-  const back=backEl(''), front=cardEl(card,false); front.classList.add('jokerRev'); front.style.display='none';
+  const back=jokerFaceEl(), front=cardEl(card,false); front.classList.add('jokerRev'); front.style.display='none';
   w.appendChild(back); w.appendChild(front); fxEl.appendChild(w);
   const tf=(x,y,sx,sy,r)=>`translate(${x}px,${y}px) rotate(${r||0}deg) scale(${sx},${sy})`;
   const ox=249-cx, oy=66-cy, s0=0.79;

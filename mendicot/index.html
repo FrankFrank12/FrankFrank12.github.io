@@ -271,15 +271,15 @@
   .m-gate{ width:70px; height:96px; margin:0 2px; filter:drop-shadow(0 7px 0 #101a1d); animation:mGate 3.2s ease-in-out infinite; transform-origin:50% 60%; }
   @keyframes mGate{ 0%,100%{ transform:rotate(-7deg) translateY(0);} 50%{ transform:rotate(5deg) translateY(-8px);} }
   .m-sub{ position:absolute; left:0; right:0; top:178px; text-align:center; font-size:17px; letter-spacing:4px; color:#e9fff8; text-shadow:0 2px 0 #101a1d,0 0 6px #101a1d; }
-  .m-tray{ position:absolute; left:150px; top:222px; width:557px; height:112px; border-radius:16px; background:rgba(16,26,29,.82); border:3px solid #0b1315; box-shadow:0 6px 0 rgba(0,0,0,.4); }
+  .m-tray{ position:absolute; left:150px; top:222px; width:557px; height:112px; border-radius:16px; background:rgba(64,80,86,.88); border:2px solid #56666c; box-shadow:0 5px 0 rgba(30,40,44,.55); }
   .m-btns{ position:absolute; left:150px; top:222px; width:557px; height:112px; display:flex; align-items:center; justify-content:center; gap:18px; }
   .mb{ position:relative; border:0; border-radius:11px; color:#fff; font-size:28px; letter-spacing:1px; height:62px; padding:0 22px; cursor:pointer; z-index:5;
        text-shadow:0 3px 0 rgba(0,0,0,.35); transition:transform .1s, box-shadow .1s; }
   .mb:hover{ transform:translateY(-3px) rotate(-1.2deg); } .mb:active{ transform:translateY(5px); }
-  .mb.play{ width:190px; height:72px; font-size:38px; background:#1e8bf0; box-shadow:0 7px 0 #0b4a8f, 0 0 0 3px #0b1315, 0 10px 0 3px #0b1315; animation:mPulse 1.6s ease-in-out infinite alternate; }
-  .mb.prof{ width:150px; background:#f5a21b; box-shadow:0 7px 0 #9a6205, 0 0 0 3px #0b1315, 0 10px 0 3px #0b1315; }
-  .mb.quit{ width:130px; background:#e5493a; box-shadow:0 7px 0 #8d2218, 0 0 0 3px #0b1315, 0 10px 0 3px #0b1315; }
-  .mb.play:active,.mb.prof:active,.mb.quit:active{ box-shadow:0 2px 0 #0b1315, 0 0 0 3px #0b1315; }
+  .mb.play{ width:190px; height:72px; font-size:38px; background:#1e8bf0; box-shadow:0 7px 0 #0b4a8f, 0 0 0 3px #34434a, 0 10px 0 3px #34434a; animation:mPulse 1.6s ease-in-out infinite alternate; }
+  .mb.prof{ width:150px; background:#f5a21b; box-shadow:0 7px 0 #9a6205, 0 0 0 3px #34434a, 0 10px 0 3px #34434a; }
+  .mb.quit{ width:130px; background:#e5493a; box-shadow:0 7px 0 #8d2218, 0 0 0 3px #34434a, 0 10px 0 3px #34434a; }
+  .mb.play:active,.mb.prof:active,.mb.quit:active{ box-shadow:0 2px 0 #34434a, 0 0 0 3px #34434a; }
   @keyframes mPulse{ from{ filter:brightness(1);} to{ filter:brightness(1.18);} }
   .m-chip span{ max-width:170px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .m-chip{ position:absolute; left:14px; top:12px; display:flex; align-items:center; gap:8px; padding:5px 12px 5px 5px; background:rgba(16,26,29,.82); border:3px solid #0b1315; border-radius:12px; cursor:pointer; font-size:18px; z-index:5; box-shadow:0 4px 0 rgba(0,0,0,.35); }
@@ -294,8 +294,8 @@
   .m-panel p{ margin:0 0 16px; font-size:17px; color:#dfe9ea; }
   .m-row{ display:flex; gap:16px; justify-content:center; }
   .mb.sm{ height:50px; font-size:26px; width:130px; }
-  .mb.yes{ background:#e5493a; box-shadow:0 6px 0 #8d2218, 0 0 0 3px #0b1315, 0 9px 0 3px #0b1315; }
-  .mb.no{ background:#1e8bf0; box-shadow:0 6px 0 #0b4a8f, 0 0 0 3px #0b1315, 0 9px 0 3px #0b1315; }
+  .mb.yes{ background:#e5493a; box-shadow:0 6px 0 #8d2218, 0 0 0 3px #34434a, 0 9px 0 3px #34434a; }
+  .mb.no{ background:#1e8bf0; box-shadow:0 6px 0 #0b4a8f, 0 0 0 3px #34434a, 0 9px 0 3px #34434a; }
   #mProf{ background:rgba(8,16,18,.35); box-shadow:none; }
   #mProf .m-panel{ width:777px; height:343px; padding:12px 22px; position:relative; text-align:left; background:#22343a; }
   #mProf h2{ text-align:center; color:#f5a21b; margin:0 0 8px; }
@@ -461,7 +461,7 @@
 </div>
 </div>
 
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 41</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 42</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -1681,10 +1681,10 @@ function buildProfUI(){
 
 function drawWord(id,word,tint,tailI){
   const K=3, fs=33, pad=6, out=document.createElement('canvas'), cx=out.getContext('2d');
-  cx.font=fs+'px MetalMania'; const tw=Math.ceil(cx.measureText(word).width), w=tw+pad*2+(tailI?13:0), h=Math.round(fs*1.05)+pad*2;
+  cx.font=fs+'px MetalMania'; const tw=Math.ceil(cx.measureText(word).width), w=tw+pad*2+(tailI?10:0), h=Math.round(fs*1.05)+pad*2;
   out.width=w; out.height=h; cx.font=fs+'px MetalMania'; cx.textBaseline='alphabetic'; cx.fillStyle='#000'; cx.fillText(word,pad,h-pad-4);
   if(tailI){ const base=h-pad-4, capH=Math.round(cx.measureText('D').actualBoundingBoxAscent||fs*.7), x0=pad+tw+3, top=base-Math.round(capH*.62);
-    cx.fillRect(x0+2,top,6,base-top); cx.fillRect(x0,top,4,3); cx.fillRect(x0-1,base-3,12,3); cx.fillRect(x0+2,base-capH,6,5); }
+    cx.fillRect(x0+3,top,4,base-top); cx.fillRect(x0+1,top,3,3); cx.fillRect(x0,base-3,8,3); cx.fillRect(x0+3,base-capH,4,5); }
   const src=cx.getImageData(0,0,w,h).data, m=new Uint8Array(w*h);
   for(let i=0;i<w*h;i++) m[i]=src[i*4+3]>110?1:0;
   const dil=(a,r)=>{ const o=new Uint8Array(w*h); for(let y=0;y<h;y++)for(let x=0;x<w;x++){ let v=0; for(let dy=-r;dy<=r&&!v;dy++)for(let dx=-r;dx<=r;dx++){ const X=x+dx,Y=y+dy; if(X>=0&&Y>=0&&X<w&&Y<h&&a[Y*w+X]){ v=1; break; } } o[y*w+x]=v; } return o; };

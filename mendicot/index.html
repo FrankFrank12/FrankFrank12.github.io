@@ -301,7 +301,7 @@
 </div>
 </div>
 
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 13</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 15</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -827,12 +827,15 @@ function confetti(n,dur,cols,delay){
 function tenCards(suits,y,sc,ms,hold){
   suits.forEach((su,i)=>{
     const col=(su==='♥'||su==='♦')?'red':'black', el=cardEl({rank:'10',suit:su,color:col,id:'10'+su},false);
-    el.classList.add('jokerRev'); el.style.left=(428-28)+'px'; el.style.top=(y-40)+'px'; el.style.opacity='0'; fxEl.appendChild(el);
+    el.classList.add('jokerRev'); el.style.left=(428-28)+'px'; el.style.top=(y-40)+'px'; el.style.opacity='0'; el.style.zIndex=20; fxEl.appendChild(el);
     const n=suits.length, x=(i-(n-1)/2)*(n===4?66:76), r=(i-(n-1)/2)*11, from=(i%2?1:-1);
     const tf=(x,y,s,r)=>`translate(${x}px,${y}px) rotate(${r}deg) scale(${s})`;
-    const a=el.animate([{opacity:0,transform:tf(from*320,-170,.2,from*260)},{opacity:1,transform:tf(x,0,sc*1.25,r),offset:.45,easing:'ease-out'},
-      {opacity:1,transform:tf(x,0,sc,r),offset:.58},{opacity:1,transform:tf(x,-6,sc,r),offset:.88},{opacity:0,transform:tf(x,-30,sc*.8,r)}],{duration:ms+hold,delay:i*90,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});
-    a.onfinish=()=>el.remove();
+    el.classList.add('tenHold');
+    el.animate([{opacity:0,transform:tf(from*320,-170,.2,from*260),easing:'ease-out'},
+      {opacity:1,transform:tf(x-(x-from*320)*0.5,-85,sc*.9,from*130),offset:.12,easing:'ease-out'},
+      {opacity:1,transform:tf(x,0,sc*1.25,r),offset:.2,easing:'ease-out'},
+      {opacity:1,transform:tf(x,0,sc,r),offset:.28},
+      {opacity:1,transform:tf(x,0,sc,r)}],{duration:ms+hold,delay:i*90,easing:'linear',fill:'both'});
   });
 }
 async function tenFX(suits,team,g){
@@ -843,7 +846,7 @@ async function tenFX(suits,team,g){
   if(n<=2){
     suits.forEach((su,i)=>{
       const col=(su==='♥'||su==='♦')?'red':'black', el=cardEl({rank:'10',suit:su,color:col,id:'10'+su},true);
-      el.classList.add('tenHold','jokerRev'); el.style.left=(cx-23)+'px'; el.style.top=(cy-5-32)+'px';
+      el.classList.add('tenHold','jokerRev'); el.style.zIndex=20; el.style.left=(cx-23)+'px'; el.style.top=(cy-5-32)+'px';
       const x=(i-(n-1)/2)*76, r=(i-(n-1)/2)*11, tf=(sc)=>`translate(${x}px,0px) rotate(${r}deg) scale(${sc})`;
       el.style.transform=tf(1.8); fxEl.appendChild(el);
       el.animate([{transform:tf(.2),opacity:0},{transform:tf(2.2),opacity:1,offset:.5},{transform:tf(1.8),opacity:1}],{duration:380,easing:'ease-out'});
@@ -858,7 +861,7 @@ async function tenFX(suits,team,g){
     burst(cx,cy,28,cols,140,7,1000); glyphs(7,150,1100); flash('#fff',.55,300); shake(8,450); at(450,()=>{ shake(6,300); burst(cx,cy,16,cols,120,6,800); });
     confetti(14,500,cols); await sleep(1500);
   } else if(n===3){                            // tier 1
-    dimFx(2100,.5); raysFx(cx,cy,540,2100,'rgba(255,226,120,.55)'); tenCards(suits,cy-5,1.5,1700,0);
+    dimFx(2100,.5); raysFx(cx,cy,540,2100,'rgba(255,226,120,.55)'); tenCards(suits,cy-5,1.5,2100,0);
     [0,150,300,450,600].forEach((d,i)=>at(d,()=>ring(cx,cy,[gold,'#fff',tint,gold,'#fff'][i],160+i*70,800,6)));
     at(0,()=>{ flash('#fff',.7,380); shake(11,600); burst(cx,cy,34,cols,170,7,1200); });
     at(350,()=>lightning(cx,cy)); at(850,()=>{ lightning(cx-60,cy); shake(8,350); glyphs(9,190,1300); });
@@ -866,7 +869,7 @@ async function tenFX(suits,team,g){
     confetti(36,1100,cols,300); await sleep(2100);
   } else {                                     // tier 0: the big one
     dimFx(3800,.66); raysFx(cx,cy,680,3800,'rgba(255,226,120,.6)'); at(1200,()=>raysFx(cx,cy,520,2400,'rgba(120,200,255,.45)'));
-    tenCards(suits,cy-5,1.8,3000,700);
+    tenCards(suits,cy-5,1.8,3000,800);
     for(let i=0;i<9;i++) at(i*260,()=>ring(cx,cy,[gold,'#fff',tint][i%3],150+i*34,900,5));
     at(0,()=>{ flash('#fff',.8,500); shake(12,700); burst(cx,cy,40,cols,200,7,1400); });
     at(400,()=>lightning(cx,cy)); at(1000,()=>{ lightning(cx-70,cy); shake(9,400); glyphs(10,210,1500); });
@@ -881,14 +884,14 @@ async function tenFly(suits,team,g){
   const holds=[...fxEl.querySelectorAll('.tenHold')];
   [...playEl.querySelectorAll('.card')].filter(e=>e.dataset.id&&e.dataset.id.startsWith('10')&&suits.includes(e.dataset.id.slice(2))).forEach(e=>e.remove());
   const n=suits.length, cx=428, cy=185, cls=team==='A'?'teamA':'teamB';
-  const tf=(x,y,sc,r)=>`translate(${x}px,${y}px) rotate(${r}deg) scale(${sc})`;
+  const tf=(x,y,sc,r)=>`translate(${x}px,${y}px) rotate(${r}deg) scale(${sc})`, S0=n===4?2.19:n===3?1.83:1.8;
   const jobs=suits.map((su,i)=>new Promise(res=>{
     const sym=su, col=(sym==='♥'||sym==='♦')?'red':'black', el=cardEl({rank:'10',suit:sym,color:col,id:'10'+sym},true);
     el.classList.add('tenonly',cls); el.style.left=(cx-23)+'px'; el.style.top=(cy-32)+'px'; el.style.zIndex=50; el.style.opacity='0';
     fxEl.appendChild(el);
     const fx0=(i-(n-1)/2)*(n===4?66:76), r0=(i-(n-1)/2)*11, k=SUITS.findIndex(x=>x.sym===sym);
     const tx=39+49*k-cx, ty=52-cy;
-    const a=el.animate([{opacity:1,transform:tf(fx0,0,1.8,r0)},{opacity:1,transform:tf(fx0,-12,1.95,r0),offset:.18,easing:'ease-in'},{opacity:1,transform:tf(tx,ty,1,0)}],
+    const a=el.animate([{opacity:1,transform:tf(fx0,0,S0,r0)},{opacity:1,transform:tf(fx0,-12,S0*1.08,r0),offset:.18,easing:'ease-in'},{opacity:1,transform:tf(tx,ty,1,0)}],
       {duration:750,delay:i*130,easing:'cubic-bezier(.5,0,.3,1)',fill:'both'});
     a.onfinish=()=>{ if(g===gen){ ring(39+49*k,52,'#ffd34d',80,450,4); burst(39+49*k,52,10,['#ffd34d','#fff'],45,4,500); } el.remove(); res(); };
   }));

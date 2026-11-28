@@ -301,7 +301,7 @@
 </div>
 </div>
 
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 10</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 11</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -769,7 +769,7 @@ async function doReveal(seat,forced){
   const bn=document.createElement('div'); bn.className='banner'; bn.style.top='14px'; bn.textContent='JOKER REVEALED!'; fxEl.appendChild(bn);
   bn.animate([{transform:'scale(2.6)',opacity:0},{transform:'scale(.9)',opacity:1,offset:.45},{transform:'scale(1)',opacity:1}],{duration:650,easing:'ease-out',fill:'forwards'});
   const sb=document.createElement('div'); sb.className='sub'; sb.style.top='338px';
-  sb.innerHTML=`<span style="color:${sc}">${card.suit}</span> ${card.suit==='♠'?'SPADES':card.suit==='♥'?'HEARTS':card.suit==='♦'?'DIAMONDS':'CLUBS'} ARE ULTIMATE!<br><span style="font-size:11px;color:#cfe">${forced?nameHtml(seat)+' ran out of cards':nameHtml(seat)+' asked for the Joker'} &middot; Joker goes to ${nameHtml(twelveSeat)}</span>`;
+  sb.innerHTML=`<span style="color:${sc}">${card.suit}</span> ${card.suit==='♠'?'SPADES':card.suit==='♥'?'HEARTS':card.suit==='♦'?'DIAMONDS':'CLUBS'} ARE ULTIMATE!`;
   fxEl.appendChild(sb);
   sb.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'translateY(0)'}],{duration:600,delay:500,fill:'both'});
   await sleep(3600); if(g!==gen) return;
@@ -840,6 +840,15 @@ async function tenFX(suits,team,g){
   const at=(ms,f)=>setTimeout(()=>{ if(g===gen) f(); },ms);
   [...playEl.querySelectorAll('.card')].filter(e=>e.dataset.id&&e.dataset.id.startsWith('10')).forEach(e=>e.animate([{filter:'brightness(1)'},{filter:'brightness(2.4)'},{filter:'brightness(1)'}],{duration:450,iterations:n>=3?4:1}));
   const glyphs=(k,d,dur)=>suits.forEach(su=>burst(cx,cy,k,[gold,tint,(su==='♥'||su==='♦')?'#ff5a5a':'#fff'],d,7,dur,su));
+  if(n<=2){
+    suits.forEach((su,i)=>{
+      const col=(su==='♥'||su==='♦')?'red':'black', el=cardEl({rank:'10',suit:su,color:col,id:'10'+su},true);
+      el.classList.add('tenHold','jokerRev'); el.style.left=(cx-23)+'px'; el.style.top=(cy-5-32)+'px';
+      const x=(i-(n-1)/2)*76, r=(i-(n-1)/2)*11, tf=(sc)=>`translate(${x}px,0px) rotate(${r}deg) scale(${sc})`;
+      el.style.transform=tf(1.8); fxEl.appendChild(el);
+      el.animate([{transform:tf(.2),opacity:0},{transform:tf(2.2),opacity:1,offset:.5},{transform:tf(1.8),opacity:1}],{duration:380,easing:'ease-out'});
+    });
+  }
   if(n===1){                                   // tier 3
     ring(cx,cy,gold,170,650,6); ring(cx,cy,'#fff',100,450,4); burst(cx,cy,18,cols,100,6,700); glyphs(4,110,800);
     flash(gold,.28,260); shake(5,300); await sleep(900);
@@ -869,6 +878,7 @@ async function tenFX(suits,team,g){
   }
 }
 async function tenFly(suits,team,g){
+  const holds=[...fxEl.querySelectorAll('.tenHold')];
   const n=suits.length, cx=428, cy=185, cls=team==='A'?'teamA':'teamB';
   const tf=(x,y,sc,r)=>`translate(${x}px,${y}px) rotate(${r}deg) scale(${sc})`;
   const jobs=suits.map((su,i)=>new Promise(res=>{
@@ -881,6 +891,7 @@ async function tenFly(suits,team,g){
       {duration:750,delay:i*130,easing:'cubic-bezier(.5,0,.3,1)',fill:'both'});
     a.onfinish=()=>{ if(g===gen){ ring(39+49*k,52,'#ffd34d',80,450,4); burst(39+49*k,52,10,['#ffd34d','#fff'],45,4,500); } el.remove(); res(); };
   }));
+  holds.forEach(e=>e.remove());
   await Promise.all(jobs);
 }
 let testing=false;

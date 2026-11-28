@@ -351,9 +351,9 @@
   #sLobby .sp{ padding:0; }
   .prow{ position:absolute; left:10px; width:274px; height:52px; box-sizing:border-box; display:flex; align-items:center; gap:9px; padding:0 8px; border-radius:10px; background:#111d20; border:2px solid #34434a; font-size:18px; overflow:hidden; }
   .prow .pn{ flex:1; min-width:0; line-height:1.05; } .prow .pn b{ font-weight:400; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .prow .pn small{ font-size:12px; color:#f5a21b; letter-spacing:1px; }
+  .prow .pn small{ font-size:13px; letter-spacing:.5px; display:block; }
   .prow.empty{ border-style:dashed; color:#6d8283; } .prow.empty .m-av{ background:#1b2a2e; opacity:.6; }
-  .prow.rdy{ border-color:#2fae5a; }
+  .prow.rdy{ border-color:#2fae5a; } .prow.me{ box-shadow:inset 4px 0 0 #f5a21b; }
   .rtag{ font-size:13px; background:#2fae5a; color:#fff; border-radius:6px; padding:2px 6px; letter-spacing:1px; }
   .tdot{ width:12px; height:12px; border-radius:50%; background:#56666c; flex:none; } .tdot.t1{ background:#3d8bff; } .tdot.t2{ background:#ff5a5a; }
   .tbox{ position:absolute; top:10px; width:226px; height:170px; border-radius:12px; padding:8px; box-sizing:border-box; border:3px solid; }
@@ -654,7 +654,7 @@
   <div class="r">Custom Δ <input id="dD" type="number" value="25"> <button id="dRun">Run</button></div>
   <div class="r" id="dInfo" style="color:#9fd"></div>
 </div>
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 48</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 49</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -2104,7 +2104,8 @@ function renderLobby(){
   $('lbRoom').textContent=L.room;
   let h='';
   for(let i=0;i<4;i++){ const p=L.players[i], top=10+i*62;
-    if(p) h+=`<div class="prow ${p.ready?'rdy':''}" style="top:${top}px">${avTile(p.avatar,38)}<div class="pn"><b>${esc(p.name)}</b><small>${i===0?'ADMIN':''}${i===0&&p.pid===net.pid?' · ':''}${p.pid===net.pid?'YOU':''}</small></div>${p.ready?'<span class="rtag">READY</span>':''}<span style="flex:none;display:flex">${badge(p.rk|0,26)}</span><span class="tdot t${p.team}"></span></div>`;
+    if(p){ const rk=Math.max(0,Math.min(6,p.rk|0)), crown=i===0?'<svg viewBox="0 0 24 16" style="width:15px;height:10px;margin-right:4px;fill:#ffcf3a"><path d="M2 14 1 4l6 5 5-8 5 8 6-5-1 10z"/></svg>':'';
+      h+=`<div class="prow ${p.ready?'rdy':''} ${p.pid===net.pid?'me':''}" style="top:${top}px">${avTile(p.avatar,38)}<div class="pn"><b>${crown}${esc(p.name)}${p.pid===net.pid?' <span style="color:#f5a21b;font-size:12px">(you)</span>':''}</b><small style="color:${RANKS_INFO[rk].c1}">${RANKS_INFO[rk].n}</small></div>${p.ready?'<span class="rtag">READY</span>':''}<span style="flex:none;display:flex">${badge(rk,28)}</span><span class="tdot t${p.team}"></span></div>`; }
     else h+=`<div class="prow empty" style="top:${top}px"><div class="m-av" style="width:38px;height:38px"></div><div class="pn"><b>Waiting<span class="dots"></span></b></div></div>`; }
   $('lbPlayers').innerHTML=h;
   let t='';

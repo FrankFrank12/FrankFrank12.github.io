@@ -407,7 +407,7 @@
   @keyframes esChro{ 0%{ filter:drop-shadow(-3px 0 rgba(255,40,40,.8)) drop-shadow(3px 0 rgba(40,200,255,.8)); } 50%{ filter:drop-shadow(3px 1px rgba(255,40,40,.8)) drop-shadow(-3px -1px rgba(40,200,255,.8)); } 100%{ filter:drop-shadow(-3px 0 rgba(255,40,40,.8)) drop-shadow(3px 0 rgba(40,200,255,.8)); } }
   .esC{ position:absolute; width:60px; height:86px; margin-left:-30px; background:#fffdf5; border:3px solid #101a1d; border-radius:8px; box-shadow:0 6px 0 rgba(0,0,0,.5); font-family:Arial,'DejaVu Sans',sans-serif; font-weight:700; opacity:0; }
   .esC b{ position:absolute; left:5px; top:4px; font-size:19px; line-height:1; } .esC i{ position:absolute; left:0; right:0; top:0; bottom:0; display:flex; align-items:center; justify-content:center; font-style:normal; font-size:40px; }
-  .esBub{ position:absolute; padding:3px 9px; background:#fff; color:#101a1d; border:3px solid #101a1d; border-radius:10px; font-size:20px; opacity:0; white-space:nowrap; box-shadow:0 3px 0 rgba(0,0,0,.4); }
+  .esBub{ position:absolute; padding:3px 9px; background:#fff; color:#101a1d; border:3px solid #101a1d; border-radius:10px; font-size:22px; opacity:0; white-space:nowrap; box-shadow:0 3px 0 rgba(0,0,0,.4); }
 
 
   /* ---------- rank screen ---------- */
@@ -637,7 +637,12 @@
       </div>
       <div class="pc" style="left:262px">
         <h3>AVATAR</h3>
-        <div class="agrid" id="pGrid"></div>
+        <div id="pAvB" style="width:196px;display:flex;flex-direction:column;gap:10px;align-items:center;padding-top:4px">
+          <button class="mb c blu" id="pGal" style="width:190px">GALLERY</button>
+          <button class="mb c org" id="pSave" style="width:190px">SAVE</button>
+          <button id="pRm" style="display:none;background:none;border:0;color:#9fb3b1;font:inherit;font-size:15px;text-decoration:underline;cursor:pointer;z-index:5">Remove photo</button>
+        </div>
+        <input type="file" id="pFile" accept="image/*" style="display:none">
       </div>
       <div class="pc" style="left:262px;top:204px;width:196px">
         <h3>RANK</h3>
@@ -675,7 +680,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 54</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 55</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -1878,16 +1883,31 @@ const AVATARS=[
   {bg:'#d9a210',svg:'<path d="m12 1.500 3.200 6.800 7.300.9-5.400 5.100 1.400 7.300L12 17.900 5.500 21.600l1.400-7.300L1.500 9.200l7.300-.9z"/>'},
   {bg:'#4a5a66',svg:'<path d="M15 2a10 10 0 1 0 7 15A8 8 0 0 1 15 2z"/>'}
 ];
+const PHOTO_RE=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]{20,24000}$/;
 const STAT0={tens:0,hw:0,hp:0,gw:0,gp:0,t4:0,t3:0,t2:0,nu:0};
-let prof={name:'Player',avatar:0,stats:Object.assign({},STAT0),rk:{r:0,rr:0,sh:false,best:0}};
-try{ const r=JSON.parse(localStorage.getItem(PROF_KEY)||'null'); if(r){ prof.name=String(r.name||'Player').slice(0,24); prof.avatar=Math.max(0,Math.min(AVATARS.length-1,r.avatar|0)); prof.stats=Object.assign({},STAT0,r.stats||{}); if(r.rk){ const q=r.rk; prof.rk={r:Math.max(0,Math.min(6,q.r|0)),rr:Math.max(0,Math.min(100,q.rr|0)),sh:!!q.sh,best:Math.max(0,Math.min(6,q.best|0))}; prof.rk.best=Math.max(prof.rk.best,prof.rk.r); } } }catch(e){}
+let prof={name:'Player',avatar:Math.floor(Math.random()*AVATARS.length),photo:'',stats:Object.assign({},STAT0),rk:{r:0,rr:0,sh:false,best:0}};
+try{ const r=JSON.parse(localStorage.getItem(PROF_KEY)||'null'); if(r){ prof.name=String(r.name||'Player').slice(0,24); prof.avatar=Math.max(0,Math.min(AVATARS.length-1,r.avatar|0)); prof.photo=(typeof r.photo==='string'&&PHOTO_RE.test(r.photo))?r.photo:''; prof.stats=Object.assign({},STAT0,r.stats||{}); if(r.rk){ const q=r.rk; prof.rk={r:Math.max(0,Math.min(6,q.r|0)),rr:Math.max(0,Math.min(100,q.rr|0)),sh:!!q.sh,best:Math.max(0,Math.min(6,q.best|0))}; prof.rk.best=Math.max(prof.rk.best,prof.rk.r); } } }catch(e){}
+if(!localStorage.getItem(PROF_KEY)){ try{ localStorage.setItem(PROF_KEY,JSON.stringify(prof)); }catch(e){} }  /* new player: random icon is kept */
 function saveProf(){ try{ localStorage.setItem(PROF_KEY,JSON.stringify(prof)); }catch(e){} }
-function avTile(i,size){ const a=AVATARS[i]; return `<div class="m-av" style="width:${size}px;height:${size}px;background:${a.bg}"><svg viewBox="0 0 24 24">${a.svg}</svg></div>`; }
+function cleanAv(v){ return typeof v==='string' ? (PHOTO_RE.test(v)?v:0) : (Math.abs(v|0)%AVATARS.length); }
+function myAv(){ return prof.photo||prof.avatar; }
+function avTile(v,size,fill){ v=cleanAv(v); const st=fill?'width:100%;height:100%;border:0;border-radius:5px':`width:${size}px;height:${size}px`;
+  if(typeof v==='string') return `<div class="m-av" style="${st};background:#1b2a2e url(${v}) center/cover no-repeat"></div>`;
+  const a=AVATARS[v]; return `<div class="m-av" style="${st};background:${a.bg}"><svg viewBox="0 0 24 24">${a.svg}</svg></div>`; }
+function paintSeats(){ for(const sd of ['top','left','right']){ const e=$('av-'+sd); if(e) e.innerHTML=avTile(seatAv[sd],0,true); } }
+let pendPhoto='';
+function photoFromFile(file){ return new Promise((res,rej)=>{ const url=URL.createObjectURL(file), im=new Image();
+  im.onload=()=>{ const S=96, c=document.createElement('canvas'); c.width=c.height=S; const x=c.getContext('2d'); const m=Math.min(im.naturalWidth,im.naturalHeight);
+    x.fillStyle='#1b2a2e'; x.fillRect(0,0,S,S); x.drawImage(im,(im.naturalWidth-m)/2,(im.naturalHeight-m)/2,m,m,0,0,S,S); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg',.78)); };
+  im.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error('bad')); }; im.src=url; }); }
 function applyProf(){
   seatName.bottom=prof.name||'Player';
-  $('mChip').innerHTML=avTile(prof.avatar,40)+`<span>${prof.name.replace(/</g,'&lt;')}</span>`;
-  const pv=$('pPrev'); pv.style.background=AVATARS[prof.avatar].bg; pv.innerHTML=`<svg viewBox="0 0 24 24" style="width:62%;height:62%;fill:#fff">${AVATARS[prof.avatar].svg}</svg>`;
-  [...$('pGrid').children].forEach((e,i)=>e.classList.toggle('sel',i===prof.avatar));
+  $('mChip').innerHTML=avTile(myAv(),40)+`<span>${prof.name.replace(/</g,'&lt;')}</span>`;
+  const pv=$('pPrev'), show=pendPhoto||myAv(); pv.innerHTML=''; pv.style.background='none'; pv.innerHTML=avTile(show,92);
+  pv.firstChild.style.cssText+=';width:100%;height:100%;border:0;border-radius:6px';
+  $('pSave').disabled=!pendPhoto; $('pSave').style.opacity=pendPhoto?1:.45;
+  $('pRm').style.display=(prof.photo&&!pendPhoto)?'block':'none';
+  try{ if(!online.on) seatAv.bottom=myAv(); }catch(e){}
 }
 function renderProfStats(){
   const st=prof.stats, pct=(a,b)=>b?Math.round(100*a/b)+'%':'—';
@@ -1902,8 +1922,11 @@ function renderProfStats(){
   $('pStats').innerHTML=rows.map(r=>`<div class="srow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
 }
 function buildProfUI(){
-  $('pGrid').innerHTML=AVATARS.map((a,i)=>`<div class="at" data-i="${i}" style="background:${a.bg}"><svg viewBox="0 0 24 24">${a.svg}</svg></div>`).join('');
-  [...$('pGrid').children].forEach(e=>e.onclick=()=>{ prof.avatar=+e.dataset.i; saveProf(); applyProf(); });
+  $('pGal').onclick=()=>{ $('pFile').value=''; $('pFile').click(); };
+  $('pFile').onchange=async()=>{ const f=$('pFile').files&&$('pFile').files[0]; if(!f) return;
+    try{ pendPhoto=await photoFromFile(f); applyProf(); mtoast('Looks good? Press SAVE'); }catch(e){ mtoast('Could not open that picture'); } };
+  $('pSave').onclick=()=>{ if(!pendPhoto) return; prof.photo=pendPhoto; pendPhoto=''; saveProf(); applyProf(); mtoast('Profile picture saved'); };
+  $('pRm').onclick=()=>{ prof.photo=''; pendPhoto=''; saveProf(); applyProf(); mtoast('Photo removed'); };
   $('pName').value=prof.name;
   $('pName').onfocus=()=>$('pName').select(); $('pName').oninput=()=>{ prof.name=$('pName').value.trim()||'Player'; saveProf(); applyProf(); };
   const split=(id)=>{ const el=$(id), t=el.textContent; el.innerHTML=[...t].map((c,i)=>`<i style="animation-delay:${(i*.18).toFixed(2)}s">${c}</i>`).join(''); };
@@ -2014,7 +2037,7 @@ function hostRoom(name,pw){
     cleanupNet(); let done=false;
     const p=new Peer('delicoat-'+name.toLowerCase(),peerOpts()); net.peer=p;
     p.on('open',id=>{ done=true; net.pid=id; net.isHost=true; net.room=name; net.pw=pw;
-      net.lobby={room:name,players:[{pid:id,name:prof.name,avatar:prof.avatar,rk:prof.rk.r,team:0,ready:false}],phase:'lobby'}; res(); });
+      net.lobby={room:name,players:[{pid:id,name:prof.name,avatar:myAv(),rk:prof.rk.r,team:0,ready:false}],phase:'lobby'}; res(); });
     p.on('error',e=>{ if(!done){ done=true; rej(e); } else mtoast('Network error: '+(e.type||'')); });
     p.on('connection',c=>{
       c.on('data',m=>hostData(c,m));
@@ -2063,7 +2086,7 @@ function hostData(c,m){
     if(L.phase!=='lobby') return deny('Game already started');
     if(L.players.length>=4) return deny('Room is full');
     net.conns[c.peer]=c; L.players.forEach(p=>{p.team=0;p.ready=false;});
-    L.players.push({pid:c.peer,name:String(m.name||'Player').slice(0,24),avatar:(m.avatar|0)%AVATARS.length,rk:Math.max(0,Math.min(6,m.rk|0)),team:0,ready:false});
+    L.players.push({pid:c.peer,name:String(m.name||'Player').slice(0,24),avatar:cleanAv(m.avatar),rk:Math.max(0,Math.min(6,m.rk|0)),team:0,ready:false});
     try{ c.send({t:'ok'}); }catch(e){} bcastLobby(); return;
   }
   if(!net.conns[c.peer]) return;
@@ -2091,7 +2114,7 @@ function joinRoom(name,pw){
     p.on('error',e=>{ if(!ok) fail(e.type==='peer-unavailable'?'Room not found':'Could not reach the online server'); });
     p.on('open',id=>{
       net.pid=id; const c=p.connect('delicoat-'+name.toLowerCase(),{reliable:true}); net.hostConn=c;
-      c.on('open',()=>c.send({t:'join',pw,name:prof.name,avatar:prof.avatar,rk:prof.rk.r}));
+      c.on('open',()=>c.send({t:'join',pw,name:prof.name,avatar:myAv(),rk:prof.rk.r}));
       c.on('data',m=>{ if(!m) return; if(m.t==='ok'){ ok=true; fin=true; net.room=name; net.pw=pw; res(); } else if(m.t==='deny'){ fail(m.why); } else clientData(m); });
       c.on('close',()=>{ if(!ok) fail('Could not join'); else netLost('The host left the room'); });
       c.on('error',()=>{ if(!ok) fail('Could not join'); });
@@ -2185,12 +2208,12 @@ const DEFAULT_NAMES={bottom:'South',left:'West',top:'Partner',right:'East'};
 function beginOnline(d){
   hideCountdown();
   online.on=true; online.me=d.seats.findIndex(s=>s.pid===net.pid); online.q=[[],[],[],[]]; online.names=d.seats.map(s=>s.name);
-  seatOrder.forEach(sd=>{ const nm=d.seats[idxOfSeat(sd)].name; seatName[sd]=nm; seatAv[sd]=d.seats[idxOfSeat(sd)].avatar|0; const el=$('nm-'+sd); if(el) el.textContent=nm; });
+  seatOrder.forEach(sd=>{ const nm=d.seats[idxOfSeat(sd)].name; seatName[sd]=nm; seatAv[sd]=cleanAv(d.seats[idxOfSeat(sd)].avatar); const el=$('nm-'+sd); if(el) el.textContent=nm; }); paintSeats();
   showScr(null); $('menu').classList.add('hide'); $('stage').classList.remove('inmenu'); window.bgMenu=false;
   autoAll=false; hotseat=false;
   deal(d);
 }
-function resetSeatNames(){ Object.assign(seatAv,{bottom:prof.avatar,top:5,left:4,right:7}); Object.assign(seatName,DEFAULT_NAMES); seatName.bottom=prof.name||'Player'; seatOrder.forEach(sd=>{ const el=$('nm-'+sd); if(el&&sd!=='bottom') el.textContent=DEFAULT_NAMES[sd]; }); }
+function resetSeatNames(){ Object.assign(seatAv,{bottom:myAv(),top:5,left:4,right:7}); paintSeats(); Object.assign(seatName,DEFAULT_NAMES); seatName.bottom=prof.name||'Player'; seatOrder.forEach(sd=>{ const el=$('nm-'+sd); if(el&&sd!=='bottom') el.textContent=DEFAULT_NAMES[sd]; }); }
 function toLobby(){
   hideEnd(); hideRank(); online.on=false; resetSeatNames(); gameActive=false; gen++; busy=false; clearTimeout(botTimer); fxEl.innerHTML=''; $('overlay').style.display='none';
   window.bgMenu=true; $('stage').classList.add('inmenu'); $('menu').classList.remove('hide'); $('mMain').classList.add('out'); showScr('sLobby'); renderLobby();
@@ -2218,7 +2241,7 @@ async function showEnd(youWin,why,sweep){
   if(sweep) return showEpic(youWin,why);
   const tok=++esTok, alive=()=>tok===esTok;
   $('endScene').classList.remove('epic');
-  if(!online.on) seatAv.bottom=prof.avatar;
+  if(!online.on) seatAv.bottom=myAv();
   const win=youWin?['bottom','top']:['left','right'], lose=youWin?['left','right']:['bottom','top'];
   const col=youWin?'#3d8bff':'#ff5a5a', lcol=youWin?'#ff5a5a':'#3d8bff';
   const box=$('esBox'), sc=$('endScene'); box.innerHTML='';
@@ -2332,7 +2355,7 @@ function epicGLinit(){
 }
 async function showEpic(youWin,why){
   const tok=++esTok, alive=()=>tok===esTok;
-  if(!online.on) seatAv.bottom=prof.avatar;
+  if(!online.on) seatAv.bottom=myAv();
   const win=youWin?['bottom','top']:['left','right'], lose=youWin?['left','right']:['bottom','top'];
   const col=youWin?'#3d8bff':'#ff5a5a', lcol=youWin?'#ff5a5a':'#3d8bff';
   const acc=youWin?'#ffd84a':'#ff4a4a', cols=youWin?['#ffd84a','#fff3a8','#3d8bff','#ff6a8a','#5dff8f','#fff']:['#ff4a4a','#ff8a5a','#b04aff','#fff','#ffb0a0'];
@@ -2458,9 +2481,10 @@ async function showEpic(youWin,why){
     at(29,()=>{ shake(14,1.06,500); flash(.8,500); FLv=1; SHt=0; ring(428,170,400,'#fff',1); cannon(10,1); cannon(847,-1); cannon(428,1); });
   } else {
     every(70,()=>ash());
-    const taunts=['HA!','EZ','GG','😎','LOL','NEXT!'];
-    for(let b=18;b<=28;b+=1.5){ at(b,()=>{ const i=Math.floor(Math.random()*2), bub=document.createElement('div'); bub.className='esBub'; bub.textContent=pick(taunts); bub.style.left=(i?X[1]+58:X[0]-120)+'px'; bub.style.top=(WY+rnd(-4,22))+'px'; box.appendChild(bub);
-        A(bub,[{opacity:0,transform:'scale(.2) rotate(-12deg)'},{opacity:1,transform:'scale(1.15) rotate(4deg)',offset:.35},{opacity:1,transform:'scale(1) rotate(0)',offset:.85},{opacity:0,transform:'scale(.9)'}],{duration:1300}).then(()=>bub.remove()); }); }
+    const taunts=['🖐️ aa ketla chhe','🧥 Coat! Coat! Coat!']; let tn=0;
+    for(let b=18;b<=28;b+=1.5){ at(b,()=>{ const i=(tn++)%2, bub=document.createElement('div'); bub.className='esBub'; bub.textContent=taunts[i];
+        if(i===0) bub.style.right=(857-(X[0]-58))+'px'; else bub.style.left=(X[1]+58)+'px'; bub.style.top=(WY+rnd(-4,22))+'px'; box.appendChild(bub);
+        A(bub,[{opacity:0,transform:'scale(.2) rotate(-12deg)'},{opacity:1,transform:'scale(1.15) rotate(4deg)',offset:.35},{opacity:1,transform:'scale(1) rotate(0)',offset:.85},{opacity:0,transform:'scale(.9)'}],{duration:1500}).then(()=>bub.remove()); }); }
     [18.5,21,23.5,26].forEach(b=>at(b,()=>{ flash(.55,350); FLv=.9; shake(5,1.015,300); }));
     at(16.5,()=>every(280,()=>{ L.forEach((e,i)=>add({x:X[i]+rnd(-22,22),y:LY+10,vx:rnd(-20,20),vy:rnd(-10,20),g:260,life:.8,sz:2.6,col:'#6fb6ff'})); }));
     at(29,()=>{ shake(12,1.05,500); flash(.6,500); FLv=.8; SHt=0; ring(428,170,420,'#ff2a3a',1.1); });
@@ -2635,7 +2659,7 @@ const dbg={r:0,rr:0,sh:false,best:0};
 $('dMove').onclick=()=>{ const d=$('dbg'); if(d.style.left==='auto'){ d.style.left='6px'; d.style.right='auto'; } else { d.style.left='auto'; d.style.right='6px'; } };
 $('dHide').onclick=()=>{ $('dbg').style.display='none'; };
 /* start screen */
-renderStats(); renderBadges(); updateTag(); colorNames();
+renderStats(); renderBadges(); updateTag(); colorNames(); paintSeats();
 </script>
 </body>
 </html>

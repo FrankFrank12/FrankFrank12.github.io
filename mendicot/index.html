@@ -685,6 +685,7 @@
   <div class="r"><b>Events</b><br><button id="dUp">Rank up</button><button id="dDown">Rank down</button><button id="dShd">Shield break</button><button id="dBig">Double rank up</button></div>
   <div class="r">Custom Δ <input id="dD" type="number" value="25"> <button id="dRun">Run</button></div>
   <div class="r" id="dInfo" style="color:#9fd"></div>
+  <div class="r"><b>Network test</b><br><button id="dNet">Run test</button><div id="dNetOut" style="white-space:pre-wrap;color:#9fd;font-size:11px"></div></div>
   <div class="r"><b>Chat bubbles (start a bot game first)</b><br><input id="dCt" value="Loi didhu chhe bapu ni deli ae" maxlength="34" style="width:170px"><br><button data-cs="left">West</button><button data-cs="top">Top</button><button data-cs="right">East</button><button data-cs="bottom">Me</button><button id="dCall">All</button></div>
   <div class="r"><b>Epic 4×10s scene (15s)</b><br><button id="dEw">Sweep WIN</button><button id="dEl">Sweep LOSE</button></div>
   <div class="r"><b>Lobby preview (ranks)</b><br>
@@ -693,7 +694,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 58</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 59</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -2011,7 +2012,7 @@ const CODE_CH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const rcode=()=>Array.from({length:4},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');
 const localSeatOf=k=>seatOrder[(((k-online.me)%4)+4)%4];
 const idxOfSeat=s=>(seatOrder.indexOf(s)+online.me)%4;
-const ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:global.stun.twilio.com:3478'},
+const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']},{urls:'stun:global.stun.twilio.com:3478'},
   {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}];
 function peerOpts(){ const q=new URLSearchParams(location.search), o={config:{iceServers:ICE}};
   if(q.get('peerhost')){ o.host=q.get('peerhost'); o.port=+q.get('peerport')||9000; o.path=q.get('peerpath')||'/'; o.secure=false; o.config={iceServers:[]}; } return o; }
@@ -2155,15 +2156,16 @@ function joinRoom(name,pw){
     cleanupNet(); let ok=false, fin=false;
     const fail=(msg)=>{ if(fin) return; fin=true; if(!ok) rej({msg}); };
     const p=new Peer(peerOpts()); net.peer=p;
-    p.on('error',e=>{ if(!ok) fail(e.type==='peer-unavailable'?'Room not found':'Could not reach the online server'); });
+    let opened=false, hostOpen=false;
+    p.on('error',e=>{ if(!ok) fail(e.type==='peer-unavailable'?'Room not found (host offline or wrong name)':'Online server error ('+(e.type||'?')+')'); });
     p.on('open',id=>{
-      net.pid=id; const c=p.connect('delicoat-'+name.toLowerCase(),{reliable:true}); net.hostConn=c;
-      c.on('open',()=>c.send({t:'join',pw,name:prof.name,avatar:netAv(),rk:prof.rk.r}));
+      opened=true; net.pid=id; const c=p.connect('delicoat-'+name.toLowerCase(),{reliable:true}); net.hostConn=c;
+      c.on('open',()=>{ hostOpen=true; c.send({t:'join',pw,name:prof.name,avatar:netAv(),rk:prof.rk.r}); });
       c.on('data',m=>{ if(!m) return; if(m.t==='ok'){ ok=true; fin=true; net.room=name; net.pw=pw; res(); } else if(m.t==='deny'){ fail(m.why); } else clientData(m); });
       c.on('close',()=>{ if(!ok) fail('Could not join'); else netLost('The host left the room'); });
       c.on('error',()=>{ if(!ok) fail('Could not join'); });
     });
-    setTimeout(()=>fail('Room not found or unreachable'),12000);
+    setTimeout(()=>fail(!opened?'Could not reach the online server (timeout)':!hostOpen?'Found the server but could not connect to the host (network blocked? try same Wi-Fi)':'Host did not answer'),14000);
   });
 }
 function clientData(m){
@@ -2235,7 +2237,7 @@ $('hGo').onclick=async()=>{
   if(!/^[A-Z0-9]{4}$/.test(r)||!/^[A-Z0-9]{4}$/.test(p)){ st.textContent='Name and password must be 4 letters or numbers'; return; }
   st.textContent='Creating room…'; $('hGo').disabled=true;
   try{ await hostRoom(r,p); st.textContent=''; showScr('sLobby'); renderLobby(); }
-  catch(e){ st.textContent=e&&e.type==='unavailable-id'?'That room name is taken. Try another one.':'Could not reach the online server'; cleanupNet(); }
+  catch(e){ st.textContent=e&&e.type==='unavailable-id'?'That room name is taken. Try another one.':'Could not reach the online server ('+((e&&(e.type||e.message))||'?')+')'; cleanupNet(); }
   $('hGo').disabled=false;
 };
 $('jGo').onclick=async()=>{
@@ -2703,6 +2705,13 @@ const dbg={r:0,rr:0,sh:false,best:0};
 document.querySelectorAll('#dbg [data-cs]').forEach(x=>x.onclick=()=>showChat(x.dataset.cs,$('dCt').value||'Hello!'));
 $('dCall').onclick=()=>['left','top','right','bottom'].forEach((sd,i)=>setTimeout(()=>showChat(sd,$('dCt').value||'Hello!'),i*350));
 ['dEw','dEl'].forEach(id=>$(id).onclick=()=>{ epicDbg=true; seatName.bottom=prof.name||'You'; showEpic(id==='dEw','All four 10s'); });
+$('dNet').onclick=async()=>{ const out=$('dNetOut'); const L=t=>{ out.textContent+=t+'\n'; }; out.textContent=''; L('online: '+navigator.onLine+' | build '+document.getElementById('build').textContent);
+  // 1) signaling
+  const sig=await new Promise(r=>{ let t0=Date.now(); const p=new Peer(peerOpts()); const to=setTimeout(()=>{ try{p.destroy();}catch(e){} r('TIMEOUT (8s)'); },8000); p.on('open',id=>{ clearTimeout(to); try{p.destroy();}catch(e){} r('OK '+(Date.now()-t0)+'ms'); }); p.on('error',e=>{ clearTimeout(to); try{p.destroy();}catch(e2){} r('ERROR '+(e.type||e.message)); }); });
+  L('signaling (0.peerjs.com): '+sig);
+  // 2) ICE
+  const kinds={}; try{ const pc=new RTCPeerConnection({iceServers:ICE}); pc.createDataChannel('x'); pc.onicecandidate=e=>{ if(e.candidate){ const m=/ typ (\w+)/.exec(e.candidate.candidate); const k=m?m[1]:'?'; kinds[k]=(kinds[k]||0)+1; } }; await pc.setLocalDescription(await pc.createOffer()); await new Promise(r=>setTimeout(r,6000)); pc.close(); }catch(e){ L('ICE error '+e.message); }
+  L('ICE candidates: '+JSON.stringify(kinds)+'\n(host=local, srflx=STUN ok, relay=TURN ok)'); };
 $('dMove').onclick=()=>{ const d=$('dbg'); if(d.style.left==='auto'){ d.style.left='6px'; d.style.right='auto'; } else { d.style.left='auto'; d.style.right='6px'; } };
 $('dHide').onclick=()=>{ $('dbg').style.display='none'; };
 /* start screen */

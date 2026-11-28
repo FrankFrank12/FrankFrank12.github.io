@@ -13,7 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
-<style>@font-face{ font-family:'m6x11'; src:url('m6x11.ttf') format('truetype'); font-display:swap; }</style>
+<style>@font-face{ font-family:'MetalMania'; src:url('metalmania.woff2') format('woff2'); font-display:block; }
+@font-face{ font-family:'m6x11'; src:url('m6x11.ttf') format('truetype'); font-display:swap; }</style>
 <style>
   :root{
     --ink:#1b1b1b;
@@ -258,7 +259,11 @@
   #stage.inmenu #shake{ visibility:hidden; }
   #menu{ position:absolute; inset:0; z-index:300; overflow:visible; color:#fff; }
   #menu.hide{ display:none; }
+  #menu::before{ content:''; position:absolute; inset:-200px; pointer-events:none; z-index:1; background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px); }
+  .m-logo,.m-sub{ z-index:2; }
   .m-logo{ position:absolute; left:0; right:0; top:22px; height:150px; display:flex; align-items:center; justify-content:center; gap:10px; }
+  .m-w canvas{ display:block; image-rendering:pixelated; animation:mBob 2.6s ease-in-out infinite; }
+  .m-d canvas{ animation-delay:-.4s; } .m-c canvas{ animation-delay:-1.3s; }
   .m-w{ display:inline-flex; font-size:92px; line-height:1; letter-spacing:2px; }
   .m-w i{ font-style:normal; display:inline-block; animation:mBob 2.6s ease-in-out infinite; text-shadow:
       -4px 0 #101a1d,4px 0 #101a1d,0 -4px #101a1d,0 4px #101a1d,-4px -4px #101a1d,4px -4px #101a1d,-4px 4px #101a1d,4px 4px #101a1d,0 9px 0 #101a1d,-4px 9px 0 #101a1d,4px 9px 0 #101a1d; }
@@ -269,14 +274,15 @@
   .m-sub{ position:absolute; left:0; right:0; top:178px; text-align:center; font-size:17px; letter-spacing:4px; color:#e9fff8; text-shadow:0 2px 0 #101a1d,0 0 6px #101a1d; }
   .m-tray{ position:absolute; left:150px; top:222px; width:557px; height:112px; border-radius:16px; background:rgba(16,26,29,.82); border:3px solid #0b1315; box-shadow:0 6px 0 rgba(0,0,0,.4); }
   .m-btns{ position:absolute; left:150px; top:222px; width:557px; height:112px; display:flex; align-items:center; justify-content:center; gap:18px; }
-  .mb{ position:relative; border:0; border-radius:11px; color:#fff; font-size:34px; letter-spacing:1px; height:62px; padding:0 22px; cursor:pointer; z-index:5;
+  .mb{ position:relative; border:0; border-radius:11px; color:#fff; font-size:28px; letter-spacing:1px; height:62px; padding:0 22px; cursor:pointer; z-index:5;
        text-shadow:0 3px 0 rgba(0,0,0,.35); transition:transform .1s, box-shadow .1s; }
   .mb:hover{ transform:translateY(-3px) rotate(-1.2deg); } .mb:active{ transform:translateY(5px); }
-  .mb.play{ width:190px; height:72px; font-size:42px; background:#1e8bf0; box-shadow:0 7px 0 #0b4a8f, 0 0 0 3px #0b1315, 0 10px 0 3px #0b1315; animation:mPulse 1.6s ease-in-out infinite alternate; }
+  .mb.play{ width:190px; height:72px; font-size:38px; background:#1e8bf0; box-shadow:0 7px 0 #0b4a8f, 0 0 0 3px #0b1315, 0 10px 0 3px #0b1315; animation:mPulse 1.6s ease-in-out infinite alternate; }
   .mb.prof{ width:150px; background:#f5a21b; box-shadow:0 7px 0 #9a6205, 0 0 0 3px #0b1315, 0 10px 0 3px #0b1315; }
   .mb.quit{ width:130px; background:#e5493a; box-shadow:0 7px 0 #8d2218, 0 0 0 3px #0b1315, 0 10px 0 3px #0b1315; }
   .mb.play:active,.mb.prof:active,.mb.quit:active{ box-shadow:0 2px 0 #0b1315, 0 0 0 3px #0b1315; }
   @keyframes mPulse{ from{ filter:brightness(1);} to{ filter:brightness(1.18);} }
+  .m-chip span{ max-width:170px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .m-chip{ position:absolute; left:14px; top:12px; display:flex; align-items:center; gap:8px; padding:5px 12px 5px 5px; background:rgba(16,26,29,.82); border:3px solid #0b1315; border-radius:12px; cursor:pointer; font-size:18px; z-index:5; box-shadow:0 4px 0 rgba(0,0,0,.35); }
   .m-chip:hover{ filter:brightness(1.15); }
   .m-av{ display:flex; align-items:center; justify-content:center; border-radius:9px; border:3px solid #0b1315; flex:none; }
@@ -296,7 +302,7 @@
   #mProf h2{ text-align:center; color:#f5a21b; margin:0 0 8px; }
   .pc{ position:absolute; top:58px; }
   .pc h3{ margin:0 0 6px; font-size:17px; font-weight:400; color:#9fd6c9; letter-spacing:2px; }
-  .pnIn{ width:196px; height:38px; font:inherit; font-size:22px; color:#fff; background:#111d20; border:3px solid #0b1315; border-radius:9px; padding:0 10px; outline:none; }
+  .pnIn{ width:196px; height:38px; font:inherit; font-size:18px; color:#fff; background:#111d20; border:3px solid #0b1315; border-radius:9px; padding:0 10px; outline:none; }
   .pnIn:focus{ border-color:#f5a21b; }
   .agrid{ display:grid; grid-template-columns:repeat(4,46px); gap:8px; }
   .at{ width:46px; height:46px; border-radius:9px; border:3px solid #0b1315; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:transform .1s; }
@@ -401,8 +407,9 @@
   <div class="m-logo">
     <span class="m-w m-d" id="wDeli">Deli</span>
     <svg class="m-gate" viewBox="0 0 64 88">
-      <rect x="2" y="2" width="60" height="84" rx="8" fill="#fdfdfd" stroke="#101a1d" stroke-width="3"/>
-      <rect x="6" y="6" width="52" height="76" rx="5" fill="none" stroke="#e5493a" stroke-width="2"/>
+      <rect x="2" y="2" width="60" height="84" rx="8" fill="#a9cdf2" stroke="#101a1d" stroke-width="3"/>
+      <path d="M4 30C20 20 34 44 60 28M4 60C22 50 40 74 60 56" fill="none" stroke="#e8f3ff" stroke-width="3" opacity=".7"/>
+      <rect x="6" y="6" width="52" height="76" rx="5" fill="none" stroke="#ffffff" stroke-width="2"/>
       <path d="M14 74V42a18 18 0 0 1 36 0v32z" fill="#17283a" stroke="#101a1d" stroke-width="2"/>
       <path d="M22 74V36M32 74V25M42 74V36M14 50h36M14 62h36" stroke="#6f8aa6" stroke-width="2"/>
       <path d="M32 9c-2.500 3-6 4.500-6 7.500a3 3 0 0 0 5 2c-.200 1.500-.600 2-1.500 3h5c-.900-1-1.300-1.500-1.500-3a3 3 0 0 0 5-2c0-3-3.500-4.500-6-7.500z" fill="#101a1d" transform="translate(0,-1) scale(1)"/>
@@ -433,7 +440,7 @@
         <h3>PLAYER</h3>
         <div id="pPrev" class="m-av" style="width:92px;height:92px;margin-bottom:12px"></div>
         <h3>NAME</h3>
-        <input id="pName" class="pnIn" maxlength="12" spellcheck="false" autocomplete="off">
+        <input id="pName" class="pnIn" maxlength="24" spellcheck="false" autocomplete="off">
       </div>
       <div class="pc" style="left:262px">
         <h3>AVATAR</h3>
@@ -455,7 +462,7 @@
 </div>
 </div>
 
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 37</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 38</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -670,13 +677,14 @@ window.addEventListener('unhandledrejection',e=>{const b=document.getElementById
 /* =========================================================
    Swirl background (port of the look of Balatro's paint shader)
    ========================================================= */
+window.bgMenu=true;
 (function(){
   const cv = document.getElementById('bg');
   let gl=null; try{ gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'}); }catch(e){}
   if(gl){
     const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
     const fs=`precision highp float;
-uniform vec2 R; uniform float T;
+uniform vec2 R; uniform float T; uniform float M;
 void main(){
   vec2 W=vec2(192.,108.); float len=length(W);
   vec2 q=vec2(gl_FragCoord.x/R.x, 1.-gl_FragCoord.y/R.y);
@@ -697,9 +705,12 @@ void main(){
   float cm=.25*contrast+.5*spinA+1.2;
   float pr=clamp(length(u)*.035*cm,0.,2.);
   float c1=max(0.,1.-cm*abs(1.-pr)), c2=max(0.,1.-cm*abs(pr)), c3=1.-min(1.,c1+c2);
-  vec3 C1=vec3(66.,164.,140.)/255., C2=vec3(136.,222.,192.)/255., C3=vec3(40.,114.,96.)/255.;
+  vec3 C1=mix(vec3(66.,164.,140.)/255., vec3(205.,48.,46.)/255., M), C2=mix(vec3(136.,222.,192.)/255., vec3(40.,132.,230.)/255., M), C3=mix(vec3(40.,114.,96.)/255., vec3(34.,10.,26.)/255., M);
   float a=.3/contrast, b=1.-a;
-  gl_FragColor=vec4(a*C1+b*(C1*c1+C2*c2+C3*c3),1.);
+  vec3 col=a*C1+b*(C1*c1+C2*c2+C3*c3);
+  float hl=pow(max(0.,1.-abs(pr-.5)*6.),2.)*.55 + pow(max(0.,1.-abs(pr-1.5)*7.),2.)*.3;
+  col+=M*vec3(1.,.86,.9)*hl;
+  gl_FragColor=vec4(col,1.);
 }`;
     const sh=(t,src)=>{ const o=gl.createShader(t); gl.shaderSource(o,src); gl.compileShader(o); if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
     try{
@@ -709,11 +720,11 @@ void main(){
       const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf);
       gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
       const loc=gl.getAttribLocation(pr,'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-      const uR=gl.getUniformLocation(pr,'R'), uT=gl.getUniformLocation(pr,'T');
+      const uR=gl.getUniformLocation(pr,'R'), uT=gl.getUniformLocation(pr,'T'), uM=gl.getUniformLocation(pr,'M');
       const size=()=>{ const k=Math.min(1,640/Math.max(1,innerWidth)); cv.width=Math.max(2,Math.round(innerWidth*k)); cv.height=Math.max(2,Math.round(innerHeight*k)); gl.viewport(0,0,cv.width,cv.height); };
       size(); addEventListener('resize',size);
       cv.style.filter='none';
-      const loop=ms=>{ gl.uniform2f(uR,cv.width,cv.height); gl.uniform1f(uT,ms/1000); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); requestAnimationFrame(loop); };
+      const loop=ms=>{ gl.uniform2f(uR,cv.width,cv.height); gl.uniform1f(uT,ms/1000); gl.uniform1f(uM,window.bgMenu?1:0); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
       return;
     }catch(e){ console.warn('bg shader fallback',e); }
@@ -1639,7 +1650,7 @@ const AVATARS=[
 ];
 const STAT0={tens:0,hw:0,hp:0,gw:0,gp:0,t4:0,t3:0,t2:0,nu:0};
 let prof={name:'Player',avatar:0,stats:Object.assign({},STAT0)};
-try{ const r=JSON.parse(localStorage.getItem(PROF_KEY)||'null'); if(r){ prof.name=String(r.name||'Player').slice(0,12); prof.avatar=Math.max(0,Math.min(AVATARS.length-1,r.avatar|0)); prof.stats=Object.assign({},STAT0,r.stats||{}); } }catch(e){}
+try{ const r=JSON.parse(localStorage.getItem(PROF_KEY)||'null'); if(r){ prof.name=String(r.name||'Player').slice(0,24); prof.avatar=Math.max(0,Math.min(AVATARS.length-1,r.avatar|0)); prof.stats=Object.assign({},STAT0,r.stats||{}); } }catch(e){}
 function saveProf(){ try{ localStorage.setItem(PROF_KEY,JSON.stringify(prof)); }catch(e){} }
 function avTile(i,size){ const a=AVATARS[i]; return `<div class="m-av" style="width:${size}px;height:${size}px;background:${a.bg}"><svg viewBox="0 0 24 24">${a.svg}</svg></div>`; }
 function applyProf(){
@@ -1666,10 +1677,41 @@ function buildProfUI(){
   $('pName').value=prof.name;
   $('pName').onfocus=()=>$('pName').select(); $('pName').oninput=()=>{ prof.name=$('pName').value.trim()||'Player'; saveProf(); applyProf(); };
   const split=(id)=>{ const el=$(id), t=el.textContent; el.innerHTML=[...t].map((c,i)=>`<i style="animation-delay:${(i*.18).toFixed(2)}s">${c}</i>`).join(''); };
-  split('wDeli'); split('wCoat');
+  (document.fonts&&document.fonts.load?document.fonts.load('33px MetalMania','DELICOAT'):Promise.resolve()).then(drawLogo,drawLogo);
 }
-function showMenu(){ $('stage').classList.add('inmenu'); $('menu').classList.remove('hide'); $('overlay').style.display='none'; }
-function startMatch(){ $('stage').classList.remove('inmenu'); $('menu').classList.add('hide'); goFullscreen(); deal(); }
+
+function drawWord(id,word,tint){
+  const K=3, fs=33, pad=6, out=document.createElement('canvas'), cx=out.getContext('2d');
+  cx.font=fs+'px MetalMania'; const w=Math.ceil(cx.measureText(word).width)+pad*2, h=Math.round(fs*1.05)+pad*2;
+  out.width=w; out.height=h; cx.font=fs+'px MetalMania'; cx.textBaseline='alphabetic'; cx.fillStyle='#000'; cx.fillText(word,pad,h-pad-4);
+  const src=cx.getImageData(0,0,w,h).data, m=new Uint8Array(w*h);
+  for(let i=0;i<w*h;i++) m[i]=src[i*4+3]>110?1:0;
+  const dil=(a,r)=>{ const o=new Uint8Array(w*h); for(let y=0;y<h;y++)for(let x=0;x<w;x++){ let v=0; for(let dy=-r;dy<=r&&!v;dy++)for(let dx=-r;dx<=r;dx++){ const X=x+dx,Y=y+dy; if(X>=0&&Y>=0&&X<w&&Y<h&&a[Y*w+X]){ v=1; break; } } o[y*w+x]=v; } return o; };
+  const ol=dil(m,1), sh=new Uint8Array(w*h);
+  for(let y=3;y<h;y++)for(let x=0;x<w;x++) if(ol[(y-3)*w+x]) sh[y*w+x]=1;
+  const img=cx.createImageData(w,h), d=img.data;
+  const mix=(a,b,t)=>a+(b-a)*t;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=y*w+x, p=i*4; let c=null;
+    if(m[i]){
+      const v=Math.sin(x*.16+Math.sin(y*.21+tint)*2.2)+Math.sin(y*.13-x*.07);
+      let r=238,g=233,b=222; const t=Math.max(0,v-.9)*.5, u=Math.max(0,-v-.9)*.5;
+      r=mix(r,215,t); g=mix(g,90,t); b=mix(b,95,t);
+      r=mix(r,80,u); g=mix(g,150,u); b=mix(b,225,u);
+      if(!m[i-w]) { r=255; g=255; b=255; }
+      else if(!m[i+w]) { r*=.78; g*=.76; b*=.84; }
+      c=[r,g,b,255];
+    } else if(ol[i]) c=[27,16,48,255];
+    else if(sh[i]) c=[10,6,22,150];
+    if(c){ d[p]=c[0]; d[p+1]=c[1]; d[p+2]=c[2]; d[p+3]=c[3]; }
+  }
+  cx.clearRect(0,0,w,h); cx.putImageData(img,0,0);
+  out.style.width=(w*K)+'px'; out.style.height=(h*K)+'px';
+  const host=$(id); host.innerHTML=''; host.appendChild(out);
+}
+function drawLogo(){ drawWord('wDeli','DELI',0); drawWord('wCoat','COAT',2.4); }
+function showMenu(){ window.bgMenu=true; $('stage').classList.add('inmenu'); $('menu').classList.remove('hide'); $('overlay').style.display='none'; }
+function startMatch(){ window.bgMenu=false; $('stage').classList.remove('inmenu'); $('menu').classList.add('hide'); goFullscreen(); deal(); }
 $('mPlay').onclick=startMatch;
 $('mProfBtn').onclick=()=>{ renderProfStats(); $('pName').value=prof.name; $('mProf').classList.add('show'); };
 $('pBack').onclick=()=>$('mProf').classList.remove('show');

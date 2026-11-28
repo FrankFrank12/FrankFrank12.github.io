@@ -350,10 +350,11 @@
   .cin:focus{ border-color:#f5a21b; }
   #sLobby .sp{ padding:0; }
   .prow{ position:absolute; left:10px; width:274px; height:52px; box-sizing:border-box; display:flex; align-items:center; gap:9px; padding:0 8px; border-radius:10px; background:#111d20; border:2px solid #34434a; font-size:18px; overflow:hidden; }
-  .prow .pn{ flex:1; min-width:0; line-height:1.05; } .prow .pn b{ font-weight:400; display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .prow .pn{ flex:1; min-width:0; line-height:1.05; } .prow .pn b{ font-weight:400; display:block; overflow:hidden; white-space:nowrap; }
   .prow .pn small{ font-size:13px; letter-spacing:.5px; display:block; }
   .prow.empty{ border-style:dashed; color:#6d8283; } .prow.empty .m-av{ background:#1b2a2e; opacity:.6; }
   .prow.rdy{ border-color:#2fae5a; } .prow.me{ box-shadow:inset 4px 0 0 #f5a21b; }
+  .rchk{ flex:none; width:20px; height:20px; border-radius:50%; background:#2fae5a; color:#fff; font-size:15px; line-height:20px; text-align:center; text-shadow:0 1px 0 rgba(0,0,0,.4); }
   .rtag{ font-size:13px; background:#2fae5a; color:#fff; border-radius:6px; padding:2px 6px; letter-spacing:1px; }
   .tdot{ width:12px; height:12px; border-radius:50%; background:#56666c; flex:none; } .tdot.t1{ background:#3d8bff; } .tdot.t2{ background:#ff5a5a; }
   .tbox{ position:absolute; top:10px; width:226px; height:170px; border-radius:12px; padding:8px; box-sizing:border-box; border:3px solid; }
@@ -378,11 +379,11 @@
   #endScene.show{ display:block; }
   #esDim{ position:absolute; inset:0; background:rgba(6,12,14,.86); box-shadow:0 0 0 3000px rgba(6,12,14,.86); }
   #esBox{ position:absolute; inset:0; }
-  .esA{ position:absolute; width:110px; margin-left:-55px; text-align:center; }
+  .esA{ position:absolute; width:192px; margin-left:-96px; text-align:center; }
   .esTile{ width:84px; height:84px; margin:0 auto; transform-origin:50% 100%; position:relative; }
   .esTile .m-av{ width:84px!important; height:84px!important; border-width:4px; border-radius:14px; box-shadow:0 6px 0 rgba(0,0,0,.45); }
   .esTile.w .m-av{ border-color:var(--rc); } .esTile.l .m-av{ border-color:var(--rc); filter:saturate(.7); }
-  .esN{ margin-top:5px; font-size:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 2px 0 #000; }
+  .esN{ margin-top:5px; font-size:17px; white-space:nowrap; text-shadow:0 2px 0 #000; }
   .esCrown{ position:absolute; left:50%; top:-30px; width:44px; margin-left:-22px; fill:#ffcf3a; stroke:#7a5200; stroke-width:1; opacity:0; filter:drop-shadow(0 3px 0 rgba(0,0,0,.4)); }
   .esX{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:40px; color:#fff; text-shadow:0 2px 0 #000; opacity:0; letter-spacing:6px; }
   .esDz{ position:absolute; left:50%; margin-left:-35px; width:70px; height:16px; opacity:0; }
@@ -659,7 +660,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 50</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 51</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -2104,6 +2105,8 @@ function showCountdown(){
 }
 
 /* ----- lobby ui ----- */
+/* shrink the font until the whole text fits its box (names are never cut off) */
+function fitText(el,max,min){ let f=max; el.style.fontSize=f+'px'; el.style.overflow='hidden'; while(f>min&&el.scrollWidth>el.clientWidth+0.5){ f-=0.5; el.style.fontSize=f+'px'; } el.style.overflow='visible'; }
 function renderLobby(){
   const L=net.lobby; if(!L||!$('sLobby').classList.contains('show')) return;
   const me=L.players.find(p=>p.pid===net.pid)||{}, full=L.players.length===4, c=teamCounts(L), valid=validTeams(L), host=net.isHost, lobbyPhase=L.phase==='lobby';
@@ -2111,9 +2114,9 @@ function renderLobby(){
   let h='';
   for(let i=0;i<4;i++){ const p=L.players[i], top=10+i*62;
     if(p){ const rk=Math.max(0,Math.min(6,p.rk|0)), crown=i===0?'<svg viewBox="0 0 24 16" style="width:15px;height:10px;margin-right:4px;fill:#ffcf3a"><path d="M2 14 1 4l6 5 5-8 5 8 6-5-1 10z"/></svg>':'';
-      h+=`<div class="prow ${p.ready?'rdy':''} ${p.pid===net.pid?'me':''}" style="top:${top}px">${avTile(p.avatar,38)}<div class="pn"><b>${crown}${esc(p.name)}${p.pid===net.pid?' <span style="color:#f5a21b;font-size:12px">(you)</span>':''}</b><small style="color:${RANKS_INFO[rk].c1}">${RANKS_INFO[rk].n}</small></div>${p.ready?'<span class="rtag">READY</span>':''}<span style="flex:none;display:flex">${badge(rk,28)}</span><span class="tdot t${p.team}"></span></div>`; }
+      h+=`<div class="prow ${p.ready?'rdy':''} ${p.pid===net.pid?'me':''}" style="top:${top}px">${avTile(p.avatar,38)}<div class="pn"><b>${crown}${esc(p.name)}</b><small style="color:${RANKS_INFO[rk].c1}">${RANKS_INFO[rk].n}</small></div>${p.ready?'<span class="rchk" title="Ready">✓</span>':''}<span style="flex:none;display:flex">${badge(rk,28)}</span><span class="tdot t${p.team}"></span></div>`; }
     else h+=`<div class="prow empty" style="top:${top}px"><div class="m-av" style="width:38px;height:38px"></div><div class="pn"><b>Waiting<span class="dots"></span></b></div></div>`; }
-  $('lbPlayers').innerHTML=h;
+  $('lbPlayers').innerHTML=h; $('lbPlayers').querySelectorAll('.pn b').forEach(e=>fitText(e,18,5));
   let t='';
   [1,2].forEach(tm=>{
     const mem2=L.players.filter(p=>p.team===tm); let sl='';
@@ -2121,7 +2124,7 @@ function renderLobby(){
       sl+= p?`<div class="slot on ${can&&p.pid!==net.pid?'dis':''}" data-t="${tm}" data-own="${p.pid===net.pid?1:0}">${avTile(p.avatar,34)}<span>${esc(p.name)}</span></div>`
             :`<div class="slot ${can?'':'dis'}" data-t="${tm}">+ Join</div>`; }
     t+=`<div class="tbox t${tm}" style="left:${tm===1?10:259}px"><h4>${tm===1?'TEAM BLUE':'TEAM RED'}</h4>${sl}</div>`; });
-  $('lbTeams').innerHTML=t;
+  $('lbTeams').innerHTML=t; $('lbTeams').querySelectorAll('.slot span').forEach(e=>{ e.style.display='block'; e.style.minWidth='0'; e.style.flex='1'; fitText(e,18,8); });
   [...$('lbTeams').querySelectorAll('.slot')].forEach(el=>el.onclick=()=>{
     if(el.classList.contains('dis')) return; const tm=+el.dataset.t;
     if(el.dataset.own==='1') hostOrSend({t:'team',team:0}); else if(!el.classList.contains('on')) hostOrSend({t:'team',team:tm}); });
@@ -2213,7 +2216,7 @@ async function showEnd(youWin,why){
   T.style.opacity=S.style.opacity=0; B.style.opacity=0; B.style.pointerEvents='none';
   $('esAgain').style.display=online.on?'none':''; $('esMenu').style.display=online.on?'none':''; $('esLobby').style.display=online.on?'':'none';
   $('esMenu').textContent='Menu'; $('esLobby').textContent='NEXT';
-  sc.classList.add('show');
+  sc.classList.add('show'); box.querySelectorAll('.esN').forEach(e=>fitText(e,17,5));
   const A=(el,kf,o)=>el.animate(kf,Object.assign({fill:'forwards'},o)).finished.catch(()=>{});
   const sl=ms=>new Promise(r=>setTimeout(r,ms));
   const tiles=a=>a.map(e=>e.querySelector('.esTile'));

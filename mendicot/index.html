@@ -297,7 +297,7 @@
   .m-panel h2{ margin:0 0 6px; font-size:34px; font-weight:400; color:#ff6b5a; letter-spacing:2px; text-shadow:0 3px 0 #0b1315; }
   .m-panel p{ margin:0 0 16px; font-size:17px; color:#dfe9ea; }
   .m-row{ display:flex; gap:16px; justify-content:center; }
-  .mb.sm{ height:50px; font-size:26px; width:130px; }
+  .mb.sm{ height:50px; font-size:24px; width:140px; white-space:nowrap; padding:0 8px; }
   .mb.yes{ background:#e5493a; box-shadow:0 6px 0 #8d2218, 0 0 0 3px #34434a, 0 9px 0 3px #34434a; }
   .mb.no{ background:#1e8bf0; box-shadow:0 6px 0 #0b4a8f, 0 0 0 3px #34434a, 0 9px 0 3px #34434a; }
   #mProf{ background:rgba(8,16,18,.35); box-shadow:none; }
@@ -391,7 +391,7 @@
   <button id="bChat" class="btn" aria-label="Chat"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></button>
 
   <!-- test controls -->
-  <button id="cDeal" class="btn" aria-label="New deal" title="New deal"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6.500 12 11V8a5 5 0 1 1-5 5H5a7 7 0 1 0 7-8z"/></svg></button>
+  <button id="cDeal" class="btn" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24"><rect x="4" y="5.500" width="16" height="2.800" rx="1.400"/><rect x="4" y="10.600" width="16" height="2.800" rx="1.400"/><rect x="4" y="15.700" width="16" height="2.800" rx="1.400"/></svg></button>
 
   <button class="tb" style="left:278px" onclick="testTens(1)">1</button><button class="tb" style="left:308px" onclick="testTens(2)">2</button><button class="tb" style="left:338px" onclick="testTens(3)">3</button><button class="tb" style="left:368px" onclick="testTens(4)">4</button>
   <div id="toast" class="abs"></div>
@@ -405,6 +405,13 @@
   </div>
 </div>
 
+<div class="m-modal" id="gMenu" style="z-index:310">
+  <div class="m-panel" style="min-width:470px">
+    <h2>GAME MENU</h2>
+    <p>What would you like to do?</p>
+    <div class="m-row"><button class="mb sm no" id="gResume">Resume</button><button class="mb sm prof" id="gDeal">New Deal</button><button class="mb sm yes" id="gHome">Main Menu</button></div>
+  </div>
+</div>
 <div id="menu">
   <div class="m-chip" id="mChip"></div>
   <div class="m-logo">
@@ -465,7 +472,7 @@
 </div>
 </div>
 
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 43</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 44</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -1162,7 +1169,13 @@ $('joker').onclick=()=>{ if(jokerArmed()) revealJoker(currentTurn); };
 $('bRank').onclick=()=>{ delete manualOrder[viewSeat]; setSort('rank'); viewDirty=true; syncUI(false); };
 $('bSuit').onclick=()=>{ delete manualOrder[viewSeat]; setSort('suit'); viewDirty=true; syncUI(false); };
 $('bChat').onclick=()=>toast('Chat arrives with online multiplayer');
-$('cDeal').onclick=()=>deal();
+let paused=false;
+function openGMenu(){ paused=true; $('gMenu').classList.add('show'); }
+function closeGMenu(){ paused=false; $('gMenu').classList.remove('show'); if(gameActive&&!busy&&botControlled(currentTurn)) maybeBot(); }
+$('cDeal').onclick=openGMenu;
+$('gResume').onclick=closeGMenu;
+$('gDeal').onclick=()=>{ paused=false; $('gMenu').classList.remove('show'); deal(); };
+$('gHome').onclick=()=>{ paused=false; $('gMenu').classList.remove('show'); gameActive=false; gen++; busy=false; autoAll=false; clearTimeout(botTimer); aiJob=null; fxEl.innerHTML=''; showMenu(); };
 function goFullscreen(){
   try{
     const el=document.documentElement;
@@ -1582,11 +1595,11 @@ function aiPrefetch(){
 /* ---------- dummies / auto ---------- */
 function maybeBot(){ clearTimeout(botTimer); if(gameActive && !busy && botControlled(currentTurn)){ aiPrefetch(); botTimer=setTimeout(botMove, autoAll?650:850); } }
 async function botMove(){
-  if(!gameActive||busy||!botControlled(currentTurn)) return;
+  if(paused||!gameActive||busy||!botControlled(currentTurn)) return;
   const seat=currentTurn, g=gen;
   if(!aiJob||aiJob.seat!==seat||aiJob.gen!==g||aiJob.tl!==trick.length) aiPrefetch();
   const r=await aiJob.p;
-  if(g!==gen||!gameActive||busy||currentTurn!==seat) return;
+  if(paused||g!==gen||!gameActive||busy||currentTurn!==seat) return;
   let card=r&&hands[seat].find(c=>c.id===r.cardId), reveal=!!(r&&r.reveal), teach=!!(r&&r.teach);
   if(!card){ const mv=legalMoves(seat); card=mv.reduce((a,c)=>rv(c.rank)<rv(a.rank)?c:a,mv[0]); reveal=false; teach=false; }
   aiJob=null;
@@ -1727,6 +1740,7 @@ $('qYes').onclick=()=>{ $('mQuit').classList.remove('show'); try{ window.close()
 $('byeBack').onclick=()=>$('mBye').classList.remove('show');
 $('ovM').onclick=showMenu;
 buildProfUI(); applyProf();
+(function(){ const f=()=>{ goFullscreen(); removeEventListener('pointerdown',f,true); }; addEventListener('pointerdown',f,true); })();
 let ultByA=false;
 function statsTrick(team,nTens){
   const st=prof.stats; st.hp++; if(team==='A'){ st.hw++; st.tens+=nTens; if(nTens===4) st.t4++; else if(nTens===3) st.t3++; else if(nTens===2) st.t2++; } saveProf();

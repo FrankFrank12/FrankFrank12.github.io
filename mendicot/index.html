@@ -31,7 +31,7 @@
     font-family:'m6x11','Pixelify Sans','Segoe UI',system-ui,sans-serif; font-synthesis:none;
     user-select:none; -webkit-user-select:none; touch-action:manipulation; overscroll-behavior:none;
   }
-  #bg{ position:fixed; inset:0; width:100%; height:100%; display:block; filter:blur(.7px); transform:scale(1.02); }
+  #bg{ position:fixed; inset:0; width:100%; height:100%; display:block; }
   #stage{ position:absolute; left:0; top:0; width:857px; height:387px; transform-origin:0 0; }
   .abs{ position:absolute; }
 
@@ -87,6 +87,7 @@
   #joker svg{ padding:1px; }
   .card.dim{ filter:grayscale(.85) brightness(.62); }
   .card.selected{ box-shadow:0 0 0 2px #4fd1ff, 0 6px 10px rgba(0,0,0,.55); }
+  #play .card.indicated{ z-index:50; }
   .card.indicated{ box-shadow:0 0 0 3px #ff4545, 0 0 14px 3px #ff4545; }
   .card.holo::before{
     content:""; position:absolute; inset:-60%; pointer-events:none; mix-blend-mode:overlay;
@@ -152,7 +153,7 @@
   #fx .rvw .card{ left:0; top:0; }
   .tb{ position:absolute; top:14px; width:26px; height:26px; z-index:90; display:none; border:2px solid #1b1b1b; border-radius:6px; background:#ffd34d; color:#1b1b1b; font:600 11px 'Pixelify Sans',sans-serif; padding:0; }
   .mark{ position:absolute; width:20px; height:20px; border-radius:50%; background:var(--red); border:2px solid #fff; color:#fff; font-size:17px; font-weight:600;
-    display:flex; align-items:center; justify-content:center; box-shadow:0 2px 0 #000; z-index:3; pointer-events:none; }
+    display:flex; align-items:center; justify-content:center; line-height:1; padding-top:2px; box-sizing:border-box; box-shadow:0 2px 0 #000; z-index:60; pointer-events:none; }
   .btn.ready{ animation:ready 0.8s ease-in-out infinite alternate; }
   @keyframes ready{ from{ filter:brightness(1);} to{ filter:brightness(1.28); box-shadow:0 3px 0 rgba(0,0,0,.45),0 0 12px 3px rgba(255,255,255,.7);} }
   #joker{ transition:none; }
@@ -204,7 +205,7 @@
   #cDeal{ left:652px; top:16px; width:34px; height:34px; border-radius:50%; background:#565f62; }
 
   #tag{
-    left:14px; top:296px; min-width:92px; padding:4px 9px; font-size:13px; color:#fff; border-radius:6px;
+    left:14px; top:296px; min-width:92px; padding:5px 9px 3px; text-align:center; line-height:1.1; box-sizing:border-box; font-size:13px; color:#fff; border-radius:6px;
     background:rgba(40,52,55,.92); border:2px solid #6b7c80; box-shadow:0 2px 0 rgba(0,0,0,.45);
   }
   #tag:not(.mine){ background:none; border-color:transparent; box-shadow:none; text-shadow:0 1px 0 #000,0 0 3px #000; }
@@ -337,7 +338,7 @@
 </div>
 </div>
 
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 35</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 36</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -553,7 +554,59 @@ window.addEventListener('unhandledrejection',e=>{const b=document.getElementById
    Swirl background (port of the look of Balatro's paint shader)
    ========================================================= */
 (function(){
-  const cv = document.getElementById('bg'), W = 192, H = 108;
+  const cv = document.getElementById('bg');
+  let gl=null; try{ gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'low-power'}); }catch(e){}
+  if(gl){
+    const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+    const fs=`precision highp float;
+uniform vec2 R; uniform float T;
+void main(){
+  vec2 W=vec2(192.,108.); float len=length(W);
+  vec2 q=vec2(gl_FragCoord.x/R.x, 1.-gl_FragCoord.y/R.y);
+  vec2 u=(q-.5)*W/len;
+  float ul=length(u);
+  float ang=atan(u.y,u.x)+(302.2+T*.03)-20.*(.35*ul+.65);
+  u=ul*vec2(cos(ang),sin(ang)); u*=30.;
+  float sp=T*2.; vec2 v=vec2(u.x+u.y);
+  for(int i=0;i<5;i++){
+    float s=sin(max(u.x,u.y));
+    v+=vec2(s)+u;
+    u.x+=.5*cos(5.1123314+.353*v.y+sp*.131121);
+    u.y+=.5*sin(v.x-.113*sp);
+    float k=cos(u.x+u.y)-sin(u.x*.711-u.y);
+    u-=vec2(k);
+  }
+  float contrast=2.4, spinA=.35;
+  float cm=.25*contrast+.5*spinA+1.2;
+  float pr=clamp(length(u)*.035*cm,0.,2.);
+  float c1=max(0.,1.-cm*abs(1.-pr)), c2=max(0.,1.-cm*abs(pr)), c3=1.-min(1.,c1+c2);
+  vec3 C1=vec3(66.,164.,140.)/255., C2=vec3(136.,222.,192.)/255., C3=vec3(40.,114.,96.)/255.;
+  float a=.3/contrast, b=1.-a;
+  gl_FragColor=vec4(a*C1+b*(C1*c1+C2*c2+C3*c3),1.);
+}`;
+    const sh=(t,src)=>{ const o=gl.createShader(t); gl.shaderSource(o,src); gl.compileShader(o); if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
+    try{
+      const pr=gl.createProgram(); gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs)); gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs)); gl.linkProgram(pr);
+      if(!gl.getProgramParameter(pr,gl.LINK_STATUS)) throw new Error('link');
+      gl.useProgram(pr);
+      const buf=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+      const loc=gl.getAttribLocation(pr,'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+      const uR=gl.getUniformLocation(pr,'R'), uT=gl.getUniformLocation(pr,'T');
+      const size=()=>{ const k=Math.min(1,640/Math.max(1,innerWidth)); cv.width=Math.max(2,Math.round(innerWidth*k)); cv.height=Math.max(2,Math.round(innerHeight*k)); gl.viewport(0,0,cv.width,cv.height); };
+      size(); addEventListener('resize',size);
+      cv.style.filter='none';
+      const loop=ms=>{ gl.uniform2f(uR,cv.width,cv.height); gl.uniform1f(uT,ms/1000); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); requestAnimationFrame(loop); };
+      requestAnimationFrame(loop);
+      return;
+    }catch(e){ console.warn('bg shader fallback',e); }
+    cv.replaceWith(cv.cloneNode(false)); 
+  }
+  const cv2=document.getElementById('bg'); cv2.style.filter='blur(.7px)';
+  fallbackBg(document.getElementById('bg'));
+})();
+function fallbackBg(cv){
+  const W = 192, H = 108;
   cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d'), img = ctx.createImageData(W, H);
   const C1=[66,164,140], C2=[136,222,192], C3=[40,114,96];
@@ -592,7 +645,7 @@ window.addEventListener('unhandledrejection',e=>{const b=document.getElementById
   let last=0;
   function loop(ms){ if(ms-last>100){ last=ms; frame(ms); } requestAnimationFrame(loop); }
   frame(0); requestAnimationFrame(loop);
-})();
+}
 
 /* =========================================================
    Stage scaling (design size 857 x 387, landscape phone)

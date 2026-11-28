@@ -59,6 +59,7 @@
     font-size:14px; line-height:1; overflow:hidden; box-shadow:0 2px 0 rgba(0,0,0,.35);
   }
   .card.red{ color:#d92b2f; } .card.black{ color:#1d1d1d; }
+  .card.s-heart{ color:#e8336d; } .card.s-diamond{ color:#ee5a14; } .card.s-spade{ color:#18264a; } .card.s-club{ color:#12402a; }
   .card .tl, .card .br{ position:absolute; display:flex; flex-direction:column; align-items:center; }
   .card .tl{ left:4px; top:3px; }
   .card .br{ right:4px; bottom:3px; transform:rotate(180deg); }
@@ -124,7 +125,7 @@
       linear-gradient(135deg,#a7acb0,#7d8388 55%,#9ca2a6);
     border-color:#5a6165; box-shadow:0 0 0 1px var(--line), inset 0 0 9px rgba(0,0,0,.5), 0 2px 0 rgba(0,0,0,.4);
   }
-  .card.stone.red{ color:#a01c21; } .card.stone.black{ color:#101214; }
+  .card.stone.s-heart{ color:#a3174a; } .card.stone.s-diamond{ color:#a8400a; } .card.stone.s-spade{ color:#0e1830; } .card.stone.s-club{ color:#0a2a1a; }
   .card.stone .rk, .card.stone svg.suit{ filter:drop-shadow(0 1px 0 rgba(255,255,255,.4)); }
   .card.stone .face{ filter:grayscale(.9) contrast(.95) drop-shadow(0 1px 0 rgba(255,255,255,.35)); }
   .card.stone::before{ content:""; position:absolute; inset:0; pointer-events:none;
@@ -320,7 +321,7 @@
 </div>
 </div>
 
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 23</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 24</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -388,6 +389,7 @@ addEventListener('resize', fit); fit();
    ========================================================= */
 const SUITS=[{sym:'♠',color:'black'},{sym:'♥',color:'red'},{sym:'♣',color:'black'},{sym:'♦',color:'red'}];
 const SUIT_ID={'♠':'spade','♥':'heart','♣':'club','♦':'diamond'};
+const SUIT_LIGHT={'♥':'#ff6fa3','♦':'#ff9a4d','♠':'#9db4ff','♣':'#7fd6a0'};
 const RANKS=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const rv = r => RANKS.indexOf(r);
 const seatOrder=['bottom','left','top','right'];
@@ -470,7 +472,7 @@ function faceSVG(rank,suit){
 }
 function cardEl(card, sm){
   const el=document.createElement('div');
-  el.className='card '+card.color+(sm?' sm':'');
+  el.className='card '+card.color+' s-'+SUIT_ID[card.suit]+(sm?' sm':'');
   el.dataset.id=card.id;
   el.innerHTML=`<div class="tl"><span class="rk${card.rank==='10'?' r10':''}">${card.rank}</span>${svgSuit(card.suit)}</div>${faceSVG(card.rank,card.suit)}<div class="br"><span class="rk${card.rank==='10'?' r10':''}">${card.rank}</span>${svgSuit(card.suit)}</div>`;
   if(jokerRevealed && ((jokerCard&&card.id===jokerCard.id)||card.suit===ultimateSuit)) el.classList.add('holo');
@@ -568,7 +570,7 @@ function renderTens(){
     j.classList.remove('armed'); cap.classList.remove('armedCap');
     j.innerHTML=''; const el=cardEl(jokerCard,true); el.classList.add('static','jokerRev'); j.style.border='none'; j.style.background='none'; j.appendChild(el);
     cap.innerHTML='ULTIMATE '+svgSuit(ultimateSuit).replace('class="suit"','class="suit" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-2px"');
-    cap.style.color = jokerCard.color==='red' ? '#ff8a8a' : '#fff';
+    cap.style.color = SUIT_LIGHT[jokerCard.suit];
   } else { j.innerHTML='<span>JOKER</span>'; j.style.border=''; j.style.background=''; updateJokerSlot(); }
 }
 function jokerArmed(){
@@ -831,7 +833,7 @@ async function doReveal(seat,forced){
   /* ---- state changes at the flip ---- */
   jokerRevealed=true; ultimateSuit=card.suit; hands[twelveSeat].push(card); viewDirty=true; renderStats();
   j.style.visibility='hidden';
-  const sc=card.color==='red'?'#ff5a5a':'#e8e8e8', gold='#ffd34d';
+  const sc=SUIT_LIGHT[card.suit], gold='#ffd34d';
   w.animate([{transform:tf(0,0,0,SC*1.08,0)},{transform:tf(0,0,SC*1.22,SC*1.22,3),offset:.55},{transform:tf(0,0,SC,SC,0)}],{duration:520,easing:'ease-out',fill:'forwards'});
   flash('#fff',.95,800); shake(9,800);
   rays.animate([{opacity:0,transform:'rotate(0deg) scale(.4)'},{opacity:1,transform:'rotate(40deg) scale(1)',offset:.2},{opacity:.8,transform:'rotate(260deg) scale(1)'}],{duration:4600,fill:'forwards'});
@@ -1071,7 +1073,7 @@ function updateLeader(){
 }
 function floatText(t,i,suit,loss){
   const e=document.createElement('div'); e.className='float'; e.textContent=t; if(loss) e.style.color='#ff4545';
-  if(suit){ const sp=document.createElement('span'); sp.textContent=suit; sp.style.color=loss?'#ffb3b3':((suit==='♥'||suit==='♦')?'#ff5a5a':'#fff'); e.appendChild(sp); }
+  if(suit){ const sp=document.createElement('span'); sp.textContent=suit; sp.style.color=loss?'#ffb3b3':SUIT_LIGHT[suit]; e.appendChild(sp); }
   e.style.marginTop=(i*26)+'px'; $('shake').appendChild(e); setTimeout(()=>e.remove(),1150);
 }
 async function resolveTrick(){

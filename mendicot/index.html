@@ -13,6 +13,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>@font-face{ font-family:'m6x11'; src:url('m6x11.ttf') format('truetype'); font-display:swap; }</style>
 <style>
   :root{
     --ink:#1b1b1b;
@@ -27,7 +28,7 @@
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body{
     margin:0; height:100%; overflow:hidden; background:#2c7a68;
-    font-family:'Pixelify Sans','Segoe UI',system-ui,sans-serif;
+    font-family:'m6x11','Pixelify Sans','Segoe UI',system-ui,sans-serif; font-synthesis:none;
     user-select:none; -webkit-user-select:none; touch-action:manipulation; overscroll-behavior:none;
   }
   #bg{ position:fixed; inset:0; width:100%; height:100%; display:block; filter:blur(.7px); transform:scale(1.02); }
@@ -40,23 +41,23 @@
     border:3px solid #8a9ba0; border-radius:8px; box-shadow:0 3px 0 rgba(0,0,0,.5);
   }
   #tens{ left:10px; top:30px; width:202px; height:73px; padding:3px; display:flex; gap:3px; }
-  #hands{ left:698px; top:10px; width:146px; height:82px; padding:3px 10px; color:#fff; font-size:12px; line-height:1.38; }
+  #hands{ left:698px; top:10px; width:146px; height:82px; padding:3px 10px; color:#fff; font-size:14px; line-height:1.38; }
   #hands .h{ color:var(--orange); }
   #hands .r{ display:flex; justify-content:space-between; }
   #hands .o{ color:var(--orange); }
   #joker{
     left:227px; top:34px; width:44px; height:65px; border-radius:6px; border:3px solid #2b3234;
-    background:#5d6669; color:#fff; font-size:10px; display:flex; align-items:center; justify-content:center;
+    background:#5d6669; color:#fff; font-size:12px; display:flex; align-items:center; justify-content:center;
     box-shadow:0 3px 0 rgba(0,0,0,.45);
   }
   #joker .card{ position:relative; width:44px; height:65px; border-radius:4px; }
-  #jokerCap{ left:216px; top:104px; width:66px; text-align:center; font-size:9px; color:#fff; text-shadow:0 1px 0 #000; }
+  #jokerCap{ left:216px; top:104px; width:66px; text-align:center; font-size:11px; color:#fff; text-shadow:0 1px 0 #000; }
 
   /* ---------- cards ---------- */
   svg.suit{ width:1em; height:1em; fill:currentColor; display:block; }
   .card{
     position:absolute; width:56px; height:80px; background:#fdfdfd; border:2px solid var(--line); border-radius:6px;
-    font-size:14px; line-height:1; overflow:hidden; box-shadow:0 2px 0 rgba(0,0,0,.35);
+    font-size:17px; line-height:1; overflow:hidden; box-shadow:0 2px 0 rgba(0,0,0,.35);
   }
   .card.red{ color:#d92b2f; } .card.black{ color:#1d1d1d; }
   .card.s-heart{ color:#e8336d; } .card.s-diamond{ color:#ee5a14; } .card.s-spade{ color:#18264a; } .card.s-club{ color:#12402a; }
@@ -67,7 +68,7 @@
   .card .rk.r10{ font-size:.8em; letter-spacing:-1px; margin-left:-1px; }
   .card .tl svg.suit, .card .br svg.suit{ width:.8em; height:.8em; margin-top:1px; }
   .card .face{ position:absolute; left:0; top:0; width:100%; height:100%; fill:currentColor; pointer-events:none; }
-  .card.sm{ width:46px; height:65px; font-size:12px; }
+  .card.sm{ width:46px; height:65px; font-size:14px; }
   .card.static{ position:relative; flex:0 0 auto; }
   .card.back{
     border:3px solid #e8f8ff;
@@ -116,22 +117,21 @@
   }
   .card.lead-foil::after{ background:radial-gradient(circle at 22% 28%,#fff 0 1.4px,transparent 2.4px),radial-gradient(circle at 76% 72%,#fff 0 1.4px,transparent 2.4px); }
   @keyframes twinkle{ from{ opacity:.15; } to{ opacity:1; } }
-  /* stone cards (ultimate suit, until struck by lightning) */
+  /* ice cards (ultimate suit, until struck by lightning) -- only the card background is iced, suit colors stay readable */
   .card.stone{
     background:
-      radial-gradient(circle at 18% 22%,rgba(255,255,255,.3) 0 6%,transparent 7%),
-      radial-gradient(circle at 78% 66%,rgba(0,0,0,.28) 0 8%,transparent 9%),
-      radial-gradient(circle at 40% 82%,rgba(255,255,255,.22) 0 5%,transparent 6%),
-      radial-gradient(circle at 66% 16%,rgba(0,0,0,.22) 0 5%,transparent 6%),
-      radial-gradient(circle at 10% 60%,rgba(0,0,0,.2) 0 4%,transparent 5%),
-      linear-gradient(135deg,#a7acb0,#7d8388 55%,#9ca2a6);
-    border-color:#5a6165; box-shadow:0 0 0 1px var(--line), inset 0 0 9px rgba(0,0,0,.5), 0 2px 0 rgba(0,0,0,.4);
+      radial-gradient(circle at 14% 18%,rgba(255,255,255,.95) 0 3%,transparent 4%),
+      radial-gradient(circle at 82% 30%,rgba(255,255,255,.85) 0 2.500%,transparent 3.500%),
+      radial-gradient(circle at 30% 84%,rgba(255,255,255,.8) 0 3%,transparent 4%),
+      radial-gradient(circle at 88% 80%,rgba(255,255,255,.9) 0 2%,transparent 3%),
+      linear-gradient(115deg,rgba(255,255,255,.5) 0 16%,transparent 17% 46%,rgba(255,255,255,.4) 47% 53%,transparent 54%),
+      linear-gradient(135deg,#d9f4ff,#a6dcf5 52%,#d4f1ff);
+    border-color:#cdeeff; box-shadow:0 0 0 1px #8bc7e6, 0 0 9px 2px rgba(150,220,255,.85), inset 0 0 10px rgba(255,255,255,.9);
   }
-  .card.stone.s-heart{ color:#a3174a; } .card.stone.s-diamond{ color:#a8400a; } .card.stone.s-spade{ color:#0e1830; } .card.stone.s-club{ color:#0a2a1a; }
-  .card.stone .rk, .card.stone svg.suit{ filter:drop-shadow(0 1px 0 rgba(255,255,255,.4)); }
-  .card.stone .face{ filter:grayscale(.9) contrast(.95) drop-shadow(0 1px 0 rgba(255,255,255,.35)); }
   .card.stone::before{ content:""; position:absolute; inset:0; pointer-events:none;
-    background:linear-gradient(62deg,transparent 47%,rgba(0,0,0,.3) 48.5%,transparent 50.5%),linear-gradient(-28deg,transparent 60%,rgba(0,0,0,.22) 61.5%,transparent 63%); }
+    background:linear-gradient(62deg,transparent 47%,rgba(255,255,255,.95) 48.5%,transparent 50.500%),linear-gradient(-28deg,transparent 60%,rgba(255,255,255,.8) 61.500%,transparent 63%),linear-gradient(100deg,transparent 22%,rgba(120,190,230,.5) 23%,transparent 24.500%); }
+  .card.stone::after{ content:""; position:absolute; inset:-60%; pointer-events:none; z-index:3;
+    background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%); animation:holo 5.2s ease-in-out infinite; }
   #hand{ pointer-events:none; }
   #hand .card{ pointer-events:auto; transition:transform .16s ease, left .2s ease, top .2s ease; cursor:pointer; animation:cardIn .22s ease both; }
   #hand .card.flat{ animation:none; }
@@ -145,13 +145,13 @@
   #fx .rays{ position:absolute; border-radius:50%; pointer-events:none;
     background:repeating-conic-gradient(from 0deg, rgba(255,226,120,.55) 0deg 8deg, rgba(255,226,120,0) 8deg 24deg);
     -webkit-mask-image:radial-gradient(circle,#000 0 25%,transparent 70%); mask-image:radial-gradient(circle,#000 0 25%,transparent 70%); }
-  #fx .banner{ position:absolute; left:0; right:0; text-align:center; font-size:30px; font-weight:600; letter-spacing:3px; color:var(--gold);
+  #fx .banner{ position:absolute; left:0; right:0; text-align:center; font-size:35px; font-weight:600; letter-spacing:3px; color:var(--gold);
     text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000; white-space:nowrap; }
-  #fx .sub{ position:absolute; left:0; right:0; text-align:center; font-size:17px; color:#fff; text-shadow:2px 2px 0 #000,-1px -1px 0 #000; }
+  #fx .sub{ position:absolute; left:0; right:0; text-align:center; font-size:20px; color:#fff; text-shadow:2px 2px 0 #000,-1px -1px 0 #000; }
   #fx .rvw{ position:absolute; width:56px; height:80px; }
   #fx .rvw .card{ left:0; top:0; }
   .tb{ position:absolute; top:14px; width:26px; height:26px; z-index:90; display:none; border:2px solid #1b1b1b; border-radius:6px; background:#ffd34d; color:#1b1b1b; font:600 11px 'Pixelify Sans',sans-serif; padding:0; }
-  .mark{ position:absolute; width:20px; height:20px; border-radius:50%; background:var(--red); border:2px solid #fff; color:#fff; font-size:14px; font-weight:600;
+  .mark{ position:absolute; width:20px; height:20px; border-radius:50%; background:var(--red); border:2px solid #fff; color:#fff; font-size:17px; font-weight:600;
     display:flex; align-items:center; justify-content:center; box-shadow:0 2px 0 #000; z-index:3; pointer-events:none; }
   .btn.ready{ animation:ready 0.8s ease-in-out infinite alternate; }
   @keyframes ready{ from{ filter:brightness(1);} to{ filter:brightness(1.28); box-shadow:0 3px 0 rgba(0,0,0,.45),0 0 12px 3px rgba(255,255,255,.7);} }
@@ -167,14 +167,18 @@
     box-shadow:0 3px 0 rgba(0,0,0,.5); z-index:2;
   }
   .avatar.A{ border-color:var(--teamA); } .avatar.B{ border-color:var(--teamB); }
-  .avatar.active{ box-shadow:0 0 0 3px var(--gold), 0 0 16px var(--gold); animation:bob 1s ease-in-out infinite; }
+  .avatar.active{ animation:bob 1s ease-in-out infinite; }
+  .avatar.active::before, .avatar.active::after{ content:""; position:absolute; pointer-events:none; filter:url(#waterWave); }
+  .avatar.active::before{ inset:-7px; border:3px solid #ffe27a; border-radius:14px; animation:ripple 1.6s ease-in-out infinite; }
+  .avatar.active::after{ inset:-12px; border:2px solid #9ff0ff; border-radius:18px; opacity:.8; animation:ripple 1.6s ease-in-out -.8s infinite; }
+  @keyframes ripple{ 0%,100%{ transform:scale(.97); opacity:1; } 50%{ transform:scale(1.05); opacity:.55; } }
   @keyframes bob{ 50%{ transform:translateY(-3px);} }
-  .pname{ width:110px; text-align:center; color:#fff; font-size:11px; text-shadow:0 1px 0 #000,0 0 3px #000; margin-left:-20px; }
+  .pname{ text-align:center; color:#fff; font-size:13px; text-shadow:0 1px 0 #000,0 0 3px #000; white-space:nowrap; transform:translateX(-50%); }
   .badge{ width:50px; height:38px; z-index:1; }
   .badge .card{ position:absolute; left:50%; top:50%; margin:-32px 0 0 -23px; transform:rotate(90deg); }
   .badge b{
     position:absolute; left:0; right:0; top:50%; margin-top:-8px; text-align:center; z-index:2;
-    color:#fff; font-size:13px; font-weight:600; text-shadow:0 1px 0 #000,0 0 3px #000,1px 0 0 #000,-1px 0 0 #000;
+    color:#fff; font-size:15px; font-weight:600; text-shadow:0 1px 0 #000,0 0 3px #000,1px 0 0 #000,-1px 0 0 #000;
   }
   .star{ width:22px; height:22px; filter:drop-shadow(0 0 3px rgba(255,200,60,.7)); display:none; z-index:3; }
   .star.on{ display:block; }
@@ -182,13 +186,13 @@
   /* ---------- buttons ---------- */
   button{ font-family:inherit; z-index:20; }
   .btn{
-    position:absolute; border:2px solid var(--ink); border-radius:7px; color:#fff; font-size:13px; padding:0;
+    position:absolute; border:2px solid var(--ink); border-radius:7px; color:#fff; font-size:15px; padding:0;
     box-shadow:0 3px 0 rgba(0,0,0,.45); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px;
   }
   .btn:active:not(:disabled){ transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.45); }
   .btn:disabled{ opacity:.5; cursor:default; }
   #bRank,#bSuit,#bPlay,#bTeach{ border:none; }
-  #bRank,#bSuit{ top:347px; width:42px; height:27px; background:var(--orange); font-size:11px; }
+  #bRank,#bSuit{ top:347px; width:42px; height:27px; background:var(--orange); font-size:13px; }
   #bRank{ left:113px; } #bSuit{ left:162px; }
   #bPlay{ left:646px; top:287px; width:84px; height:38px; background:var(--blue); }
   #bTeach{ left:646px; top:339px; width:84px; height:38px; background:var(--red); }
@@ -200,25 +204,25 @@
   #cDeal{ left:652px; top:16px; width:34px; height:34px; border-radius:50%; background:#565f62; }
 
   #tag{
-    left:14px; top:296px; min-width:92px; padding:4px 9px; font-size:11px; color:#fff; border-radius:6px;
+    left:14px; top:296px; min-width:92px; padding:4px 9px; font-size:13px; color:#fff; border-radius:6px;
     background:rgba(40,52,55,.92); border:2px solid #6b7c80; box-shadow:0 2px 0 rgba(0,0,0,.45);
   }
-  #tag.mine{ border-color:var(--gold); color:#fff; background:#d98a00; font-weight:600; letter-spacing:1px; overflow:hidden; transform-origin:center;
+  #tag.mine{ border-color:#e6d2ff; color:#fff; background:#8a4fe8; font-weight:600; letter-spacing:1px; overflow:hidden; transform-origin:center;
     animation:urgent 1.5s ease-in-out infinite; }
   #tag.mine::after{ content:""; position:absolute; top:0; bottom:0; width:40%; left:-60%; background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);
     animation:sweep 4.4s linear infinite; }
   @keyframes urgent{
-    0%,100%{ transform:scale(1); box-shadow:0 0 6px 1px var(--gold), 0 2px 0 rgba(0,0,0,.45); }
-    50%{ transform:scale(1.06); box-shadow:0 0 18px 6px #ffe27a, 0 2px 0 rgba(0,0,0,.45); } }
+    0%,100%{ transform:scale(1); box-shadow:0 0 6px 1px #b98cff, 0 2px 0 rgba(0,0,0,.45); }
+    50%{ transform:scale(1.06); box-shadow:0 0 18px 6px #d9c2ff, 0 2px 0 rgba(0,0,0,.45); } }
   @keyframes sweep{ to{ left:130%; } }
   .chip{
-    position:absolute; left:528px; width:150px; height:21px; font-size:10px; color:#fff; border:2px solid rgba(0,0,0,.6);
+    position:absolute; left:528px; width:150px; height:21px; font-size:12px; color:#fff; border:2px solid rgba(0,0,0,.6);
     border-radius:5px; background:rgba(25,35,37,.72); cursor:pointer; padding:0;
   }
   .chip.on{ background:rgba(34,140,90,.9); }
 
   .float{
-    position:absolute; left:585px; top:62px; transform:translate(-50%,-50%); color:var(--nameA); font-size:20px; font-weight:600;
+    position:absolute; left:585px; top:62px; transform:translate(-50%,-50%); color:var(--nameA); font-size:24px; font-weight:600;
     text-shadow:0 2px 8px rgba(0,0,0,.35); white-space:nowrap; pointer-events:none; z-index:60;
     animation:floatUp 1.05s ease-out forwards;
   }
@@ -227,7 +231,7 @@
   .pop{ display:inline-block; animation:pop .4s cubic-bezier(.3,1.6,.4,1); }
 
   #toast{
-    left:428px; top:262px; transform:translate(-50%,0); padding:5px 12px; border-radius:14px; font-size:11px; z-index:70;
+    left:428px; top:262px; transform:translate(-50%,0); padding:5px 12px; border-radius:14px; font-size:13px; z-index:70;
     background:rgba(255,211,77,.97); color:#1b1b1b; opacity:0; transition:opacity .25s; pointer-events:none; white-space:nowrap;
   }
   #toast.show{ opacity:1; }
@@ -239,17 +243,17 @@
     background:#34464a; border:4px solid var(--ink); border-radius:14px; box-shadow:0 7px 0 var(--ink);
     padding:18px 34px 22px; text-align:center; color:#fff; min-width:300px;
   }
-  #overlay h1{ margin:0 0 6px; font-size:30px; color:var(--orange); letter-spacing:3px; font-weight:600; }
-  #overlay p{ margin:0 0 14px; font-size:12px; line-height:1.4; color:#dfe9ea; }
+  #overlay h1{ margin:0 0 6px; font-size:35px; color:var(--orange); letter-spacing:3px; font-weight:600; }
+  #overlay p{ margin:0 0 14px; font-size:14px; line-height:1.4; color:#dfe9ea; }
   #overlay button{
-    border:3px solid var(--ink); border-radius:9px; background:var(--orange); color:#fff; font-size:16px; padding:8px 28px;
+    border:3px solid var(--ink); border-radius:9px; background:var(--orange); color:#fff; font-size:19px; padding:8px 28px;
     box-shadow:0 4px 0 var(--ink); cursor:pointer;
   }
   #overlay button:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--ink); }
 
   #rotate{
     position:fixed; inset:0; z-index:999; display:none; align-items:center; justify-content:center; text-align:center;
-    background:#1f4a40; color:#fff; font-size:18px; padding:30px;
+    background:#1f4a40; color:#fff; font-size:21px; padding:30px;
   }
   @media (orientation:portrait){ #rotate{ display:flex; } }
 </style>
@@ -257,6 +261,12 @@
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
+    <filter id="waterWave" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="turbulence" baseFrequency="0.035 0.05" numOctaves="2" seed="3" result="t">
+        <animate attributeName="baseFrequency" dur="3.5s" values="0.035 0.05;0.055 0.03;0.035 0.05" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" in2="t" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
     <symbol id="s-spade" viewBox="0 0 24 24"><path d="M12 2C9 6.5 3 9.5 3 14.5a4.6 4.6 0 0 0 8 3.1C10.8 19.8 10 21 8.5 22h7c-1.5-1-2.3-2.2-2.5-4.4a4.6 4.6 0 0 0 8-3.1C21 9.5 15 6.5 12 2z"/></symbol>
     <symbol id="s-heart" viewBox="0 0 24 24"><path d="M12 21.5C5 16 2.5 12.6 2.5 8.8A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 9.5 2.2c0 3.800-2.500 7.200-9.500 12.700z"/></symbol>
     <symbol id="s-diamond" viewBox="0 0 24 24"><path d="M12 1.5 20 12l-8 10.500L4 12z"/></symbol>
@@ -286,17 +296,17 @@
   <!-- avatars -->
   <div id="av-top" class="abs avatar A" style="left:394px;top:10px"></div>
   <svg id="st-top" class="abs star" style="left:452px;top:1px"><use href="#s-star"/></svg>
-  <div class="abs pname" id="nm-top" style="left:374px;top:109px">Partner</div>
+  <div class="abs pname" id="nm-top" style="left:429px;top:118px">Partner</div>
   <div id="bd-top" class="abs badge" style="left:439px;top:43px"></div>
 
   <div id="av-left" class="abs avatar B" style="left:58px;top:130px"></div>
   <svg id="st-left" class="abs star" style="left:116px;top:121px"><use href="#s-star"/></svg>
-  <div class="abs pname" id="nm-left" style="left:38px;top:229px">West</div>
+  <div class="abs pname" id="nm-left" style="left:93px;top:238px">West</div>
   <div id="bd-left" class="abs badge" style="left:103px;top:177px"></div>
 
   <div id="av-right" class="abs avatar B" style="left:752px;top:130px"></div>
   <svg id="st-right" class="abs star" style="left:810px;top:121px"><use href="#s-star"/></svg>
-  <div class="abs pname" id="nm-right" style="left:732px;top:229px">East</div>
+  <div class="abs pname" id="nm-right" style="left:787px;top:238px">East</div>
   <div id="bd-right" class="abs badge" style="left:727px;top:175px"></div>
 
   <div id="play" class="abs" style="left:0;top:0;width:857px;height:387px;z-index:5;pointer-events:none"></div>
@@ -326,7 +336,7 @@
 </div>
 </div>
 
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 25</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 27</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -733,7 +743,7 @@ function syncUI(bot=true){
 
 /* ---------- interaction ---------- */
 function onCardClick(id){
-  if(!gameActive||busy||viewSeat!==currentTurn||botControlled(currentTurn)) return;
+  if(!gameActive||(busy&&viewSeat===currentTurn)) return;
   const prev=selectedId && [...handEl.children].find(e=>e.dataset.id===selectedId);
   if(prev){ prev.classList.remove('selected'); applyTransform(prev); }
   if(selectedId===id){ selectedId=null; }
@@ -930,7 +940,7 @@ function fireLoop(ms){
 function shatter(el,sl){
   el.classList.remove('stone'); el.classList.add('holo');
   el.animate([{filter:'brightness(3)'},{filter:'brightness(1)'}],{duration:550});
-  const cols=['#9aa0a4','#6d7378','#b7bcc0','#4c5155'];
+  const cols=['#e8f9ff','#a6dcf5','#7cc6ee','#ffffff'];
   for(let i=0;i<20;i++){
     const e=document.createElement('div'); e.className='p'; const w=6+Math.random()*12, h=6+Math.random()*12;
     e.style.cssText=`left:${sl.x-w/2}px;top:${sl.y-h/2}px;width:${w}px;height:${h}px;background:${cols[i%4]};clip-path:polygon(${Math.random()*40}% 0,100% ${Math.random()*50}%,${30+Math.random()*50}% 100%);z-index:30`;
@@ -939,7 +949,7 @@ function shatter(el,sl){
     const a=e.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:`translate(${Math.cos(ang)*d}px,${Math.sin(ang)*d-20}px) rotate(${r*.5}deg)`,opacity:1,offset:.4},{transform:`translate(${Math.cos(ang)*d*1.3}px,${Math.sin(ang)*d+70}px) rotate(${r}deg)`,opacity:0}],{duration:700+Math.random()*500,easing:'ease-out'});
     a.onfinish=()=>e.remove();
   }
-  burst(sl.x,sl.y,12,['#c4c8cb','#9aa0a4','#fff'],55,5,700);
+  burst(sl.x,sl.y,14,['#e8f9ff','#a6dcf5','#fff'],60,5,700);
 }
 function stoneMorph(){
   if(!ultimateSuit) return;
@@ -958,7 +968,7 @@ function stoneMorph(){
       if(!el.isConnected) return;
       el.classList.add('stone');
       const r=el.getBoundingClientRect(), st=stage.getBoundingClientRect(), x=(r.left+r.width/2-st.left)/scale, y=(r.top+r.height/2-st.top)/scale;
-      ring(x,y,'#c4c8cb',90,500,4); burst(x,y,12,['#c4c8cb','#8a9096','#fff'],55,5,650); if(i===0) shake(3,250);
+      ring(x,y,'#bfeaff',90,500,4); burst(x,y,12,['#e8f9ff','#8fd0f0','#fff'],55,5,650); if(i===0) shake(3,250);
     },dl+D*.7);
     a.onfinish=()=>{ el.style.zIndex=z; };
   });

@@ -253,6 +253,65 @@
   }
   #overlay button:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--ink); }
 
+
+  /* ---------- main menu (Balatro style) ---------- */
+  #stage.inmenu #shake{ visibility:hidden; }
+  #menu{ position:absolute; inset:0; z-index:300; overflow:visible; color:#fff; }
+  #menu.hide{ display:none; }
+  .m-logo{ position:absolute; left:0; right:0; top:22px; height:150px; display:flex; align-items:center; justify-content:center; gap:10px; }
+  .m-w{ display:inline-flex; font-size:92px; line-height:1; letter-spacing:2px; }
+  .m-w i{ font-style:normal; display:inline-block; animation:mBob 2.6s ease-in-out infinite; text-shadow:
+      -4px 0 #101a1d,4px 0 #101a1d,0 -4px #101a1d,0 4px #101a1d,-4px -4px #101a1d,4px -4px #101a1d,-4px 4px #101a1d,4px 4px #101a1d,0 9px 0 #101a1d,-4px 9px 0 #101a1d,4px 9px 0 #101a1d; }
+  .m-d i{ color:#ff5a4a; } .m-c i{ color:#3aa6ff; }
+  @keyframes mBob{ 0%,100%{ transform:translateY(0) rotate(-1.2deg);} 50%{ transform:translateY(-7px) rotate(1.2deg);} }
+  .m-gate{ width:70px; height:96px; margin:0 2px; filter:drop-shadow(0 7px 0 #101a1d); animation:mGate 3.2s ease-in-out infinite; transform-origin:50% 60%; }
+  @keyframes mGate{ 0%,100%{ transform:rotate(-7deg) translateY(0);} 50%{ transform:rotate(5deg) translateY(-8px);} }
+  .m-sub{ position:absolute; left:0; right:0; top:178px; text-align:center; font-size:17px; letter-spacing:4px; color:#e9fff8; text-shadow:0 2px 0 #101a1d,0 0 6px #101a1d; }
+  .m-tray{ position:absolute; left:150px; top:222px; width:557px; height:112px; border-radius:16px; background:rgba(16,26,29,.82); border:3px solid #0b1315; box-shadow:0 6px 0 rgba(0,0,0,.4); }
+  .m-btns{ position:absolute; left:150px; top:222px; width:557px; height:112px; display:flex; align-items:center; justify-content:center; gap:18px; }
+  .mb{ position:relative; border:0; border-radius:11px; color:#fff; font-size:34px; letter-spacing:1px; height:62px; padding:0 22px; cursor:pointer; z-index:5;
+       text-shadow:0 3px 0 rgba(0,0,0,.35); transition:transform .1s, box-shadow .1s; }
+  .mb:hover{ transform:translateY(-3px) rotate(-1.2deg); } .mb:active{ transform:translateY(5px); }
+  .mb.play{ width:190px; height:72px; font-size:42px; background:#1e8bf0; box-shadow:0 7px 0 #0b4a8f, 0 0 0 3px #0b1315, 0 10px 0 3px #0b1315; animation:mPulse 1.6s ease-in-out infinite alternate; }
+  .mb.prof{ width:150px; background:#f5a21b; box-shadow:0 7px 0 #9a6205, 0 0 0 3px #0b1315, 0 10px 0 3px #0b1315; }
+  .mb.quit{ width:130px; background:#e5493a; box-shadow:0 7px 0 #8d2218, 0 0 0 3px #0b1315, 0 10px 0 3px #0b1315; }
+  .mb.play:active,.mb.prof:active,.mb.quit:active{ box-shadow:0 2px 0 #0b1315, 0 0 0 3px #0b1315; }
+  @keyframes mPulse{ from{ filter:brightness(1);} to{ filter:brightness(1.18);} }
+  .m-chip{ position:absolute; left:14px; top:12px; display:flex; align-items:center; gap:8px; padding:5px 12px 5px 5px; background:rgba(16,26,29,.82); border:3px solid #0b1315; border-radius:12px; cursor:pointer; font-size:18px; z-index:5; box-shadow:0 4px 0 rgba(0,0,0,.35); }
+  .m-chip:hover{ filter:brightness(1.15); }
+  .m-av{ display:flex; align-items:center; justify-content:center; border-radius:9px; border:3px solid #0b1315; flex:none; }
+  .m-av svg{ width:62%; height:62%; fill:#fff; }
+  .m-modal{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(8,16,18,.6); box-shadow:0 0 0 3000px rgba(8,16,18,.6); z-index:20; }
+  .m-modal.show{ display:flex; }
+  .m-panel{ background:#26373b; border:4px solid #0b1315; border-radius:16px; box-shadow:0 8px 0 #0b1315; padding:16px 26px 20px; text-align:center; animation:mPop .35s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes mPop{ from{ transform:scale(.5) rotate(-4deg); opacity:0;} to{ transform:scale(1) rotate(0); opacity:1;} }
+  .m-panel h2{ margin:0 0 6px; font-size:34px; font-weight:400; color:#ff6b5a; letter-spacing:2px; text-shadow:0 3px 0 #0b1315; }
+  .m-panel p{ margin:0 0 16px; font-size:17px; color:#dfe9ea; }
+  .m-row{ display:flex; gap:16px; justify-content:center; }
+  .mb.sm{ height:50px; font-size:26px; width:130px; }
+  .mb.yes{ background:#e5493a; box-shadow:0 6px 0 #8d2218, 0 0 0 3px #0b1315, 0 9px 0 3px #0b1315; }
+  .mb.no{ background:#1e8bf0; box-shadow:0 6px 0 #0b4a8f, 0 0 0 3px #0b1315, 0 9px 0 3px #0b1315; }
+  #mProf{ background:rgba(8,16,18,.35); box-shadow:none; }
+  #mProf .m-panel{ width:777px; height:343px; padding:12px 22px; position:relative; text-align:left; background:#22343a; }
+  #mProf h2{ text-align:center; color:#f5a21b; margin:0 0 8px; }
+  .pc{ position:absolute; top:58px; }
+  .pc h3{ margin:0 0 6px; font-size:17px; font-weight:400; color:#9fd6c9; letter-spacing:2px; }
+  .pnIn{ width:196px; height:38px; font:inherit; font-size:22px; color:#fff; background:#111d20; border:3px solid #0b1315; border-radius:9px; padding:0 10px; outline:none; }
+  .pnIn:focus{ border-color:#f5a21b; }
+  .agrid{ display:grid; grid-template-columns:repeat(4,46px); gap:8px; }
+  .at{ width:46px; height:46px; border-radius:9px; border:3px solid #0b1315; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:transform .1s; }
+  .at svg{ width:62%; height:62%; fill:#fff; } .at:hover{ transform:translateY(-2px) rotate(-3deg); }
+  .at.sel{ border-color:#fff; box-shadow:0 0 0 3px #f5a21b; }
+  .srow{ display:flex; justify-content:space-between; align-items:center; height:28px; padding:0 12px; margin-bottom:4px; border-radius:8px; background:#111d20; font-size:18px; color:#cfe2e0; }
+  .srow b{ font-weight:400; color:#fff; font-size:20px; }
+  .srow b em{ font-style:normal; color:#8fa7a6; font-size:15px; margin-left:6px; }
+  #pBack{ position:absolute; left:22px; bottom:14px; width:130px; height:46px; font-size:24px; background:#e5493a; box-shadow:0 5px 0 #8d2218, 0 0 0 3px #0b1315, 0 8px 0 3px #0b1315; }
+  #pBack:active{ box-shadow:0 1px 0 #0b1315,0 0 0 3px #0b1315; }
+  #mBye{ background:#0d1517; box-shadow:0 0 0 3000px #0d1517; z-index:30; flex-direction:column; gap:10px; }
+  #mBye h2{ font-size:46px; font-weight:400; color:#f5a21b; margin:0; text-shadow:0 4px 0 #000; }
+  #mBye p{ margin:0 0 10px; font-size:18px; color:#9fb3b1; }
+  #overlay .ovm{ margin-left:10px; background:#1e8bf0; }
+
   #rotate{
     position:fixed; inset:0; z-index:999; display:none; align-items:center; justify-content:center; text-align:center;
     background:#1f4a40; color:#fff; font-size:21px; padding:30px;
@@ -279,7 +338,7 @@
 
 <canvas id="bg"></canvas>
 
-<div id="stage">
+<div id="stage" class="inmenu">
 <div id="shake" style="position:absolute;left:0;top:0;width:857px;height:387px">
   <!-- top-left: tens + joker -->
   <div id="tens" class="panel"></div>
@@ -328,17 +387,75 @@
   <button class="tb" style="left:278px" onclick="testTens(1)">1</button><button class="tb" style="left:308px" onclick="testTens(2)">2</button><button class="tb" style="left:338px" onclick="testTens(3)">3</button><button class="tb" style="left:368px" onclick="testTens(4)">4</button>
   <div id="toast" class="abs"></div>
   <div id="fx"></div>
-  <div id="overlay" class="abs">
+  <div id="overlay" class="abs" style="display:none">
     <div class="box">
       <h1 id="ovT">MENDICOT</h1>
       <p id="ovP">4 players &middot; 2 teams &middot; one hidden Joker</p>
-      <button id="ovB">Deal</button>
+      <button id="ovB">Deal</button><button id="ovM" class="ovm">Menu</button>
     </div>
+  </div>
+</div>
+
+<div id="menu">
+  <div class="m-chip" id="mChip"></div>
+  <div class="m-logo">
+    <span class="m-w m-d" id="wDeli">Deli</span>
+    <svg class="m-gate" viewBox="0 0 64 88">
+      <rect x="2" y="2" width="60" height="84" rx="8" fill="#fdfdfd" stroke="#101a1d" stroke-width="3"/>
+      <rect x="6" y="6" width="52" height="76" rx="5" fill="none" stroke="#e5493a" stroke-width="2"/>
+      <path d="M14 74V42a18 18 0 0 1 36 0v32z" fill="#17283a" stroke="#101a1d" stroke-width="2"/>
+      <path d="M22 74V36M32 74V25M42 74V36M14 50h36M14 62h36" stroke="#6f8aa6" stroke-width="2"/>
+      <path d="M32 9c-2.500 3-6 4.500-6 7.500a3 3 0 0 0 5 2c-.200 1.500-.600 2-1.500 3h5c-.900-1-1.300-1.500-1.500-3a3 3 0 0 0 5-2c0-3-3.500-4.500-6-7.500z" fill="#101a1d" transform="translate(0,-1) scale(1)"/>
+      <text x="8" y="78" font-size="11" fill="#101a1d" font-family="m6x11">A</text>
+    </svg>
+    <span class="m-w m-c" id="wCoat">Coat</span>
+  </div>
+  <div class="m-sub">A CARD GAME OF TENS &amp; TRICKS</div>
+  <div class="m-tray"></div>
+  <div class="m-btns">
+    <button class="mb prof" id="mProfBtn">Profile</button>
+    <button class="mb play" id="mPlay">Play</button>
+    <button class="mb quit" id="mQuitBtn">Quit</button>
+  </div>
+
+  <div class="m-modal" id="mQuit">
+    <div class="m-panel">
+      <h2>Quit DeliCoat?</h2>
+      <p>Are you sure you want to leave?</p>
+      <div class="m-row"><button class="mb sm yes" id="qYes">Yes</button><button class="mb sm no" id="qNo">No</button></div>
+    </div>
+  </div>
+
+  <div class="m-modal" id="mProf">
+    <div class="m-panel">
+      <h2>PROFILE</h2>
+      <div class="pc" style="left:22px">
+        <h3>PLAYER</h3>
+        <div id="pPrev" class="m-av" style="width:92px;height:92px;margin-bottom:12px"></div>
+        <h3>NAME</h3>
+        <input id="pName" class="pnIn" maxlength="12" spellcheck="false" autocomplete="off">
+      </div>
+      <div class="pc" style="left:262px">
+        <h3>AVATAR</h3>
+        <div class="agrid" id="pGrid"></div>
+      </div>
+      <div class="pc" style="left:470px;width:285px">
+        <h3>STATS</h3>
+        <div id="pStats"></div>
+      </div>
+      <button class="mb" id="pBack">Back</button>
+    </div>
+  </div>
+
+  <div class="m-modal" id="mBye">
+    <h2>See you soon!</h2>
+    <p>You can close this tab now.</p>
+    <button class="mb sm no" id="byeBack">Back</button>
   </div>
 </div>
 </div>
 
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 36</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 37</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -1054,6 +1171,7 @@ async function playCard(seat,card,indicate){
   const g=gen; busy=true; if(seat===viewSeat) selectedId=null; updateButtons();
   hands[seat]=hands[seat].filter(c=>c.id!==card.id);
   if(trick.length>0&&card.suit!==ledSuit) mem.voids[seat].add(ledSuit);
+  if(TEAM[seat]==='A'&&ultimateSuit&&card.suit===ultimateSuit) ultByA=true;
   mem.played.add(card.id); if(indicate) mem.teach.push({seat,suit:card.suit,trickNo});
   let from = (seat===viewSeat) ? takeFromView(card.id) : null;
   if(!from) from = BD[seat] || AV.bottom;
@@ -1396,7 +1514,7 @@ async function resolveTrick(){
     await tenFX(tens.map(p=>p.card.suit),team,g); if(g!==gen) return;
     await tenFly(tens.map(p=>p.card.suit),team,g); if(g!==gen) return;
   }
-  handsWon[team]++; tens.forEach(p=>tensCap[team].push(p.card.suit)); renderStats();
+  handsWon[team]++; tens.forEach(p=>tensCap[team].push(p.card.suit)); renderStats(); statsTrick(team,tens.length);
   await sleep(380); if(g!==gen) return;
   const t=AV[win.seat];
   [...playEl.children].forEach(e=>{ e.style.left=(t.x-23)+'px'; e.style.top=(t.y-32)+'px'; e.style.transform='scale(.4)'; e.style.opacity='0'; });
@@ -1411,6 +1529,7 @@ function endRound(){
   const a=tensCap.A.length, b=tensCap.B.length; let w, why;
   if(a!==b){ w=a>b?'A':'B'; why=`More 10s captured (${a} vs ${b}).`; }
   else { w=handsWon.A>handsWon.B?'A':'B'; why=`10s tied ${a}-${b}, so hands decide (${handsWon.A} vs ${handsWon.B}).`; }
+  statsGame(w==='A');
   $('ovT').textContent = w==='A' ? 'YOUR TEAM WINS!' : 'ENEMY TEAM WINS';
   $('ovP').textContent = why; $('ovB').textContent='Play again'; $('overlay').style.display='flex';
   syncUI(false);
@@ -1469,7 +1588,7 @@ async function deal(){
   $('overlay').style.display='none';
   playEl.innerHTML=''; handEl.innerHTML=''; fxEl.innerHTML=''; $('joker').style.visibility=''; $('joker').classList.remove('armed'); manualOrder={}; drag=null; setSort('suit');
   trick=[]; ledSuit=null; leadSeat=null; trickNo=1; selectedId=null;
-  handsWon={A:0,B:0}; tensCap={A:[],B:[]}; jokerCard=null; jokerRevealed=false; ultimateSuit=null; stoneReady=false; pendingMorph=false; stopFire(); memReset();
+  handsWon={A:0,B:0}; tensCap={A:[],B:[]}; jokerCard=null; jokerRevealed=false; ultimateSuit=null; stoneReady=false; pendingMorph=false; stopFire(); memReset(); ultByA=false;
   hands={bottom:[],left:[],top:[],right:[]};
   const deck=shuffle(buildDeck()); jokerCard=deck.pop();
   twelveSeat=seatOrder[Math.floor(Math.random()*4)];
@@ -1507,6 +1626,65 @@ async function deal(){
   }
   requestAnimationFrame(tick);
 })();
+
+
+/* ================= profile, stats and main menu ================= */
+const PROF_KEY='delicoat.profile.v1';
+const AVATARS=[
+  {bg:'#e8336d',svg:'<use href="#s-heart"/>'},{bg:'#ee5a14',svg:'<use href="#s-diamond"/>'},
+  {bg:'#2f4a9a',svg:'<use href="#s-spade"/>'},{bg:'#1f7a4d',svg:'<use href="#s-club"/>'},
+  {bg:'#8a4fe8',svg:'<path d="M3 19 2 7l6 5 4-8 4 8 6-5-1 12z"/>'},{bg:'#1e8bf0',svg:'<path d="M13.500 1 4 14h7l-2 9 11-14h-7z"/>'},
+  {bg:'#d9a210',svg:'<path d="m12 1.500 3.200 6.800 7.300.9-5.400 5.100 1.400 7.300L12 17.900 5.500 21.600l1.400-7.300L1.500 9.200l7.300-.9z"/>'},
+  {bg:'#4a5a66',svg:'<path d="M15 2a10 10 0 1 0 7 15A8 8 0 0 1 15 2z"/>'}
+];
+const STAT0={tens:0,hw:0,hp:0,gw:0,gp:0,t4:0,t3:0,t2:0,nu:0};
+let prof={name:'Player',avatar:0,stats:Object.assign({},STAT0)};
+try{ const r=JSON.parse(localStorage.getItem(PROF_KEY)||'null'); if(r){ prof.name=String(r.name||'Player').slice(0,12); prof.avatar=Math.max(0,Math.min(AVATARS.length-1,r.avatar|0)); prof.stats=Object.assign({},STAT0,r.stats||{}); } }catch(e){}
+function saveProf(){ try{ localStorage.setItem(PROF_KEY,JSON.stringify(prof)); }catch(e){} }
+function avTile(i,size){ const a=AVATARS[i]; return `<div class="m-av" style="width:${size}px;height:${size}px;background:${a.bg}"><svg viewBox="0 0 24 24">${a.svg}</svg></div>`; }
+function applyProf(){
+  seatName.bottom=prof.name||'Player';
+  $('mChip').innerHTML=avTile(prof.avatar,34)+`<span>${prof.name.replace(/</g,'&lt;')}</span>`;
+  const pv=$('pPrev'); pv.style.background=AVATARS[prof.avatar].bg; pv.innerHTML=`<svg viewBox="0 0 24 24" style="width:62%;height:62%;fill:#fff">${AVATARS[prof.avatar].svg}</svg>`;
+  [...$('pGrid').children].forEach((e,i)=>e.classList.toggle('sel',i===prof.avatar));
+}
+function renderProfStats(){
+  const st=prof.stats, pct=(a,b)=>b?Math.round(100*a/b)+'%':'—';
+  const rows=[
+    ['10s captured (all time)',`${st.tens}`],
+    ['Hands won',`${st.hw}<em>/ ${st.hp} played</em>`],
+    ['Game win %',`${pct(st.gw,st.gp)}<em>${st.gw}/${st.gp}</em>`],
+    ['Round win %',`${pct(st.hw,st.hp)}`],
+    ['Four 10s in one hand',`${st.t4}`],['Three 10s in one hand',`${st.t3}`],['Two 10s in one hand',`${st.t2}`],
+    ['Wins with no Ultimate used',`${st.nu}`]
+  ];
+  $('pStats').innerHTML=rows.map(r=>`<div class="srow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+}
+function buildProfUI(){
+  $('pGrid').innerHTML=AVATARS.map((a,i)=>`<div class="at" data-i="${i}" style="background:${a.bg}"><svg viewBox="0 0 24 24">${a.svg}</svg></div>`).join('');
+  [...$('pGrid').children].forEach(e=>e.onclick=()=>{ prof.avatar=+e.dataset.i; saveProf(); applyProf(); });
+  $('pName').value=prof.name;
+  $('pName').onfocus=()=>$('pName').select(); $('pName').oninput=()=>{ prof.name=$('pName').value.trim()||'Player'; saveProf(); applyProf(); };
+  const split=(id)=>{ const el=$(id), t=el.textContent; el.innerHTML=[...t].map((c,i)=>`<i style="animation-delay:${(i*.18).toFixed(2)}s">${c}</i>`).join(''); };
+  split('wDeli'); split('wCoat');
+}
+function showMenu(){ $('stage').classList.add('inmenu'); $('menu').classList.remove('hide'); $('overlay').style.display='none'; }
+function startMatch(){ $('stage').classList.remove('inmenu'); $('menu').classList.add('hide'); goFullscreen(); deal(); }
+$('mPlay').onclick=startMatch;
+$('mProfBtn').onclick=()=>{ renderProfStats(); $('pName').value=prof.name; $('mProf').classList.add('show'); };
+$('pBack').onclick=()=>$('mProf').classList.remove('show');
+$('mChip').onclick=$('mProfBtn').onclick;
+$('mQuitBtn').onclick=()=>$('mQuit').classList.add('show');
+$('qNo').onclick=()=>$('mQuit').classList.remove('show');
+$('qYes').onclick=()=>{ $('mQuit').classList.remove('show'); try{ window.close(); }catch(e){} $('mBye').classList.add('show'); };
+$('byeBack').onclick=()=>$('mBye').classList.remove('show');
+$('ovM').onclick=showMenu;
+buildProfUI(); applyProf();
+let ultByA=false;
+function statsTrick(team,nTens){
+  const st=prof.stats; st.hp++; if(team==='A'){ st.hw++; st.tens+=nTens; if(nTens===4) st.t4++; else if(nTens===3) st.t3++; else if(nTens===2) st.t2++; } saveProf();
+}
+function statsGame(won){ const st=prof.stats; st.gp++; if(won){ st.gw++; if(!ultByA) st.nu++; } saveProf(); }
 
 /* start screen */
 renderStats(); renderBadges(); updateTag(); colorNames();

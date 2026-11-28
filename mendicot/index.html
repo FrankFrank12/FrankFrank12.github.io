@@ -113,6 +113,21 @@
   }
   .card.lead-foil::after{ background:radial-gradient(circle at 22% 28%,#fff 0 1.4px,transparent 2.4px),radial-gradient(circle at 76% 72%,#fff 0 1.4px,transparent 2.4px); }
   @keyframes twinkle{ from{ opacity:.15; } to{ opacity:1; } }
+  /* stone cards (ultimate suit, until struck by lightning) */
+  .card.stone{
+    background:
+      radial-gradient(circle at 18% 22%,rgba(255,255,255,.3) 0 6%,transparent 7%),
+      radial-gradient(circle at 78% 66%,rgba(0,0,0,.28) 0 8%,transparent 9%),
+      radial-gradient(circle at 40% 82%,rgba(255,255,255,.22) 0 5%,transparent 6%),
+      radial-gradient(circle at 66% 16%,rgba(0,0,0,.22) 0 5%,transparent 6%),
+      radial-gradient(circle at 10% 60%,rgba(0,0,0,.2) 0 4%,transparent 5%),
+      linear-gradient(135deg,#a7acb0,#7d8388 55%,#9ca2a6);
+    border-color:#3a3f43; box-shadow:0 0 0 1px #1d1d1d, inset 0 0 9px rgba(0,0,0,.5), 0 2px 0 rgba(0,0,0,.4);
+  }
+  .card.stone.red{ color:#a01c21; } .card.stone.black{ color:#101214; }
+  .card.stone .rk, .card.stone svg.suit{ filter:drop-shadow(0 1px 0 rgba(255,255,255,.4)); }
+  .card.stone::before{ content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(62deg,transparent 47%,rgba(0,0,0,.3) 48.5%,transparent 50.5%),linear-gradient(-28deg,transparent 60%,rgba(0,0,0,.22) 61.5%,transparent 63%); }
   #hand{ pointer-events:none; }
   #hand .card{ pointer-events:auto; transition:transform .16s ease, left .2s ease, top .2s ease; cursor:pointer; animation:cardIn .22s ease both; }
   #hand .card.flat{ animation:none; }
@@ -301,7 +316,7 @@
 </div>
 </div>
 
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 15</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 16</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -383,7 +398,7 @@ let jokerCard=null, jokerRevealed=false, ultimateSuit=null, twelveSeat=null;
 let currentTurn=null, trick=[], ledSuit=null, trickNo=1;
 let handsWon={A:0,B:0}, tensCap={A:[],B:[]};
 let gameActive=false, busy=false, autoAll=false, hotseat=false, sortMode='suit';
-let gen=0, manualOrder={}, drag=null;
+let gen=0, manualOrder={}, drag=null, stoneReady=false, pendingMorph=false;
 let viewSeat='bottom', renderedSeat=null, viewDirty=true, selectedId=null, botTimer=null;
 
 const $ = id => document.getElementById(id);
@@ -406,6 +421,7 @@ function cardEl(card, sm){
   el.dataset.id=card.id;
   el.innerHTML=`<div class="tl"><span class="rk">${card.rank}</span>${svgSuit(card.suit)}</div><div class="mid">${svgSuit(card.suit)}</div><div class="br"><span class="rk">${card.rank}</span>${svgSuit(card.suit)}</div>`;
   if(jokerRevealed && ((jokerCard&&card.id===jokerCard.id)||card.suit===ultimateSuit)) el.classList.add('holo');
+  el.dataset.suit=card.suit;
   return el;
 }
 function backEl(extra){ const el=document.createElement('div'); el.className='card back '+(extra||''); return el; }
@@ -542,6 +558,7 @@ function renderBottom(){
   const seat=viewSeat;
   for(const c of orderedHand(seat)){
     const el=cardEl(c,false);
+    if(stoneReady && ultimateSuit && c.suit===ultimateSuit){ el.classList.remove('holo'); if(!pendingMorph) el.classList.add('stone'); }
     attachDrag(el,c.id);
     handEl.appendChild(el);
   }
@@ -631,6 +648,7 @@ function syncUI(bot=true){
   viewSeat = hotseat ? (currentTurn||'bottom') : 'bottom';
   if(viewSeat!==renderedSeat || viewDirty) renderBottom();
   renderBadges(); renderStars(); updateActive(); updateLegality(); updateButtons(); updateTag();
+  if(pendingMorph){ pendingMorph=false; setTimeout(stoneMorph,80); }
   if(bot) maybeBot();
 }
 
@@ -691,6 +709,7 @@ async function playCard(seat,card,indicate){
   renderBadges();
 
   const el=cardEl(card,true), sl=SLOT[seat], fr=sl.r+(Math.random()*8-4);
+  if(ultimateSuit&&card.suit===ultimateSuit){ el.classList.remove('holo'); el.classList.add('stone'); }
   playEl.appendChild(el);
   if(indicate){
     el.classList.add('indicated'); el.style.transition='none';
@@ -713,13 +732,13 @@ async function playCard(seat,card,indicate){
       m.style.left=(sl.x+14)+'px'; m.style.top=(sl.y-44)+'px'; playEl.appendChild(m);
       m.animate([{transform:'scale(0)'},{transform:'scale(1.6)',offset:.5},{transform:'scale(1)'}],{duration:350,easing:'ease-out'});
     },510);
-    if(ultimateSuit&&card.suit===ultimateSuit) setTimeout(()=>{ if(g===gen) lightning(sl.x,sl.y); },510);
+    if(ultimateSuit&&card.suit===ultimateSuit) setTimeout(()=>{ if(g===gen){ lightning(sl.x,sl.y); shatter(el,sl); } },510);
     await sleep(900);
   } else {
     el.style.left=(from.x-23)+'px'; el.style.top=(from.y-32)+'px'; el.style.transform='scale(1.25)';
     void el.offsetWidth;
     el.style.left=(sl.x-23)+'px'; el.style.top=(sl.y-32)+'px'; el.style.transform=`rotate(${fr}deg)`;
-    if(ultimateSuit&&card.suit===ultimateSuit) setTimeout(()=>{ if(g===gen) lightning(sl.x,sl.y); },340);
+    if(ultimateSuit&&card.suit===ultimateSuit) setTimeout(()=>{ if(g===gen){ lightning(sl.x,sl.y); shatter(el,sl); } },340);
     await sleep(480);
   }
   if(g!==gen) return;
@@ -785,15 +804,51 @@ async function doReveal(seat,forced){
 async function revealJoker(seat){
   if(!canReveal(seat)) return;
   const g=gen; await doReveal(seat,false); if(g!==gen) return;
-  busy=false; syncUI(false); ultFlash();
+  stoneReady=true; pendingMorph=true; busy=false; syncUI(false);
 }
 async function forcedReveal(seat){
   if(seat===twelveSeat && hands[seat].length===0 && !jokerRevealed){
     const g=gen; await doReveal(seat,true); if(g!==gen) return;
-    viewDirty=true; ultFlash();
+    viewDirty=true; stoneReady=true; pendingMorph=true;
   }
 }
-function ultFlash(){
+function shatter(el,sl){
+  el.classList.remove('stone'); el.classList.add('holo');
+  el.animate([{filter:'brightness(3)'},{filter:'brightness(1)'}],{duration:550});
+  const cols=['#9aa0a4','#6d7378','#b7bcc0','#4c5155'];
+  for(let i=0;i<20;i++){
+    const e=document.createElement('div'); e.className='p'; const w=6+Math.random()*12, h=6+Math.random()*12;
+    e.style.cssText=`left:${sl.x-w/2}px;top:${sl.y-h/2}px;width:${w}px;height:${h}px;background:${cols[i%4]};clip-path:polygon(${Math.random()*40}% 0,100% ${Math.random()*50}%,${30+Math.random()*50}% 100%);z-index:30`;
+    fxEl.appendChild(e);
+    const ang=Math.random()*6.283, d=40+Math.random()*90, r=Math.random()*720-360;
+    const a=e.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:`translate(${Math.cos(ang)*d}px,${Math.sin(ang)*d-20}px) rotate(${r*.5}deg)`,opacity:1,offset:.4},{transform:`translate(${Math.cos(ang)*d*1.3}px,${Math.sin(ang)*d+70}px) rotate(${r}deg)`,opacity:0}],{duration:700+Math.random()*500,easing:'ease-out'});
+    a.onfinish=()=>e.remove();
+  }
+  burst(sl.x,sl.y,12,['#c4c8cb','#9aa0a4','#fff'],55,5,700);
+}
+function stoneMorph(){
+  if(!ultimateSuit) return;
+  const els=[...handEl.children].filter(e=>e.dataset.suit===ultimateSuit);
+  els.forEach((el,i)=>{
+    el.classList.remove('stone'); const z=el.style.zIndex; el.style.zIndex=60;
+    const up='0 -58px', D=1600, dl=i*110;
+    const a=el.animate([
+      {translate:'0 0',scale:1,filter:'brightness(1)'},
+      {translate:up,scale:1.28,filter:'brightness(1.25)',offset:.26,easing:'ease-out'},
+      {translate:up,scale:1.28,filter:'brightness(1.25)',offset:.62},
+      {translate:up,scale:1.42,filter:'brightness(2.8)',offset:.7,easing:'ease-out'},
+      {translate:'0 -44px',scale:1.24,filter:'brightness(1)',offset:.8},
+      {translate:'0 0',scale:1,filter:'brightness(1)'}],{duration:D,delay:dl,easing:'ease-in-out'});
+    setTimeout(()=>{
+      if(!el.isConnected) return;
+      el.classList.add('stone');
+      const r=el.getBoundingClientRect(), st=stage.getBoundingClientRect(), x=(r.left+r.width/2-st.left)/scale, y=(r.top+r.height/2-st.top)/scale;
+      ring(x,y,'#c4c8cb',90,500,4); burst(x,y,12,['#c4c8cb','#8a9096','#fff'],55,5,650); if(i===0) shake(3,250);
+    },dl+D*.7);
+    a.onfinish=()=>{ el.style.zIndex=z; };
+  });
+}
+function ultFlash(){ return; 
   if(!ultimateSuit) return;
   [...handEl.children].filter(e=>e.dataset.id.endsWith(ultimateSuit)).forEach((e,i)=>e.animate([{filter:'brightness(2.4)'},{filter:'brightness(1)'}],{duration:600,delay:i*40}));
 }
@@ -985,7 +1040,7 @@ async function deal(){
   $('overlay').style.display='none';
   playEl.innerHTML=''; handEl.innerHTML=''; fxEl.innerHTML=''; $('joker').style.visibility=''; $('joker').classList.remove('armed'); manualOrder={}; drag=null; setSort('suit');
   trick=[]; ledSuit=null; leadSeat=null; trickNo=1; selectedId=null;
-  handsWon={A:0,B:0}; tensCap={A:[],B:[]}; jokerCard=null; jokerRevealed=false; ultimateSuit=null;
+  handsWon={A:0,B:0}; tensCap={A:[],B:[]}; jokerCard=null; jokerRevealed=false; ultimateSuit=null; stoneReady=false; pendingMorph=false;
   hands={bottom:[],left:[],top:[],right:[]};
   const deck=shuffle(buildDeck()); jokerCard=deck.pop();
   twelveSeat=seatOrder[Math.floor(Math.random()*4)];

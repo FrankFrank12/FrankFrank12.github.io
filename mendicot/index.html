@@ -712,7 +712,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 63</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 64</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -1877,7 +1877,7 @@ async function deal(od){
   }
   renderStats(); renderStars(); updateActive(); updateButtons(); updateTag();
   $('rd').textContent='0'; log('Dealing…');
-  Snd.music('game'); let di=0;
+  let di=0;
   for(const s of seq){
     if((di++)%2===0) sfx('deal',di/seq.length);
     const e=backEl('sm'); e.style.left=(428-23)+'px'; e.style.top=(193-32)+'px'; e.style.zIndex=30; playEl.appendChild(e);
@@ -1975,15 +1975,15 @@ const Snd=(()=>{
     ding:()=>{ tone('triangle',1318,1318,.35,.14); tone('triangle',1760,1760,.4,.1,.08); }
   };
   /* music */
-  const bufs={}; let want=null, cur=null, tok=0;
+  const bufs={}; let want=null, cur=null, tok=0, epicOn=false;
   async function load(n){ if(n in bufs) return bufs[n]; bufs[n]=null; try{ const r=await fetch('audio/'+n+'.mp3'); if(!r.ok) return null; bufs[n]=await ctx.decodeAudioData(await r.arrayBuffer()); }catch(e){} return bufs[n]; }
   function stopCur(f=.5){ if(!cur) return; const c=cur; cur=null; try{ c.g.gain.cancelScheduledValues(T()); c.g.gain.setValueAtTime(c.g.gain.value,T()); c.g.gain.linearRampToValueAtTime(0,T()+f); c.s.stop(T()+f+.05); }catch(e){} }
   async function music(n,loop=true){ want=n?{n,loop}:null; if(!ctx||!n){ if(!n) stopCur(); return; } if(cur&&cur.n===n) return; const my=++tok; const b=await load(n); if(my!==tok||!b) return;
     stopCur(.4); const s=ctx.createBufferSource(); s.buffer=b; s.loop=loop; const g=ctx.createGain(); g.gain.setValueAtTime(0,T()); g.gain.linearRampToValueAtTime(1,T()+(loop?.8:.05)); s.connect(g); g.connect(musB); s.start(); cur={n,s,g}; s.onended=()=>{ if(cur&&cur.s===s) cur=null; }; }
   const api={
     unlock(){ if(!init()) return; if(ctx.state!=='running') ctx.resume().catch(()=>{}); if(want&&!cur) music(want.n,want.loop); },
-    play(n,a){ if(!ctx||st.mute||st.s<=0||ctx.state!=='running') return; const now=performance.now(); if(last[n]&&now-last[n]<45) return; last[n]=now; try{ S[n]&&S[n](a); }catch(e){} },
-    music, endMusic(){ if(cur&&/^(epic|victory|defeat)/.test(cur.n)) stopCur(.4); if(want&&/^(epic|victory|defeat)/.test(want.n)) want=null; },
+    play(n,a){ if(!epicOn||!ctx||st.mute||st.s<=0||ctx.state!=='running') return; const now=performance.now(); if(last[n]&&now-last[n]<45) return; last[n]=now; try{ S[n]&&S[n](a); }catch(e){} },
+    epic(on){ epicOn=!!on; }, music, endMusic(){ if(cur&&/^(epic|victory|defeat)/.test(cur.n)) stopCur(.4); if(want&&/^(epic|victory|defeat)/.test(want.n)) want=null; },
     preload(...ns){ if(ctx) ns.forEach(n=>load(n)); },
     set(k,v){ st[k]=v; save(); apply(); }, get:()=>st, hidden(h){ if(!ctx) return; if(h) ctx.suspend().catch(()=>{}); else ctx.resume().catch(()=>{}); }
   };
@@ -2095,7 +2095,7 @@ function drawWord(id,word,tint,tailI){
   const host=$(id); host.innerHTML=''; host.appendChild(out);
 }
 function drawLogo(){ drawWord('wDeli','DEL',0,true); drawWord('wCoat','COAT',2.4); }
-function showMenu(){ Snd.music('menu'); hideEnd(); hideRank(); showScr(null); $('mMain').classList.remove('out'); window.bgMenu=true; $('stage').classList.add('inmenu'); $('menu').classList.remove('hide'); $('overlay').style.display='none'; }
+function showMenu(){ hideEnd(); hideRank(); showScr(null); $('mMain').classList.remove('out'); window.bgMenu=true; $('stage').classList.add('inmenu'); $('menu').classList.remove('hide'); $('overlay').style.display='none'; }
 function startMatch(){ online.on=false; showScr(null); $('mMain').classList.remove('out'); window.bgMenu=false; $('stage').classList.remove('inmenu'); $('menu').classList.add('hide'); goFullscreen(); deal(); }
 $('mPlay').onclick=openMode;
 $('mProfBtn').onclick=()=>{ renderProfStats(); renderProfRank(); $('pName').value=prof.name; $('mProf').classList.add('show'); };
@@ -2400,11 +2400,11 @@ async function netTurn(){
 /* ================= end scene: winners crush the losers ================= */
 const seatAv={bottom:0,top:5,left:4,right:7};
 let esTok=0;
-function hideEnd(){ Snd.endMusic(); esTok++; $('endScene').classList.remove('show','epic','dbgE'); }
+function hideEnd(){ Snd.epic(false); Snd.endMusic(); esTok++; $('endScene').classList.remove('show','epic','dbgE'); }
 async function showEnd(youWin,why,sweep){
   if(sweep) return showEpic(youWin,why);
   const tok=++esTok, alive=()=>tok===esTok;
-  $('endScene').classList.remove('epic'); Snd.music(youWin?'victory':'defeat',false); sfx(youWin?'victory':'defeat');
+  $('endScene').classList.remove('epic'); Snd.epic(false);
   if(!online.on) seatAv.bottom=myAv();
   const win=youWin?['bottom','top']:['left','right'], lose=youWin?['left','right']:['bottom','top'];
   const col=youWin?'#3d8bff':'#ff5a5a', lcol=youWin?'#ff5a5a':'#3d8bff';
@@ -2559,7 +2559,7 @@ async function showEpic(youWin,why){
   const burstFW=p=>{ sfx('crackle'); const cl=p.col, n=36; for(let i=0;i<n;i++){ const a=i/n*6.283+rnd(-.1,.1), v=rnd(110,200); add({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:120,d:1.5,life:rnd(.9,1.5),sz:2.4,col:cl}); }
     for(let i=0;i<14;i++){ const a=rnd(0,6.283), v=rnd(30,90); add({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:80,d:1,life:rnd(.6,1),sz:2,col:'#fff'}); } FLv=Math.min(1,FLv+.12); };
   /* ---- shader state ---- */
-  Snd.music(youWin?'epic_win':'epic_lose',false);
+  Snd.epic(true); Snd.music(youWin?'epic_win':'epic_lose',false);
   const gl=epicGLinit(); let Itgt=.2, Iv=.1, Ptgt=0, SHt=9, FLv=0;
   const t0=performance.now(); let last=t0;
   const loop=now=>{
@@ -2836,7 +2836,7 @@ $('dNet').onclick=async()=>{ const out=$('dNetOut'); const L=t=>{ out.textConten
 $('dMove').onclick=()=>{ const d=$('dbg'); if(d.style.left==='auto'){ d.style.left='6px'; d.style.right='auto'; } else { d.style.left='auto'; d.style.right='6px'; } };
 $('dHide').onclick=()=>{ $('dbg').style.display='none'; };
 /* start screen */
-renderStats(); renderBadges(); updateTag(); colorNames(); paintSeats(); Snd.music('menu');
+renderStats(); renderBadges(); updateTag(); colorNames(); paintSeats();
 </script>
 </body>
 </html>

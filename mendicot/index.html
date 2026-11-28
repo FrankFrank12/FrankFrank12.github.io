@@ -137,7 +137,7 @@
   #hand .card.flat{ animation:none; }
   #hand .card{ touch-action:none; }
   #hand .card.dragging{ transition:transform .1s ease; cursor:grabbing; box-shadow:0 0 0 2px #fff, 0 12px 14px rgba(0,0,0,.55); }
-  #fire{ position:absolute; left:194px; top:1px; width:110px; height:130px; image-rendering:pixelated; pointer-events:none; filter:drop-shadow(0 0 5px rgba(255,120,30,.85)); display:none; }
+  #fire{ position:absolute; left:0; top:0; width:216px; height:112px; image-rendering:pixelated; pointer-events:none; z-index:4; display:none; }
   #fx{ position:absolute; left:0; top:0; width:857px; height:387px; z-index:95; pointer-events:none; }
   #fx .p{ position:absolute; pointer-events:none; }
   #fx .ring{ position:absolute; border-radius:50%; border-style:solid; pointer-events:none; }
@@ -196,7 +196,7 @@
   #bRank{ left:113px; } #bSuit{ left:162px; }
   #bPlay{ left:646px; top:287px; width:84px; height:38px; background:var(--blue); }
   #bTeach{ left:646px; top:339px; width:84px; height:38px; background:var(--red); }
-  #bChat{ left:778px; top:337px; width:40px; height:40px; border-radius:50%; background:#565f62; }
+  #bChat{ left:778px; top:337px; width:40px; height:40px; border-radius:50%; background:#3fae5a; }
   #bTeach .hand{ width:18px; height:18px; transform-origin:50% 85%; }
   #bTeach.ready .hand{ animation:handSlam 1.3s ease-in-out infinite; }
   @keyframes handSlam{ 0%,100%{ transform:translateY(0) rotate(0) scale(1);} 30%{ transform:translateY(-4px) rotate(-20deg) scale(1.2);} 46%{ transform:translateY(-5px) rotate(-24deg) scale(1.25);} 56%{ transform:translateY(3px) rotate(10deg) scale(.88);} 66%{ transform:translateY(-1px) rotate(-3deg) scale(1.06);} 78%{ transform:translateY(0) rotate(0) scale(1);} }
@@ -281,7 +281,7 @@
 <div id="shake" style="position:absolute;left:0;top:0;width:857px;height:387px">
   <!-- top-left: tens + joker -->
   <div id="tens" class="panel"></div>
-  <canvas id="fire" width="55" height="65"></canvas>
+  <canvas id="fire" width="108" height="56"></canvas>
   <div id="joker" class="abs"></div>
   <div id="jokerCap" class="abs"></div>
 
@@ -336,7 +336,7 @@
 </div>
 </div>
 
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 27</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 28</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -599,10 +599,11 @@ function renderTens(){
     } else { el=backEl('sm static'); }
     box.appendChild(el);
   }
+  if(tensCap.A.length+tensCap.B.length) startFire();
   const j=$('joker'), cap=$('jokerCap');
   if(jokerRevealed){
     j.classList.remove('armed'); cap.classList.remove('armedCap');
-    j.innerHTML=''; const el=cardEl(jokerCard,true); el.classList.add('static','jokerRev'); j.style.border='none'; j.style.background='none'; j.appendChild(el);
+    j.innerHTML=''; const el=cardEl(jokerCard,true); el.classList.add('static','jokerRev','stone'); el.classList.remove('holo'); j.style.border='none'; j.style.background='none'; j.appendChild(el);
     cap.innerHTML='ULTIMATE '+svgSuit(ultimateSuit).replace('class="suit"','class="suit" style="display:inline-block;width:1.1em;height:1.1em;vertical-align:-2px"');
     cap.style.color = SUIT_LIGHT[jokerCard.suit];
   } else { j.innerHTML=jokerArt(); j.style.border=''; j.style.background=''; updateJokerSlot(); }
@@ -744,8 +745,7 @@ function syncUI(bot=true){
 /* ---------- interaction ---------- */
 function onCardClick(id){
   if(!gameActive||(busy&&viewSeat===currentTurn)) return;
-  const prev=selectedId && [...handEl.children].find(e=>e.dataset.id===selectedId);
-  if(prev){ prev.classList.remove('selected'); applyTransform(prev); }
+  [...handEl.children].forEach(e=>{ if(e.classList.contains('selected')){ e.classList.remove('selected'); applyTransform(e); } });
   if(selectedId===id){ selectedId=null; }
   else { selectedId=id; const el=[...handEl.children].find(e=>e.dataset.id===id); el.classList.add('selected'); applyTransform(el); }
   updateButtons();
@@ -789,7 +789,7 @@ function takeFromView(id){
   el.remove(); layoutHand(false); return pos;
 }
 async function playCard(seat,card,indicate){
-  const g=gen; busy=true; selectedId=null; updateButtons();
+  const g=gen; busy=true; if(seat===viewSeat) selectedId=null; updateButtons();
   hands[seat]=hands[seat].filter(c=>c.id!==card.id);
   let from = (seat===viewSeat) ? takeFromView(card.id) : null;
   if(!from) from = BD[seat] || AV.bottom;
@@ -888,8 +888,7 @@ async function doReveal(seat,forced){
   if(g!==gen) return;
   fxEl.innerHTML=''; j.style.visibility='';
   const jc=j.firstElementChild; if(jc) jc.animate([{transform:'scale(1.5)'},{transform:'scale(1)'}],{duration:380,easing:'cubic-bezier(.3,1.6,.4,1)'});
-  ring(249,66,gold,90,500,4); ring(249,66,'#ff7a1a',130,700,5); flash('#ff7a1a',.18,300);
-  startFire(true);
+  ring(249,66,gold,90,500,4); ring(249,66,'#bfeaff',130,700,5); flash('#bfeaff',.2,300);
 }
 async function revealJoker(seat){
   if(!canReveal(seat)) return;
@@ -902,40 +901,39 @@ async function forcedReveal(seat){
     viewDirty=true; stoneReady=true; pendingMorph=true;
   }
 }
-/* ---------- burning Joker (pixel fire around the revealed Joker card) ---------- */
+/* ---------- burning captured 10s (blue flames for your team, red for the enemy) ---------- */
 let fireOn=false, fireParts=[], fireLast=0;
-function startFire(ignite){
-  const cv=$('fire'); cv.style.display='block';
-  if(ignite) for(let i=0;i<70;i++) spawnFire(true);
-  if(fireOn) return; fireOn=true; requestAnimationFrame(fireLoop);
+const FIRE_PAL={ A:['#e8fbff','#7fd0ff','#2f8cff','#1a4fb0'], B:['#ffe9a0','#ff9a3a','#e83a2a','#8a1a1a'] };
+function startFire(){ if(fireOn) return; fireOn=true; $('fire').style.display='block'; requestAnimationFrame(fireLoop); }
+function stopFire(){ fireOn=false; fireParts=[]; const cv=$('fire'); cv.style.display='none'; cv.getContext('2d').clearRect(0,0,108,56); }
+function fireOwners(){
+  const out=[]; SUITS.forEach((su,k)=>{ const t=tensCap.A.includes(su.sym)?'A':tensCap.B.includes(su.sym)?'B':null; if(t) out.push({k,t}); }); return out;
 }
-function stopFire(){ fireOn=false; fireParts=[]; const cv=$('fire'); cv.style.display='none'; cv.getContext('2d').clearRect(0,0,55,65); }
-function spawnFire(big){
-  const L=16.5,R=38.5,T=16.5,B=48.5; let x,y; const r=Math.random();
-  if(r<.55){ x=L+Math.random()*(R-L); y=T+1; }
-  else if(r<.78){ x=L; y=T+Math.random()*(B-T)*.85; }
-  else if(r<.96){ x=R; y=T+Math.random()*(B-T)*.85; }
-  else { x=L+Math.random()*(R-L); y=B-4; }
-  const life=(big?20:14)+Math.random()*(big?14:15);
-  fireParts.push({x,y,vx:(Math.random()-.5)*(big?.5:.22),vy:-(.3+Math.random()*(big?.5:.42)),age:0,life,sz:2.6+Math.random()*2.4});
+function spawnFire(o){
+  const L=(16+49*o.k)/2, R=L+23, T=18; let x,y; const r=Math.random();
+  if(r<.6){ x=L+Math.random()*(R-L); y=T+1; }
+  else if(r<.8){ x=L; y=T+Math.random()*10; }
+  else { x=R; y=T+Math.random()*10; }
+  fireParts.push({x,y,vx:(Math.random()-.5)*.22,vy:-(.3+Math.random()*.42),age:0,life:14+Math.random()*14,sz:2.2+Math.random()*2,t:o.t});
 }
 function fireLoop(ms){
   if(!fireOn) return;
   requestAnimationFrame(fireLoop);
   if(ms-fireLast<33) return; fireLast=ms;
-  const cv=$('fire'), c=cv.getContext('2d'); c.clearRect(0,0,55,65);
-  for(let i=0;i<9&&fireParts.length<260;i++) spawnFire(false);
+  const c=$('fire').getContext('2d'); c.clearRect(0,0,108,56);
+  const owners=fireOwners();
+  for(const o of owners) for(let i=0;i<5&&fireParts.length<500;i++) spawnFire(o);
   fireParts.sort((a,b)=>b.age/b.life-a.age/a.life);
   fireParts=fireParts.filter(p=>{
     p.age++; if(p.age>p.life) return false;
     p.x+=p.vx+Math.sin((p.age+p.y)*.5)*.12; p.y+=p.vy;
-    const t=p.age/p.life, sz=Math.max(1,Math.round(p.sz*(1-t*.8)));
+    const t=p.age/p.life, sz=Math.max(1,Math.round(p.sz*(1-t*.8))), pal=FIRE_PAL[p.t];
     c.globalAlpha=Math.min(1,(1-t)*1.4);
-    c.fillStyle=t<.2?'#ffe98a':t<.45?'#ffb62e':t<.72?'#ff6a14':'#c0281a';
+    c.fillStyle=t<.2?pal[0]:t<.45?pal[1]:t<.72?pal[2]:pal[3];
     c.fillRect(Math.round(p.x-sz/2),Math.round(p.y-sz/2),sz,sz);
     return true;
   });
-  c.globalAlpha=1; c.globalCompositeOperation='source-over';
+  c.globalAlpha=1;
 }
 function shatter(el,sl){
   el.classList.remove('stone'); el.classList.add('holo');

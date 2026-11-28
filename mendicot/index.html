@@ -135,10 +135,10 @@
   #hand .card{ touch-action:none; }
   #hand .card.dragging{ transition:transform .1s ease; cursor:grabbing; box-shadow:0 0 0 2px #fff, 0 12px 14px rgba(0,0,0,.55); }
   #fire{ position:absolute; left:194px; top:1px; width:110px; height:130px; image-rendering:pixelated; pointer-events:none; filter:drop-shadow(0 0 5px rgba(255,120,30,.85)); display:none; }
-  #fx{ position:absolute; left:0; top:0; width:857px; height:387px; z-index:95; pointer-events:none; overflow:hidden; }
+  #fx{ position:absolute; left:0; top:0; width:857px; height:387px; z-index:95; pointer-events:none; }
   #fx .p{ position:absolute; pointer-events:none; }
   #fx .ring{ position:absolute; border-radius:50%; border-style:solid; pointer-events:none; }
-  #fx .dimmer{ position:absolute; inset:0; background:rgba(5,12,14,.62); }
+  #fx .dimmer{ position:absolute; left:-2000px; top:-2000px; width:4857px; height:4387px; background:rgba(5,12,14,.62); }
   #fx .rays{ position:absolute; border-radius:50%; pointer-events:none;
     background:repeating-conic-gradient(from 0deg, rgba(255,226,120,.55) 0deg 8deg, rgba(255,226,120,0) 8deg 24deg);
     -webkit-mask-image:radial-gradient(circle,#000 0 25%,transparent 70%); mask-image:radial-gradient(circle,#000 0 25%,transparent 70%); }
@@ -227,7 +227,7 @@
   #toast.show{ opacity:1; }
 
   #overlay{
-    inset:0; z-index:80; display:flex; align-items:center; justify-content:center; background:rgba(10,25,22,.55);
+    inset:0; z-index:80; display:flex; align-items:center; justify-content:center; background:rgba(10,25,22,.55); box-shadow:0 0 0 3000px rgba(10,25,22,.55);
   }
   #overlay .box{
     background:#34464a; border:4px solid var(--ink); border-radius:14px; box-shadow:0 7px 0 var(--ink);
@@ -320,7 +320,7 @@
 </div>
 </div>
 
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 21</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 22</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -463,7 +463,7 @@ function shake(px,ms){
   kf.push({transform:'translate(0,0)'}); e.animate(kf,{duration:ms});
 }
 function flash(color,peak,ms){
-  const e=document.createElement('div'); e.className='p'; e.style.cssText=`inset:0;left:0;top:0;width:857px;height:387px;background:${color}`;
+  const e=document.createElement('div'); e.className='p'; e.style.cssText=`left:-2000px;top:-2000px;width:4857px;height:4387px;background:${color}`;
   fxEl.appendChild(e); const a=e.animate([{opacity:peak},{opacity:0}],{duration:ms,easing:'ease-out'}); a.onfinish=()=>e.remove();
 }
 function lightning(x,y){
@@ -905,7 +905,7 @@ function raysFx(cx,cy,size,dur,col){
   a.onfinish=()=>e.remove();
 }
 function dimFx(dur,peak){
-  const e=document.createElement('div'); e.className='p'; e.style.cssText='left:0;top:0;width:857px;height:387px;background:#05080a';
+  const e=document.createElement('div'); e.className='p'; e.style.cssText='left:-2000px;top:-2000px;width:4857px;height:4387px;background:#05080a';
   fxEl.appendChild(e);
   const a=e.animate([{opacity:0},{opacity:peak,offset:.12},{opacity:peak,offset:.85},{opacity:0}],{duration:dur}); a.onfinish=()=>e.remove();
 }

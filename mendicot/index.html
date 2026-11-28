@@ -372,6 +372,28 @@
   #mToast.show{ opacity:1; }
   .dots::after{ content:''; animation:dts 1.2s steps(4) infinite; } @keyframes dts{ 0%{content:'';} 25%{content:'.';} 50%{content:'..';} 75%{content:'...';} }
 
+
+  /* ---------- end scene ---------- */
+  #endScene{ position:absolute; inset:0; z-index:250; display:none; overflow:visible; }
+  #endScene.show{ display:block; }
+  #esDim{ position:absolute; inset:0; background:rgba(6,12,14,.86); box-shadow:0 0 0 3000px rgba(6,12,14,.86); }
+  #esBox{ position:absolute; inset:0; }
+  .esA{ position:absolute; width:110px; margin-left:-55px; text-align:center; }
+  .esTile{ width:84px; height:84px; margin:0 auto; transform-origin:50% 100%; position:relative; }
+  .esTile .m-av{ width:84px!important; height:84px!important; border-width:4px; border-radius:14px; box-shadow:0 6px 0 rgba(0,0,0,.45); }
+  .esTile.w .m-av{ border-color:var(--rc); } .esTile.l .m-av{ border-color:var(--rc); filter:saturate(.7); }
+  .esN{ margin-top:5px; font-size:17px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 2px 0 #000; }
+  .esCrown{ position:absolute; left:50%; top:-30px; width:44px; margin-left:-22px; fill:#ffcf3a; stroke:#7a5200; stroke-width:1; opacity:0; filter:drop-shadow(0 3px 0 rgba(0,0,0,.4)); }
+  .esX{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:40px; color:#fff; text-shadow:0 2px 0 #000; opacity:0; letter-spacing:6px; }
+  .esDz{ position:absolute; left:50%; margin-left:-35px; width:70px; height:16px; opacity:0; }
+  .esDz i{ position:absolute; left:30px; top:0; font-style:normal; color:#ffd84a; font-size:18px; animation:esOrbit 1.1s linear infinite; text-shadow:0 1px 0 #000; }
+  @keyframes esOrbit{ 0%{ transform:translate(26px,0) scale(1);} 25%{ transform:translate(0,5px) scale(1.25);} 50%{ transform:translate(-26px,0) scale(1);} 75%{ transform:translate(0,-5px) scale(.7);} 100%{ transform:translate(26px,0) scale(1);} }
+  #esT{ position:absolute; left:0; right:0; top:2px; text-align:center; font-size:50px; letter-spacing:4px; opacity:0; text-shadow:-3px 0 #101a1d,3px 0 #101a1d,0 -3px #101a1d,0 3px #101a1d,0 8px 0 #101a1d; }
+  #esS{ position:absolute; left:0; right:0; top:54px; text-align:center; font-size:19px; color:#e8f3f1; opacity:0; text-shadow:0 2px 0 #000; }
+  #esBtns{ position:absolute; left:0; right:0; top:346px; display:flex; justify-content:center; gap:18px; opacity:0; pointer-events:none; }
+  #esBtns .mb{ height:42px; font-size:22px; width:170px; position:relative; }
+  .esP{ position:absolute; border-radius:50%; pointer-events:none; }
+
   #rotate{
     position:fixed; inset:0; z-index:999; display:none; align-items:center; justify-content:center; text-align:center;
     background:#1f4a40; color:#fff; font-size:21px; padding:30px;
@@ -463,6 +485,8 @@
     <div class="m-row"><button class="mb sm no" id="gResume">Resume</button><button class="mb sm prof" id="gDeal">New Deal</button><button class="mb sm yes" id="gHome">Main Menu</button></div>
   </div>
 </div>
+<div id="endScene"><div id="esDim"></div><div id="esBox"></div><div id="esT"></div><div id="esS"></div>
+  <div id="esBtns"><button class="mb c blu" id="esAgain">Play again</button><button class="mb c org" id="esMenu">Menu</button><button class="mb c blu" id="esLobby">Lobby</button></div></div>
 <div id="menu">
   <div id="mMain">
   <div class="m-chip" id="mChip"></div>
@@ -577,7 +601,7 @@
 </div>
 </div>
 
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 45</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 46</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -1664,8 +1688,8 @@ function endRound(){
   else { w=handsWon.A>handsWon.B?'A':'B'; why=`10s tied ${a}-${b}, so hands decide (${handsWon.A} vs ${handsWon.B}).`; }
   statsGame(w==='A');
   $('ovT').textContent = w==='A' ? 'YOUR TEAM WINS!' : 'ENEMY TEAM WINS';
-  $('ovP').textContent = why; $('ovB').textContent='Play again'; $('ovB').style.display=online.on?'none':''; $('ovM').textContent=online.on?'Lobby':'Menu'; $('overlay').style.display='flex';
-  if(online.on) hostGameOver();
+  $('ovP').textContent = why; $('ovB').textContent='Play again'; if(online.on) hostGameOver();
+  showEnd(w==='A',why);
   syncUI(false);
 }
 
@@ -1720,7 +1744,7 @@ async function deal(od){
   if(currentTurn==='dealing') return;
   clearTimeout(botTimer); gen++; const g=gen;
   currentTurn='dealing'; busy=true; gameActive=false;
-  $('overlay').style.display='none'; $('ovB').style.display='';
+  $('overlay').style.display='none'; $('ovB').style.display=''; hideEnd();
   playEl.innerHTML=''; handEl.innerHTML=''; fxEl.innerHTML=''; $('joker').style.visibility=''; $('joker').classList.remove('armed'); manualOrder={}; drag=null; setSort('suit');
   trick=[]; ledSuit=null; leadSeat=null; trickNo=1; selectedId=null;
   handsWon={A:0,B:0}; tensCap={A:[],B:[]}; jokerCard=null; jokerRevealed=false; ultimateSuit=null; stoneReady=false; pendingMorph=false; stopFire(); memReset(); ultByA=false;
@@ -1844,7 +1868,7 @@ function drawWord(id,word,tint,tailI){
   const host=$(id); host.innerHTML=''; host.appendChild(out);
 }
 function drawLogo(){ drawWord('wDeli','DEL',0,true); drawWord('wCoat','COAT',2.4); }
-function showMenu(){ showScr(null); $('mMain').classList.remove('out'); window.bgMenu=true; $('stage').classList.add('inmenu'); $('menu').classList.remove('hide'); $('overlay').style.display='none'; }
+function showMenu(){ hideEnd(); showScr(null); $('mMain').classList.remove('out'); window.bgMenu=true; $('stage').classList.add('inmenu'); $('menu').classList.remove('hide'); $('overlay').style.display='none'; }
 function startMatch(){ online.on=false; showScr(null); $('mMain').classList.remove('out'); window.bgMenu=false; $('stage').classList.remove('inmenu'); $('menu').classList.add('hide'); goFullscreen(); deal(); }
 $('mPlay').onclick=openMode;
 $('mProfBtn').onclick=()=>{ renderProfStats(); $('pName').value=prof.name; $('mProf').classList.add('show'); };
@@ -1958,7 +1982,9 @@ function hostData(c,m){
     const L=net.lobby;
     const deny=why=>{ try{ c.send({t:'deny',why}); }catch(e){} setTimeout(()=>{ try{ c.close(); }catch(e){} },400); };
     if(!L) return deny('Room closed');
-    if(String(m.pw)!==net.pw) return deny('Wrong password');
+    const now=Date.now(); net.bad=(net.bad||[]).filter(t=>now-t<60000);
+    if(net.bad.length>=8) return deny('Too many wrong attempts. Try again in a minute.');
+    if(String(m.pw)!==net.pw){ net.bad.push(now); return deny('Wrong password'); }
     if(L.phase!=='lobby') return deny('Game already started');
     if(L.players.length>=4) return deny('Room is full');
     net.conns[c.peer]=c; L.players.forEach(p=>{p.team=0;p.ready=false;});
@@ -2081,14 +2107,14 @@ const DEFAULT_NAMES={bottom:'South',left:'West',top:'Partner',right:'East'};
 function beginOnline(d){
   hideCountdown();
   online.on=true; online.me=d.seats.findIndex(s=>s.pid===net.pid); online.q=[[],[],[],[]]; online.names=d.seats.map(s=>s.name);
-  seatOrder.forEach(sd=>{ const nm=d.seats[idxOfSeat(sd)].name; seatName[sd]=nm; const el=$('nm-'+sd); if(el) el.textContent=nm; });
+  seatOrder.forEach(sd=>{ const nm=d.seats[idxOfSeat(sd)].name; seatName[sd]=nm; seatAv[sd]=d.seats[idxOfSeat(sd)].avatar|0; const el=$('nm-'+sd); if(el) el.textContent=nm; });
   showScr(null); $('menu').classList.add('hide'); $('stage').classList.remove('inmenu'); window.bgMenu=false;
   autoAll=false; hotseat=false;
   deal(d);
 }
-function resetSeatNames(){ Object.assign(seatName,DEFAULT_NAMES); seatName.bottom=prof.name||'Player'; seatOrder.forEach(sd=>{ const el=$('nm-'+sd); if(el&&sd!=='bottom') el.textContent=DEFAULT_NAMES[sd]; }); }
+function resetSeatNames(){ Object.assign(seatAv,{bottom:prof.avatar,top:5,left:4,right:7}); Object.assign(seatName,DEFAULT_NAMES); seatName.bottom=prof.name||'Player'; seatOrder.forEach(sd=>{ const el=$('nm-'+sd); if(el&&sd!=='bottom') el.textContent=DEFAULT_NAMES[sd]; }); }
 function toLobby(){
-  online.on=false; resetSeatNames(); gameActive=false; gen++; busy=false; clearTimeout(botTimer); fxEl.innerHTML=''; $('overlay').style.display='none';
+  hideEnd(); online.on=false; resetSeatNames(); gameActive=false; gen++; busy=false; clearTimeout(botTimer); fxEl.innerHTML=''; $('overlay').style.display='none';
   window.bgMenu=true; $('stage').classList.add('inmenu'); $('menu').classList.remove('hide'); $('mMain').classList.add('out'); showScr('sLobby'); renderLobby();
 }
 function leaveOnline(){ const was=online.on; online.on=false; resetSeatNames(); if(net.peer) leaveRoom(); }
@@ -2104,6 +2130,79 @@ async function netTurn(){
 }
 (function(){ const q=new URLSearchParams(location.search), r=(q.get('room')||'').toUpperCase().slice(0,4), p=(q.get('pw')||'').toUpperCase().slice(0,4);
   if(r&&p){ $('jName').value=r; $('jPw').value=p; $('mMain').classList.add('out'); showScr('sJoin'); } })();
+
+
+/* ================= end scene: winners crush the losers ================= */
+const seatAv={bottom:0,top:5,left:4,right:7};
+let esTok=0;
+function hideEnd(){ esTok++; $('endScene').classList.remove('show'); }
+async function showEnd(youWin,why){
+  const tok=++esTok, alive=()=>tok===esTok;
+  if(!online.on) seatAv.bottom=prof.avatar;
+  const win=youWin?['bottom','top']:['left','right'], lose=youWin?['left','right']:['bottom','top'];
+  const col=youWin?'#3d8bff':'#ff5a5a', lcol=youWin?'#ff5a5a':'#3d8bff';
+  const box=$('esBox'), sc=$('endScene'); box.innerHTML='';
+  const X=[330,527], WY=104, LY=232;
+  const mk=(seat,x,y,isW)=>{
+    const d=document.createElement('div'); d.className='esA'; d.style.left=x+'px'; d.style.top=y+'px';
+    const nm=esc(seatName[seat]||seat);
+    d.innerHTML=`<div class="esTile ${isW?'w':'l'}" style="--rc:${isW?col:lcol}">${avTile(seatAv[seat]||0,84)}${isW?`<svg class="esCrown" viewBox="0 0 24 16"><path d="M2 14 1 4l6 5 5-8 5 8 6-5-1 10z"/></svg>`:`<div class="esX">✕✕</div><div class="esDz"><i style="animation-delay:0s">★</i><i style="animation-delay:-.37s">★</i><i style="animation-delay:-.74s">★</i></div>`}</div><div class="esN" style="color:${isW?col:lcol}">${nm}${seat==='bottom'?' (you)':''}</div>`;
+    box.appendChild(d); return d; };
+  const W=win.map((s2,i)=>mk(s2,X[i],WY,true)), L=lose.map((s2,i)=>mk(s2,X[i],LY,false));
+  const T=$('esT'), S=$('esS'), B=$('esBtns');
+  T.style.opacity=S.style.opacity=0; B.style.opacity=0; B.style.pointerEvents='none';
+  $('esAgain').style.display=online.on?'none':''; $('esMenu').style.display=online.on?'none':''; $('esLobby').style.display=online.on?'':'none';
+  $('esMenu').textContent='Menu';
+  sc.classList.add('show');
+  const A=(el,kf,o)=>el.animate(kf,Object.assign({fill:'forwards'},o)).finished.catch(()=>{});
+  const sl=ms=>new Promise(r=>setTimeout(r,ms));
+  const tiles=a=>a.map(e=>e.querySelector('.esTile'));
+  const dim=$('esDim'); A(dim,[{opacity:0},{opacity:1}],{duration:350});
+  // 1) entrance
+  W.forEach((e,i)=>A(e,[{transform:'translateY(-260px)',opacity:0},{transform:'translateY(14px)',opacity:1,offset:.7},{transform:'translateY(0)',opacity:1}],{duration:650,delay:i*120,easing:'cubic-bezier(.3,.8,.4,1)'}));
+  L.forEach((e,i)=>A(e,[{transform:'translateY(130px)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:520,delay:200+i*100,easing:'ease-out'}));
+  await sl(900); if(!alive()) return;
+  // 2) nervous losers + winners wind up
+  L.forEach(e=>A(e,[{transform:'translateX(0)'},{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(-3px)'},{transform:'translateX(0)'}],{duration:380,iterations:2}));
+  W.forEach(e=>A(e,[{transform:'translateY(0) scale(1,1)'},{transform:'translateY(14px) scale(1.12,.84)',offset:.35},{transform:'translateY(-34px) scale(.92,1.14)'}],{duration:460,easing:'ease-out'}));
+  await sl(760); if(!alive()) return;
+  // 3) slam
+  const drop=LY+84-6-(WY+84);
+  await Promise.all(W.map(e=>A(e,[{transform:'translateY(-34px) scale(.92,1.14)'},{transform:`translateY(${drop}px) scale(.9,1.2)`}],{duration:170,easing:'cubic-bezier(.6,0,1,.6)'})));
+  if(!alive()) return;
+  // impact
+  A(box,[{transform:'translate(0,0)'},{transform:'translate(-9px,6px)'},{transform:'translate(8px,-5px)'},{transform:'translate(-6px,3px)'},{transform:'translate(3px,-2px)'},{transform:'translate(0,0)'}],{duration:380});
+  const fl=document.createElement('div'); fl.style.cssText='position:absolute;inset:0;background:#fff;opacity:.8;pointer-events:none'; box.appendChild(fl); A(fl,[{opacity:.8},{opacity:0}],{duration:260}).then(()=>fl.remove());
+  L.forEach((e,i)=>{ const cx=X[i], cy=LY+80;
+    const r=document.createElement('div'); r.className='esP'; r.style.cssText=`left:${cx-20}px;top:${cy-8}px;width:40px;height:16px;border:4px solid #fff;`; box.appendChild(r); A(r,[{transform:'scale(.3)',opacity:1},{transform:'scale(5,2.2)',opacity:0}],{duration:520,easing:'ease-out'}).then(()=>r.remove());
+    for(let k=0;k<12;k++){ const p=document.createElement('div'); p.className='esP'; const star=k%3===0, sz=star?10:6+Math.random()*8;
+      p.style.cssText=`left:${cx}px;top:${cy}px;width:${sz}px;height:${sz}px;background:${star?'#ffd84a':'#cfd6d6'};${star?'border-radius:2px;':''}`; box.appendChild(p);
+      const a=Math.PI*(1.05+Math.random()*.9)*(k%2?1:1), v=60+Math.random()*110;
+      const dx=Math.cos(a)*v*(Math.random()<.5?-1:1), dy=-Math.abs(Math.sin(a))*v*.7-10;
+      A(p,[{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${Math.random()*360}deg)`,opacity:.9,offset:.6},{transform:`translate(${dx*1.2}px,${dy+60}px) rotate(${Math.random()*540}deg)`,opacity:0}],{duration:700+Math.random()*300,easing:'ease-out'}).then(()=>p.remove()); } });
+  tiles(L).forEach(t=>A(t,[{transform:'scale(1,1)'},{transform:'scale(1.4,.14)'}],{duration:130,easing:'ease-in'}));
+  L.forEach(e=>{ e.querySelector('.esX').style.opacity=1; });
+  await sl(260); if(!alive()) return;
+  // 4) winners bounce back, crowns, dizzy stars
+  W.forEach(e=>A(e,[{transform:`translateY(${drop}px) scale(.9,1.2)`},{transform:`translateY(${drop-40}px) scale(1.1,.85)`,offset:.3},{transform:'translateY(-22px) scale(.95,1.1)',offset:.75},{transform:'translateY(0) scale(1,1)'}],{duration:620,easing:'ease-out'}));
+  L.forEach(e=>{ const t=e.querySelector('.esTile'); const dz=e.querySelector('.esDz'); dz.style.top='-4px'; A(dz,[{opacity:0},{opacity:1}],{duration:300,delay:150}); });
+  W.forEach((e,i)=>{ const c=e.querySelector('.esCrown'); A(c,[{opacity:0,transform:'translateY(-30px) scale(.4)'},{opacity:1,transform:'translateY(0) scale(1.2)',offset:.7},{opacity:1,transform:'translateY(0) scale(1)'}],{duration:420,delay:380+i*120,easing:'ease-out'}); });
+  await sl(560); if(!alive()) return;
+  // 5) title
+  T.textContent=youWin?'VICTORY!':'DEFEAT'; T.style.color=youWin?'#ffd84a':'#ff6a5a';
+  S.innerHTML=`${esc(seatName[win[0]])} &amp; ${esc(seatName[win[1]])} win · ${esc(why)}`;
+  A(T,[{opacity:0,transform:'scale(2.4) rotate(-6deg)'},{opacity:1,transform:'scale(.92) rotate(2deg)',offset:.6},{opacity:1,transform:'scale(1) rotate(0)'}],{duration:520,easing:'ease-out'});
+  A(S,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:400,delay:300});
+  if(youWin){ for(let k=0;k<46;k++){ const p=document.createElement('div'); p.className='esP'; const c=['#ffd84a','#3d8bff','#ff6a8a','#5dff8f','#fff'][k%5];
+      p.style.cssText=`left:${Math.random()*857}px;top:-14px;width:${6+Math.random()*6}px;height:${9+Math.random()*7}px;background:${c};border-radius:2px;`; box.appendChild(p);
+      A(p,[{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${(Math.random()-.5)*160}px,420px) rotate(${Math.random()*720}deg)`,opacity:1}],{duration:1700+Math.random()*1300,delay:Math.random()*600,easing:'ease-in'}).then(()=>p.remove()); } }
+  await sl(1500); if(!alive()) return;
+  // 6) buttons only now
+  B.style.pointerEvents='auto'; A(B,[{opacity:0,transform:'translateY(30px)'},{opacity:1,transform:'translateY(0)'}],{duration:420,easing:'cubic-bezier(.2,1.4,.4,1)'});
+}
+$('esAgain').onclick=()=>{ hideEnd(); deal(); };
+$('esMenu').onclick=()=>{ hideEnd(); showMenu(); };
+$('esLobby').onclick=()=>{ hideEnd(); toLobby(); };
 
 /* start screen */
 renderStats(); renderBadges(); updateTag(); colorNames();

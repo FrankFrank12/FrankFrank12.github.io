@@ -91,7 +91,7 @@
   #play .card.indicated{ z-index:50; }
   .card.indicated{ box-shadow:0 0 0 3px #ff4545, 0 0 14px 3px #ff4545; }
   .card.holo::before{
-    content:""; position:absolute; inset:-60%; pointer-events:none; mix-blend-mode:overlay;
+    content:""; position:absolute; inset:-60%; pointer-events:none; opacity:.55;
     background:linear-gradient(120deg,transparent 25%,rgba(255,255,255,.7) 38%,rgba(255,80,180,.55) 46%,rgba(80,200,255,.55) 54%,transparent 70%);
     animation:holo 5.2s ease-in-out infinite;
   }
@@ -170,7 +170,7 @@
   }
   .avatar.A{ border-color:var(--teamA); } .avatar.B{ border-color:var(--teamB); }
   .avatar.active{ animation:bob 1s ease-in-out infinite; }
-  .avatar.active::before, .avatar.active::after{ content:""; position:absolute; pointer-events:none; filter:url(#waterWave); }
+  .avatar.active::before, .avatar.active::after{ content:""; position:absolute; pointer-events:none; }
   .avatar.active::before{ inset:-7px; border:3px solid #ffe27a; border-radius:14px; animation:ripple 1.6s ease-in-out infinite; }
   .avatar.active::after{ inset:-12px; border:2px solid #9ff0ff; border-radius:18px; opacity:.8; animation:ripple 1.6s ease-in-out -.8s infinite; }
   @keyframes ripple{ 0%,100%{ transform:scale(.97); opacity:1; } 50%{ transform:scale(1.05); opacity:.55; } }
@@ -726,7 +726,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 94</div>
+<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 95</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -986,10 +986,10 @@ void main(){
       gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
       const loc=gl.getAttribLocation(pr,'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
       const uR=gl.getUniformLocation(pr,'R'), uT=gl.getUniformLocation(pr,'T'), uM=gl.getUniformLocation(pr,'M'), uL=gl.getUniformLocation(pr,'Lb'); let vM=1, vL=0;
-      const size=()=>{ const k=Math.min(1,640/Math.max(1,innerWidth)); cv.width=Math.max(2,Math.round(innerWidth*k)); cv.height=Math.max(2,Math.round(innerHeight*k)); gl.viewport(0,0,cv.width,cv.height); };
+      let maxW=640; const size=()=>{ const k=Math.min(1,maxW/Math.max(1,innerWidth)); cv.width=Math.max(2,Math.round(innerWidth*k)); cv.height=Math.max(2,Math.round(innerHeight*k)); gl.viewport(0,0,cv.width,cv.height); };
       size(); addEventListener('resize',size);
       cv.style.filter='none';
-      const loop=ms=>{ gl.uniform2f(uR,cv.width,cv.height); gl.uniform1f(uT,ms/1000); vM+=((window.bgMenu?1:0)-vM)*.12; vL+=((window.bgLobby?1:0)-vL)*.12; gl.uniform1f(uM,vM); gl.uniform1f(uL,vL); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); requestAnimationFrame(loop); };
+      let lastDraw=0; const loop=ms=>{ const gm=!window.bgMenu&&!window.bgLobby; if(ms-lastDraw<(gm?66:33)){ requestAnimationFrame(loop); return; } lastDraw=ms; const want=gm?300:640; if(want!==maxW){ maxW=want; size(); } gl.uniform2f(uR,cv.width,cv.height); gl.uniform1f(uT,ms/1000); vM+=((window.bgMenu?1:0)-vM)*.12; vL+=((window.bgLobby?1:0)-vL)*.12; gl.uniform1f(uM,vM); gl.uniform1f(uL,vL); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
       return;
     }catch(e){ console.warn('bg shader fallback',e); }

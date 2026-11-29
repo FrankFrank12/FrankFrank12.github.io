@@ -712,7 +712,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 88</div>
+<div id="build" onclick="toggleTest()" style="position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 89</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -1438,6 +1438,7 @@ function takeFromView(id){
 }
 async function playCard(seat,card,indicate){
   const g=gen; busy=true; if(seat===viewSeat) selectedId=null; updateButtons();
+  if(ultimateSuit&&card.suit===ultimateSuit) Snd.thunder(indicate?.9:.55);
   if(indicate) sample('teach'); else if(seat===viewSeat&&!botControlled(seat)) sample('select'); else sfx('swoosh');
   hands[seat]=hands[seat].filter(c=>c.id!==card.id);
   if(trick.length>0&&card.suit!==ledSuit) mem.voids[seat].add(ledSuit);
@@ -1930,12 +1931,22 @@ const Snd=(()=>{
   const T=()=>ctx.currentTime;
   function tone(type,f0,f1,dur,vol,dl=0,dest){ const t=T()+dl, o=ctx.createOscillator(), g=ctx.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t); if(f1!==f0) o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
     g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+.004); g.gain.exponentialRampToValueAtTime(.0001,t+dur); o.connect(g); g.connect(dest||sfxB); o.start(t); o.stop(t+dur+.05); }
-  function noise(dur,vol,ft,f0,f1,dl=0,q=1,rise=0){ const t=T()+dl, s=ctx.createBufferSource(); s.buffer=nbuf; s.loop=true; const f=ctx.createBiquadFilter(); f.type=ft; f.Q.value=q; f.frequency.setValueAtTime(f0,t); if(f1!==f0) f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
+  function noise(dur,vol,ft,f0,f1,dl=0,q=1,rise=0,dest){ const t=T()+dl, s=ctx.createBufferSource(); s.buffer=nbuf; s.loop=true; const f=ctx.createBiquadFilter(); f.type=ft; f.Q.value=q; f.frequency.setValueAtTime(f0,t); if(f1!==f0) f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
     const g=ctx.createGain(); g.gain.setValueAtTime(.0001,t); if(rise){ g.gain.exponentialRampToValueAtTime(vol,t+dur*.92); g.gain.exponentialRampToValueAtTime(.0001,t+dur); } else { g.gain.exponentialRampToValueAtTime(vol,t+.005); g.gain.exponentialRampToValueAtTime(.0001,t+dur); }
-    s.connect(f); f.connect(g); g.connect(sfxB); s.start(t,Math.random()*.5); s.stop(t+dur+.05); }
+    s.connect(f); f.connect(g); g.connect(dest||sfxB); s.start(t,Math.random()*.5); s.stop(t+dur+.05); }
   const thud=(v=.6,p=1)=>{ tone('sine',150*p,48,.16,v); noise(.07,v*.7,'lowpass',900,180); };
   const boom=(v=1,len=.9)=>{ tone('sine',90,28,len,v); tone('square',70,30,len*.6,v*.25); noise(len,v*.8,'lowpass',2400,90); };
   const arp=(type,notes,gap,dur,vol,dl=0)=>notes.forEach((f,i)=>tone(type,f,f,dur,vol,dl+i*gap));
+  /* thunder for an ultimate card: lasts the card's flight; a newer one silences the previous one completely */
+  let thCur=null;
+  function thunder(dur){ if(!ctx||st.mute||st.s<=0||ctx.state!=='running') return;
+    if(thCur){ const o=thCur; thCur=null; try{ o.g.gain.cancelScheduledValues(T()); o.g.gain.setValueAtTime(0,T()); setTimeout(()=>{ try{ o.g.disconnect(); }catch(e){} },120); }catch(e){} }
+    const b=ctx.createGain(); b.gain.setValueAtTime(1,T()); b.connect(sfxB); const c={g:b}; thCur=c; dur=Math.max(.35,dur||.6);
+    noise(.09,.5,'highpass',2500,1800,0,1,0,b); tone('sawtooth',900,90,.14,.16,0,b);           /* the crack */
+    noise(dur,.55,'lowpass',1400,70,.03,1,0,b); noise(dur*.8,.22,'bandpass',300,90,.05,2,0,b);   /* the rolling rumble */
+    tone('sine',75,28,dur,.6,.02,b); tone('square',48,30,dur*.7,.12,.03,b);
+    for(let i=0;i<3;i++) noise(.05,.28,'highpass',1800,1800,.08+Math.random()*dur*.7,1,0,b);   /* rolling crackles */
+    setTimeout(()=>{ if(thCur===c) thCur=null; },dur*1000+300); }
   const S={
     click:()=>{ tone('square',880,560,.05,.09); },
     deal:(k=0)=>{ tone('triangle',500+k*700,300+k*400,.035,.07); noise(.03,.05,'highpass',5000,5000); },
@@ -2011,6 +2022,7 @@ const Snd=(()=>{
     menu(on,f){ menuOn=!!on; if(on){ if(ctx&&ctx.state==='running') nextMenu(); } else stopMenu(f); },
     unlock(){ if(!init()) return; if(ctx.state!=='running') ctx.resume().catch(()=>{}); SAMPLES.forEach(loadS); if(menuOn&&!mCur) nextMenu(); if(want&&!cur) music(want.n,want.loop); },
     play(n,a){ if(!(epicOn||n==='swoosh')||!ctx||st.mute||st.s<=0||ctx.state!=='running') return; const now=performance.now(); if(last[n]&&now-last[n]<45) return; last[n]=now; try{ S[n]&&S[n](a); }catch(e){} },
+    thunder,
     sample(n,v){ if(!ctx||st.mute||st.s<=0||ctx.state!=='running') return; const b=sb[n]; if(!b){ loadS(n); return; }
       if(n==='teach'&&(live.tens23||MILE.some(k=>live[k]))) return; if(MILE.includes(n)&&(live.joker||live.joker2)) return; if(n==='joker'||n==='joker2') MILE.forEach(killS); if(MILE.includes(n)) killS('teach'); if(n==='teach'&&live.teach){ const t=live.teach; live.teach=null; try{ t.g.gain.cancelScheduledValues(T()); t.g.gain.setValueAtTime(t.g.gain.value,T()); t.g.gain.linearRampToValueAtTime(0,T()+.03); t.s.stop(T()+.05); }catch(e){} }  /* a new teach cuts the previous one */   /* the 2/3-tens sound has priority; teach stays silent until it ends */ if((n==='joker'||n==='joker2'||n==='tens23')&&live.teach){ const t=live.teach; live.teach=null; try{ t.g.gain.cancelScheduledValues(T()); t.g.gain.setValueAtTime(t.g.gain.value,T()); t.g.gain.linearRampToValueAtTime(0,T()+.03); t.s.stop(T()+.05); }catch(e){} }
       const s=ctx.createBufferSource(); s.buffer=b; const g=ctx.createGain(); const vol=(v||1)*(n==='teach'?.6:1); g.gain.setValueAtTime(vol,T());

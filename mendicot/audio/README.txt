@@ -13,3 +13,4 @@ winwithfour10.mp3 : plays on all four screens when a team wins with all four 10s
 tens23.mp3 : plays when 2 or 3 tens are captured in one hand (everyone); teach.mp3 stays silent while it plays
 dhigith.mp3 - plays on the normal win/loss end scene, on top of the coded jingle
 countdown.mp3 - plays from the start of the lobby countdown through game start (1 s fade in/out)
+joker2.mp3 - second joker-reveal sound, randomly alternates with joker.mp3 (1 s end fade)

@@ -14,3 +14,4 @@ tens23.mp3 : plays when 2 or 3 tens are captured in one hand (everyone); teach.m
 dhigith.mp3 - plays on the normal win/loss end scene, on top of the coded jingle
 countdown.mp3 - plays from the start of the lobby countdown through game start (1 s fade in/out)
 joker2.mp3 - second joker-reveal sound, randomly alternates with joker.mp3 (1 s end fade)
+ten1/ten2/ten3.mp3 - your team's 1st/2nd/3rd ten; en1/en2/en3.mp3 - enemy team's 1st/2nd/3rd ten; rasi.mp3 (rasiyaavija) - whoever captures the last ten (also on a 2-2 tie)

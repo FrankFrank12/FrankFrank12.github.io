@@ -10,3 +10,4 @@ Music slots: epic_win.mp3, epic_lose.mp3 (15s, 120 BPM)
 Menu/lobby playlist: menu1.mp3 ... menu6.mp3 (random, plays fully, then another random; stops at countdown / bot game; resumes back in lobby/menu)
 teach.mp3 (everyone hears it when a card is thrown with Teach), joker.mp3 (everyone hears it on Joker reveal)
 winwithfour10.mp3 : plays on all four screens when a team wins with all four 10s; finishes fully, then menu playlist resumes
+tens23.mp3 : plays when 2 or 3 tens are captured in one hand (everyone); teach.mp3 stays silent while it plays

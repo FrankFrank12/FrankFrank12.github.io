@@ -1,6 +1,6 @@
 Sounds in use (wav):
-  play.wav      you press Play Card
-  select.wav    you select / deselect a card in hand
+  play.wav      you select / deselect a card in hand
+  select.wav    you press Play Card
   turn.wav      it becomes your turn
   lead.wav      the leading (foil) card of the trick changes
   handwon.wav   your team wins a hand

@@ -1,3 +1,9 @@
-Music slots (only the epic ones are wired for now):
-  epic_win.mp3   15 second sweep celebration (120 BPM, starts when the scene starts)
-  epic_lose.mp3  15 second sweep defeat (120 BPM)
+Sounds in use (wav):
+  play.wav      you press Play Card
+  select.wav    you select / deselect a card in hand
+  turn.wav      it becomes your turn
+  lead.wav      the leading (foil) card of the trick changes
+  handwon.wav   your team wins a hand
+  handlost.wav  your team loses a hand
+  (other players' plays use a coded swoosh)
+Music slots: epic_win.mp3, epic_lose.mp3 (15s, 120 BPM)

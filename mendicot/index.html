@@ -365,6 +365,9 @@
   #ldTxt{ margin-top:12px; font-size:15px; opacity:.85; min-height:20px; }
   #ldBtn{ display:none; margin-top:14px; padding:10px 34px; font:inherit; font-size:26px; color:#fff; background:#2fb560; border:3px solid #0b1315; border-radius:14px; box-shadow:0 5px 0 #0b1315; cursor:pointer; animation:ldp 1s ease-in-out infinite alternate; }
   @keyframes ldp{ to{ transform:scale(1.07); } }
+  .trow{ display:flex; align-items:center; gap:10px; background:#16262b; border-radius:10px; padding:6px 10px; margin-bottom:6px; }
+  .trow .tn{ flex:1; text-align:left; font-size:24px; color:#fff; letter-spacing:2px; } .trow .tn small{ display:block; font-size:13px; letter-spacing:0; color:#9fb6bd; }
+  .trow .mb{ height:36px; font-size:18px; padding:0 12px; } .trow .tx{ width:40px; padding:0; }
   .prow.away{ opacity:.4; }
   .prow{ position:absolute; left:10px; width:274px; height:52px; box-sizing:border-box; display:flex; align-items:center; gap:9px; padding:0 8px; border-radius:10px; background:#111d20; border:2px solid #34434a; font-size:18px; overflow:hidden; }
   .prow .pn{ flex:1; min-width:0; line-height:1.05; } .prow .pn b{ font-weight:400; display:block; overflow:hidden; white-space:nowrap; }
@@ -620,8 +623,9 @@
     <div class="sp" id="rkPanel" style="left:150px;top:178px;width:557px;height:146px">
       <div class="sL" style="left:0;right:0;top:12px;text-align:center;color:#f5a21b;font-size:20px">RANKED MATCH</div>
       <div class="sH" style="top:38px">Play 2 vs 2 with three real friends online</div>
-      <button class="mb c grn" id="bHost" style="position:absolute;left:62px;top:72px;width:200px;height:52px;font-size:28px">Host</button>
-      <button class="mb c blu" id="bJoin" style="position:absolute;left:295px;top:72px;width:200px;height:52px;font-size:28px">Join</button>
+      <button class="mb c grn" id="bHost" style="position:absolute;left:24px;top:72px;width:165px;height:52px;font-size:28px">Host</button>
+      <button class="mb c blu" id="bJoin" style="position:absolute;left:196px;top:72px;width:165px;height:52px;font-size:28px">Join</button>
+      <button class="mb c org" id="bTables" style="position:absolute;left:368px;top:72px;width:165px;height:52px;font-size:25px">My tables</button>
     </div>
     <button class="mb c red" id="mBack1" style="position:absolute;left:24px;top:332px;width:110px;height:40px;font-size:20px">Back</button>
   </div>
@@ -632,8 +636,9 @@
       <div class="sL" style="left:40px;top:68px">ROOM NAME</div><input class="cin" id="hName" maxlength="4" spellcheck="false" autocomplete="off" style="left:40px;top:90px">
       <div class="sL" style="left:280px;top:68px">PASSWORD</div><input class="cin" id="hPw" maxlength="4" spellcheck="false" autocomplete="off" style="left:280px;top:90px">
       <button class="mb c org sm2" id="hRoll" style="position:absolute;left:40px;top:158px;width:200px">New random codes</button>
+      <label id="hSaveLbl" style="position:absolute;left:40px;top:196px;font-size:15px;color:#cfe3e8;display:flex;align-items:center;gap:6px"><input type="checkbox" id="hSave" checked style="width:16px;height:16px"> Save as one of My tables</label>
       <button class="mb c grn sm2" id="hCopy" style="position:absolute;left:280px;top:158px;width:200px">Copy invite</button>
-      <div class="sH" style="top:204px">Send the invite on WhatsApp. Friends paste it on the Join screen.</div>
+      <div class="sH" style="top:210px;left:200px">Send the invite on WhatsApp.</div>
       <button class="mb c blu" id="hGo" style="position:absolute;left:130px;top:228px;width:260px;height:48px;font-size:26px">Create Room</button>
     </div>
     <div class="sS" id="hStat" style="top:330px"></div>
@@ -651,6 +656,15 @@
     </div>
     <div class="sS" id="jStat" style="top:330px"></div>
     <button class="mb c red" id="mBack3" style="position:absolute;left:24px;top:332px;width:110px;height:40px;font-size:20px">Back</button>
+  </div>
+
+  <div class="scr" id="sTables">
+    <div class="sp" style="left:118px;top:20px;width:620px;height:300px">
+      <div class="sT" style="top:8px;font-size:32px">MY TABLES</div>
+      <div id="tList" style="position:absolute;left:20px;top:56px;right:20px;bottom:10px;overflow:auto"></div>
+    </div>
+    <div class="sS" id="tStat" style="top:330px"></div>
+    <button class="mb c red" id="mBack4" style="position:absolute;left:24px;top:332px;width:110px;height:40px;font-size:20px">Back</button>
   </div>
 
   <div class="scr" id="sLobby">
@@ -736,7 +750,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 105</div>
+<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 106</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -2219,7 +2233,7 @@ function statsGame(won){ const st=prof.stats; st.gp++; if(won){ st.gw++; if(!ult
 /* ================= online: lobby + lockstep play over WebRTC (PeerJS) ================= */
 const online={on:false,me:0,q:[[],[],[],[]],names:[],cnt:0};
 const net={peer:null,conns:{},hostConn:null,lobby:null,pid:'',isHost:false,room:'',pw:'',cdTimer:null,cdTick:null,startT:null,away:{},toks:{},rx:{},moveLog:[],lastDeal:null,hb:null,rec:null,tok:'',room:'',leaving:false};
-const SCR=['sMode','sHost','sJoin','sLobby'];
+const SCR=['sMode','sHost','sJoin','sLobby','sTables'];
 function showScr(id){ window.bgLobby=(id==='sLobby'); SCR.forEach(x=>$(x).classList.toggle('show',x===id)); }
 function mtoast(m){ const t=$('mToast'); t.textContent=m; t.classList.add('show'); clearTimeout(mtoast.t); mtoast.t=setTimeout(()=>t.classList.remove('show'),2600); }
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -2255,9 +2269,28 @@ $('mBack2').onclick=()=>showScr('sMode'); $('mBack3').onclick=()=>showScr('sMode
 $('hRoll').onclick=()=>{ $('hName').value=rcode(); $('hPw').value=rcode(); };
 $('hCopy').onclick=async()=>{ const r=$('hName').value, p=$('hPw').value; if(r.length!==4||p.length!==4){ $('hStat').textContent='Name and password need 4 letters or numbers'; return; } const ok=await copyText(inviteText(r,p)); $('hStat').textContent=ok?'Invite copied. Paste it in WhatsApp!':'Copy failed, please copy the codes by hand'; };
 $('lbCopy').onclick=async()=>{ if(!net.lobby) return; const ok=await copyText(inviteText(net.lobby.room,net.pw)); mtoast(ok?'Invite copied!':'Copy failed'); };
-$('jPaste').onclick=async()=>{ let t=''; try{ t=await navigator.clipboard.readText(); }catch(e){} const inv=parseInvite(t); if(inv){ $('jName').value=inv.r; $('jPw').value=inv.p; $('jStat').textContent='Invite pasted!'; } else $('jStat').textContent='Nothing to paste. Long-press a box and choose Paste.'; };
+$('jPaste').onclick=async()=>{ let t=''; try{ t=await navigator.clipboard.readText(); }catch(e){} const inv=parseInvite(t); if(inv){ $('jName').value=inv.r; $('jPw').value=inv.p; $('jStat').textContent='Invite pasted! Joining…'; setTimeout(()=>$('jGo').click(),250); } else $('jStat').textContent='Nothing to paste. Long-press a box and choose Paste.'; };
 
 /* ----- networking helpers ----- */
+/* ----- My tables: rooms remembered on this device (host: a fixed room to reopen; friend: a room to rejoin in one tap) ----- */
+const TAB_KEY='delicoat.tables.v1';
+function tabLoad(){ try{ const a=JSON.parse(localStorage.getItem(TAB_KEY)||'[]'); return Array.isArray(a)?a.filter(t=>t&&/^[A-Z0-9]{4}$/.test(t.r)&&/^[A-Z0-9]{4}$/.test(t.p)):[]; }catch(e){ return []; } }
+function tabSave(a){ try{ localStorage.setItem(TAB_KEY,JSON.stringify(a.slice(0,8))); }catch(e){} }
+function tabAdd(r,p,mine,label){ const a=tabLoad().filter(t=>t.r!==r); a.unshift({r,p,mine:!!mine,label:String(label||'').slice(0,24),ts:Date.now()}); tabSave(a); }
+let tabAbort=0;
+function renderTables(){ const a=tabLoad(), L=$('tList');
+  if(!a.length){ L.innerHTML='<div class="sH" style="position:static;padding:30px 20px">No saved tables yet.<br>Host a room with "Save as one of My tables" ticked, or join a friend\'s room once - it is saved here automatically.</div>'; return; }
+  L.innerHTML=a.map((t,i)=>`<div class="trow"><div class="tn">${esc(t.r)}<small>${t.mine?'Hosted by you':'Friend\'s table'+(t.label?' · '+esc(t.label):'')}</small></div><button class="mb c ${t.mine?'grn':'blu'} tgo" data-i="${i}">${t.mine?'OPEN':'JOIN'}</button><button class="mb c red tx" data-i="${i}">&#10005;</button></div>`).join('');
+  L.querySelectorAll('.tgo').forEach(b=>b.onclick=()=>openTable(a[+b.dataset.i]));
+  L.querySelectorAll('.tx').forEach(b=>b.onclick=()=>{ const t=a[+b.dataset.i]; tabSave(tabLoad().filter(x=>x.r!==t.r)); renderTables(); }); }
+async function openTable(t){ const st=$('tStat'), tok=++tabAbort;
+  if(t.mine){ $('hName').value=t.r; $('hPw').value=t.p; $('hStat').textContent=''; $('hSave').checked=true; showScr('sHost'); $('hGo').click(); return; }
+  for(let i=0;i<60&&tok===tabAbort;i++){
+    st.textContent=i?`Waiting for the host to open the table… (${i})`:'Joining…';
+    try{ await joinRoom(t.r,t.p); if(tok!==tabAbort){ leaveRoom(); return; } st.textContent=''; tabAdd(t.r,t.p,false,(net.lobby&&net.lobby.players[0]&&net.lobby.players[0].name)||t.label); showScr('sLobby'); renderLobby(); return; }
+    catch(e){ const m=(e&&e.msg)||''; cleanupNet(); if(!/not found/i.test(m)){ st.textContent=m||'Could not join'; return; } await new Promise(r=>setTimeout(r,3000)); } } }
+$('bTables').onclick=()=>{ $('tStat').textContent=''; renderTables(); showScr('sTables'); };
+$('mBack4').onclick=()=>{ tabAbort++; $('tStat').textContent=''; showScr('sMode'); };
 function cleanupNet(){ net.prev=null; lastProfSig=''; clearInterval(net.hb); net.hb=null; for(const k in net.away) clearTimeout(net.away[k]); net.away={}; net.toks={}; net.rx={}; net.moveLog=[]; net.lastDeal=null; net.rec=null; net.tok=''; net.leaving=false; netBan(''); clearTimeout(net.cdTimer); clearInterval(net.cdTick); try{ net.peer&&net.peer.destroy(); }catch(e){} net.peer=null; net.conns={}; net.hostConn=null; net.lobby=null; net.isHost=false; net.pid=''; $('cd').classList.remove('show'); }
 function sendAll(m,except){ for(const pid in net.conns){ if(pid!==except){ try{ net.conns[pid].send(m); }catch(e){} } } }
 function bcastLobby(){ sendAll({t:'L',lobby:net.lobby}); renderLobby(); }
@@ -2533,7 +2566,7 @@ $('hGo').onclick=async()=>{
   const r=$('hName').value, p=$('hPw').value; const st=$('hStat');
   if(!/^[A-Z0-9]{4}$/.test(r)||!/^[A-Z0-9]{4}$/.test(p)){ st.textContent='Name and password must be 4 letters or numbers'; return; }
   st.textContent='Creating room…'; $('hGo').disabled=true;
-  try{ await hostRoom(r,p); st.textContent=''; showScr('sLobby'); renderLobby(); }
+  try{ await hostRoom(r,p); st.textContent=''; if($('hSave').checked) tabAdd(r,p,true,'My table'); showScr('sLobby'); renderLobby(); }
   catch(e){ st.textContent=e&&e.type==='unavailable-id'?'That room name is taken. Try another one.':'Could not reach the online server ('+((e&&(e.type||e.message))||'?')+')'; cleanupNet(); }
   $('hGo').disabled=false;
 };
@@ -2541,7 +2574,7 @@ $('jGo').onclick=async()=>{
   const r=$('jName').value, p=$('jPw').value, st=$('jStat');
   if(!/^[A-Z0-9]{4}$/.test(r)||!/^[A-Z0-9]{4}$/.test(p)){ st.textContent='Enter the 4-character room name and password'; return; }
   st.textContent='Joining…'; $('jGo').disabled=true;
-  try{ await joinRoom(r,p); st.textContent=''; showScr('sLobby'); renderLobby(); }
+  try{ await joinRoom(r,p); st.textContent=''; tabAdd(r,p,false,(net.lobby&&net.lobby.players[0]&&net.lobby.players[0].name)||''); showScr('sLobby'); renderLobby(); }
   catch(e){ st.textContent=(e&&e.msg)||'Could not join'; cleanupNet(); }
   $('jGo').disabled=false;
 };

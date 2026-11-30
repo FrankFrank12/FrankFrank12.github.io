@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "in.delicoat.app",
+    "sha256_cert_fingerprints": ["EA:CD:ED:10:37:A8:C0:53:E1:36:E1:E0:4A:D7:65:8C:07:DE:E3:25:86:DF:62:DE:DC:BB:F8:99:03:C9:46:EA"]
+  }
+}]

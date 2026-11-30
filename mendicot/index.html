@@ -433,10 +433,10 @@
   .esDz{ position:absolute; left:50%; margin-left:-35px; width:70px; height:16px; opacity:0; }
   .esDz i{ position:absolute; left:30px; top:0; font-style:normal; color:#ffd84a; font-size:18px; animation:esOrbit 1.1s linear infinite; text-shadow:0 1px 0 #000; }
   @keyframes esOrbit{ 0%{ transform:translate(26px,0) scale(1);} 25%{ transform:translate(0,5px) scale(1.25);} 50%{ transform:translate(-26px,0) scale(1);} 75%{ transform:translate(0,-5px) scale(.7);} 100%{ transform:translate(26px,0) scale(1);} }
-  #esT{ position:absolute; left:0; right:0; top:2px; text-align:center; font-size:50px; letter-spacing:4px; opacity:0; text-shadow:-3px 0 #101a1d,3px 0 #101a1d,0 -3px #101a1d,0 3px #101a1d,0 8px 0 #101a1d; }
-  #esS{ position:absolute; left:0; right:0; top:54px; text-align:center; font-size:19px; color:#e8f3f1; opacity:0; text-shadow:0 2px 0 #000; }
-  #esBtns{ position:absolute; left:0; right:0; top:346px; display:flex; justify-content:center; gap:18px; opacity:0; pointer-events:none; }
-  #esBtns .mb{ height:42px; font-size:22px; width:170px; position:relative; }
+  #esT{ position:absolute; left:0; right:0; top:0; text-align:center; font-size:46px; letter-spacing:4px; opacity:0; text-shadow:-3px 0 #101a1d,3px 0 #101a1d,0 -3px #101a1d,0 3px #101a1d,0 8px 0 #101a1d; }
+  #esS{ position:absolute; left:0; right:0; top:48px; text-align:center; font-size:19px; color:#e8f3f1; opacity:0; text-shadow:0 2px 0 #000; }
+  #esBtns{ position:absolute; left:0; right:0; top:330px; display:flex; justify-content:center; gap:18px; opacity:0; pointer-events:none; }
+  #esBtns .mb{ height:38px; font-size:21px; width:170px; position:relative; }
   .esP{ position:absolute; border-radius:50%; pointer-events:none; }
 
   /* ---------- epic sweep scene ---------- */
@@ -483,7 +483,7 @@
   .rkS svg,.rkS img{ width:100%; height:100%; } .rkS.lock{ background:#26343a; border:2px solid #3b4a50; border-radius:10px; color:#6d8283; font-size:26px; }
   .rkS.cur::after{ content:''; position:absolute; inset:-5px; border:3px solid #fff; border-radius:12px; box-shadow:0 0 12px #fff; }
   #rkBan{ position:absolute; left:0; right:0; top:128px; text-align:center; font-size:56px; letter-spacing:3px; opacity:0; pointer-events:none; text-shadow:-3px 0 #101a1d,3px 0 #101a1d,0 -3px #101a1d,0 3px #101a1d,0 7px 0 #101a1d; }
-  #rkBtn{ position:absolute; left:318px; top:322px; width:220px; height:46px; font-size:22px; opacity:0; pointer-events:none; }
+  #rkBtn{ position:absolute; left:318px; top:314px; width:220px; height:46px; font-size:22px; opacity:0; pointer-events:none; }
   .rkMini{ display:flex; gap:4px; margin-top:8px; } .rkMini .rkS{ width:24px; height:26px; } .rkMini .rkS.lock{ font-size:15px; border-radius:6px; border-width:1px; }
   .rkPr{ display:flex; align-items:center; gap:8px; } .rkPr b{ font-weight:400; font-size:17px; line-height:1.05; color:#fff; }
   .rkPr small{ display:block; font-size:13px; color:#9fb3b1; }
@@ -627,7 +627,7 @@
       <button class="mb c blu" id="bJoin" style="position:absolute;left:196px;top:72px;width:165px;height:52px;font-size:28px">Join</button>
       <button class="mb c org" id="bTables" style="position:absolute;left:368px;top:72px;width:165px;height:52px;font-size:25px">My tables</button>
     </div>
-    <button class="mb c red" id="mBack1" style="position:absolute;left:24px;top:332px;width:110px;height:40px;font-size:20px">Back</button>
+    <button class="mb c red" id="mBack1" style="position:absolute;left:24px;top:322px;width:110px;height:40px;font-size:20px">Back</button>
   </div>
 
   <div class="scr" id="sHost">
@@ -642,7 +642,7 @@
       <button class="mb c blu" id="hGo" style="position:absolute;left:130px;top:240px;width:260px;height:44px;font-size:26px">Create Room</button>
     </div>
     <div class="sS" id="hStat" style="top:330px"></div>
-    <button class="mb c red" id="mBack2" style="position:absolute;left:24px;top:332px;width:110px;height:40px;font-size:20px">Back</button>
+    <button class="mb c red" id="mBack2" style="position:absolute;left:24px;top:322px;width:110px;height:40px;font-size:20px">Back</button>
   </div>
 
   <div class="scr" id="sJoin">
@@ -655,7 +655,7 @@
       <button class="mb c blu" id="jGo" style="position:absolute;left:130px;top:228px;width:260px;height:48px;font-size:26px">Join Room</button>
     </div>
     <div class="sS" id="jStat" style="top:330px"></div>
-    <button class="mb c red" id="mBack3" style="position:absolute;left:24px;top:332px;width:110px;height:40px;font-size:20px">Back</button>
+    <button class="mb c red" id="mBack3" style="position:absolute;left:24px;top:322px;width:110px;height:40px;font-size:20px">Back</button>
   </div>
 
   <div class="scr" id="sTables">
@@ -664,7 +664,7 @@
       <div id="tList" style="position:absolute;left:20px;top:56px;right:20px;bottom:10px;overflow:auto"></div>
     </div>
     <div class="sS" id="tStat" style="top:330px"></div>
-    <button class="mb c red" id="mBack4" style="position:absolute;left:24px;top:332px;width:110px;height:40px;font-size:20px">Back</button>
+    <button class="mb c red" id="mBack4" style="position:absolute;left:24px;top:322px;width:110px;height:40px;font-size:20px">Back</button>
   </div>
 
   <div class="scr" id="sLobby">
@@ -673,8 +673,8 @@
     <div class="sp" style="left:24px;top:58px;width:298px;height:262px"><div id="lbPlayers"></div></div>
     <div class="sp" style="left:338px;top:58px;width:495px;height:196px"><div id="lbTeams"></div></div>
     <div class="sS" id="lbStat" style="left:338px;width:495px;top:268px;font-size:17px"></div>
-    <button class="mb c red" id="lbLeave" style="position:absolute;left:24px;top:332px;width:120px;height:40px;font-size:20px">Leave</button>
-    <button class="mb c grn" id="lbReady" style="position:absolute;left:603px;top:316px;width:230px;height:52px;font-size:28px" disabled>READY</button>
+    <button class="mb c red" id="lbLeave" style="position:absolute;left:24px;top:322px;width:120px;height:40px;font-size:20px">Leave</button>
+    <button class="mb c grn" id="lbReady" style="position:absolute;left:603px;top:306px;width:230px;height:52px;font-size:28px" disabled>READY</button>
     <div id="cd"><small>GAME STARTS IN</small><div id="cdN">7</div></div>
   </div>
 
@@ -750,7 +750,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 108</div>
+<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 109</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -2553,7 +2553,7 @@ function renderLobby(){
   $('lbStat').textContent=st;
   if(host){ btn.textContent='START'; btn.className='mb c blu'; btn.disabled=!(lobbyPhase&&valid&&rdy===3&&!awayP); }
   else { btn.textContent=me.ready?'NOT READY':'READY'; btn.className='mb c '+(me.ready?'org':'grn'); btn.disabled=!(lobbyPhase&&valid); }
-  btn.style.cssText='position:absolute;left:603px;top:316px;width:230px;height:52px;font-size:28px';
+  btn.style.cssText='position:absolute;left:603px;top:306px;width:230px;height:52px;font-size:28px';
 }
 function hostOrSend(m){ if(net.isHost) hostAct(net.pid,m); else if(net.hostConn) try{ net.hostConn.send(m); }catch(e){} }
 $('lbReady').onclick=()=>{ const L=net.lobby; if(!L) return; if(net.isHost) hostAct(net.pid,{t:'start'}); else { const me=L.players.find(p=>p.pid===net.pid); hostOrSend({t:'ready',v:!(me&&me.ready)}); } };
@@ -2622,7 +2622,7 @@ async function showEnd(youWin,why,sweep){
   const win=youWin?['bottom','top']:['left','right'], lose=youWin?['left','right']:['bottom','top'];
   const col=youWin?'#3d8bff':'#ff5a5a', lcol=youWin?'#ff5a5a':'#3d8bff';
   const box=$('esBox'), sc=$('endScene'); box.innerHTML='';
-  const X=[330,527], WY=104, LY=232;
+  const X=[330,527], WY=96, LY=216;
   const mk=(seat,x,y,isW)=>{
     const d=document.createElement('div'); d.className='esA'; d.style.left=x+'px'; d.style.top=y+'px';
     const nm=esc(seatName[seat]||seat);
@@ -2738,7 +2738,7 @@ async function showEpic(youWin,why){
   const acc=youWin?'#ffd84a':'#ff4a4a', cols=youWin?['#ffd84a','#fff3a8','#3d8bff','#ff6a8a','#5dff8f','#fff']:['#ff4a4a','#ff8a5a','#b04aff','#fff','#ffb0a0'];
   const sc=$('endScene'), box=$('esBox'), glc=$('esGL'), fxc=$('esFx'), flashEl=$('esFlash');
   box.innerHTML=''; sc.classList.add('show','epic'); if(epicDbg) sc.classList.add('dbgE');
-  const X=[330,527], WY=104, LY=232, drop=LY+84-6-(WY+84);
+  const X=[330,527], WY=96, LY=216, drop=LY+84-6-(WY+84);
   const A=(el,kf,o)=>el.animate(kf,Object.assign({fill:'forwards'},o)).finished.catch(()=>{});
   const at=(b,fn)=>setTimeout(()=>{ if(alive()) fn(); },b*BEAT);
   const ivs=[]; const every=(ms,fn)=>{ const id=setInterval(()=>{ if(!alive()){ clearInterval(id); return; } fn(); },ms); ivs.push(id); return id; };
@@ -2943,7 +2943,7 @@ async function showRank(){
   const setShield=on=>{ $('rkShield').className=on?'on':''; $('rkShield').innerHTML=shieldSVG(on)+`<div>${on?'RANK SHIELD ACTIVE':'NO RANK SHIELD'}</div>`; };
   const setLadder=()=>{ $('rkLadder').innerHTML=ladderHTML(best,curR,44); };
   const ban=$('rkBan'), btn=$('rkBtn');
-  btn.textContent=rkDebug?'Close (debug)':'Return to Lobby'; btn.style.opacity=0; btn.style.pointerEvents='none'; ban.style.opacity=0;
+  btn.getAnimations().forEach(x=>x.cancel()); btn.textContent=rkDebug?'Close (debug)':'Return to Lobby'; btn.style.opacity=0; btn.style.visibility='hidden'; btn.style.pointerEvents='none'; ban.style.opacity=0;
   $('rkLines').innerHTML=''; setBadge(); setBar(curRR); setShield(curSh); setLadder();
   sc.classList.add('show'); A($('rkDim'),[{opacity:0},{opacity:1}],{duration:300});
   A($('rkBadge'),[{transform:'scale(.3) rotate(-12deg)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.7},{transform:'scale(1)',opacity:1}],{duration:520,easing:'ease-out'});
@@ -2993,7 +2993,7 @@ async function showRank(){
   }
   setBar(pr.calc.rr); curRR=pr.calc.rr; curSh=pr.calc.sh; setShield(curSh);
   await sl(500); if(!alive()) return;
-  btn.style.pointerEvents='auto'; A(btn,[{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'translateY(0)'}],{duration:420,easing:'cubic-bezier(.2,1.4,.4,1)'});
+  btn.style.visibility='visible'; btn.style.pointerEvents='auto'; A(btn,[{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'translateY(0)'}],{duration:420,easing:'cubic-bezier(.2,1.4,.4,1)'});
 }
 $('rkBtn').onclick=()=>{ if(rkDebug){ rkDebug=false; hideRank(); return; } hideRank(); toLobby(); };
 $('esLobby').onclick=()=>{ hideEnd(); showRank(); };

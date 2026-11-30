@@ -8,8 +8,8 @@ if(!isMainThread){
 const arg=(k,d)=>{ const i=process.argv.indexOf('--'+k); return i>=0?process.argv[i+1]:d; };
 const N=+arg('games',100), A=arg('a','v1'), B=arg('b','v1'), analyze=+arg('analyze',5), W=+arg('workers',require('os').cpus().length), out=arg('out','results/last.json'), budget=+arg('budget',3e6);
 const srcs={}; for(const n of new Set([A,B])) srcs[n]=fs.readFileSync(path.join(__dirname,'brains',n+'.js'),'utf8');
-const games=[]; for(let i=0;i<N;i++) games.push(i%2?{idx:i,A:B,B:A}:{idx:i,A:A,B:B});   // swap sides every other game
-const chunks=Array.from({length:W},()=>[]); games.forEach((g,i)=>chunks[i%W].push(g));
+const games=[]; for(let i=0;i<N;i+=2){ const deal=E.newDeal(); games.push({idx:i,pair:i/2,A:A,B:B,deal},{idx:i+1,pair:i/2,A:B,B:A,deal}); }   // every deal is played twice, sides swapped
+const chunks=Array.from({length:W},()=>[]); games.forEach((g,i)=>chunks[(i>>1)%W].push(g));
 let done=0, all=[]; const t0=Date.now();
 let fin=0;
 chunks.forEach(ch=>{ if(!ch.length){ fin++; return; }
@@ -20,5 +20,5 @@ chunks.forEach(ch=>{ if(!ch.length){ fin++; return; }
 function finish(){
   all.sort((a,b)=>a.idx-b.idx);
   fs.mkdirSync(path.dirname(out),{recursive:true}); fs.writeFileSync(out,JSON.stringify(all));
-  const S=E.summarize(all); console.log('\n'+JSON.stringify(S,null,1)); console.log('saved',out,'in',((Date.now()-t0)/1000).toFixed(0)+'s');
+  const S=E.summarize(all); if(A!==B) console.log('DUPLICATE',JSON.stringify(E.duplicate(all,A,B))); console.log('\n'+JSON.stringify(S,null,1)); console.log('saved',out,'in',((Date.now()-t0)/1000).toFixed(0)+'s');
 }

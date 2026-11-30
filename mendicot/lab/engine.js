@@ -20,13 +20,17 @@ function makeBrain(src){
 }
 
 /* ---------- one full game ---------- */
+function newDeal(){
+  const deck=shuffle(DECK); const joker=deck.pop(); const twelve=SEATS[Math.floor(Math.random()*4)];
+  const hands={bottom:[],left:[],top:[],right:[]};
+  for(let r=0;r<13;r++) for(const s of SEATS) if(s!==twelve||r<12) hands[s].push(deck.pop().id);
+  return {joker:joker.id,twelve,hands};
+}
 function playGame(brains,opt){
   opt=opt||{};
   const t0=Date.now();
-  const deck=shuffle(DECK); const joker=deck.pop();
-  const twelve=opt.twelve||SEATS[Math.floor(Math.random()*4)];
-  const hands={bottom:[],left:[],top:[],right:[]};
-  for(let r=0;r<13;r++) for(const s of SEATS) if(s!==twelve||r<12) hands[s].push(deck.pop());
+  const deal=opt.deal||newDeal(); const joker=BYID[deal.joker], twelve=deal.twelve;
+  const hands={}; SEATS.forEach(s=>hands[s]=deal.hands[s].map(id=>BYID[id]));
   const hands0={}; SEATS.forEach(s=>hands0[s]=hands[s].map(c=>c.id));
   const mem={played:new Set(),voids:{bottom:new Set(),left:new Set(),top:new Set(),right:new Set()},teach:[]};
   let revealed=false, ult=null, trick=[], led=null, trickNo=1, cur=twelve;
@@ -174,7 +178,7 @@ function runBatch(job,brainSrcs,onGame){
   const brains={}; for(const k in brainSrcs) brains[k]=makeBrain(brainSrcs[k]);
   const out=[];
   for(const g of job.games){                       // g = {idx, A:'v1', B:'v2'}
-    const rec=playGame({A:brains[g.A],B:brains[g.B]},{names:{A:g.A,B:g.B}}); rec.idx=g.idx;
+    const rec=playGame({A:brains[g.A],B:brains[g.B]},{names:{A:g.A,B:g.B},deal:g.deal}); rec.idx=g.idx; rec.pair=g.pair;
     if(job.analyze) analyzeGame(rec,job.analyze,job.budget||3e6);
     out.push(rec); if(onGame) onGame(rec);
   }
@@ -198,6 +202,36 @@ function summarize(recs){
   return S;
 }
 const E_TEAM=TEAM;
+/* ---- cheap early-game checks that need no solver (use the real hands stored in each move's snapshot) ---- */
+function earlyChecks(rec,out){
+  const rvv=rv;
+  for(const tr of rec.tricks){
+    for(const p of tr.plays){
+      const team=TEAM[p.seat], nm=rec.brains[team], o=out[nm]||(out[nm]={safeOpp:0,safeTaken:0,safeByTrick:{},gifts:0,giftsForced:0,giftByTrick:{},tensLost:0});
+      const sn=p.snap, h=sn.hands.map(a=>a.map(id=>BYID[id])), me=SEATS.indexOf(p.seat);
+      const led=sn.led; const tl=sn.trick.length;
+      // 1) safe 10 opportunity: partner currently winning, I hold a legal 10, and no later opponent can beat the winning card
+      if(tl>0){
+        const tcs=sn.trick.map(q=>({seat:q[0],c:BYID[q[1]]})); const ult=sn.ult;
+        const str=c=>(ult&&c.suit===ult)?200+rvv(c.rank):(c.suit===led?100+rvv(c.rank):0);
+        let b=tcs[0]; for(const q of tcs) if(str(q.c)>str(b.c)) b=q;
+        const legal=p.legal.map(id=>BYID[id]), tens=legal.filter(c=>c.rank==='10');
+        if(TEAM[b.seat]===team&&tens.length){
+          let beat=false; const bs=str(b.c);
+          for(let i=1;i<=3-tl;i++){ const o2=(me+i)%4; if(TEAM[SEATS[o2]]===team) continue; const oh=h[o2], f=oh.filter(c=>c.suit===led), pl=f.length?f:oh;
+            if(pl.some(c=>str(c)>bs)) beat=true;
+            if(!sn.revealed&&SEATS[o2]!==sn.twelve&&!f.length&&BYID[rec.joker]&&oh.some(c=>c.suit===BYID[rec.joker].suit)) beat=true; }
+          if(!beat){ o.safeOpp++; const k=o.safeByTrick[tr.no]||(o.safeByTrick[tr.no]={opp:0,taken:0}); k.opp++; if(BYID[p.card].rank==='10'){ o.safeTaken++; k.taken++; } }
+        }
+      }
+      // 2) voluntary gift: I played a 10 although I had another legal card, and the other team won the trick
+      if(BYID[p.card].rank==='10'&&tr.winTeam!==team){
+        o.tensLost++; if(p.legal.length>1){ o.gifts++; const k=o.giftByTrick[tr.no]||(o.giftByTrick[tr.no]=0); o.giftByTrick[tr.no]=k+1; } else o.giftsForced++;
+      }
+    }
+  }
+}
+function early(recs){ const out={}; for(const r of recs) earlyChecks(r,out); return out; }
 /* what kind of mistake was this? (for the report) */
 function classify(p){
   const a=p.ana; if(!a||!a.kind||a.kind==='best') return null;
@@ -211,6 +245,16 @@ function classify(p){
   if(ch.suit!==bc.suit) return 'wrong suit choice';
   return 'other';
 }
-root.LabEngine={SEATS,TEAM,makeBrain,playGame,analyzeGame,runBatch,summarize,classify,DECK,BYID};
+/* duplicate scoring: both brains play the SAME deal from both sides; this removes most of the luck */
+function duplicate(recs,X,Y){
+  const by={}; for(const r of recs) (by[r.pair]=by[r.pair]||[]).push(r);
+  let xw=0,yw=0,split=0,n=0,tensX=0,tensY=0;
+  for(const k in by){ const g=by[k]; if(g.length!==2) continue; n++; let x=0;
+    for(const r of g){ const xt=r.brains.A===X?'A':'B'; if(r.result.winner===xt) x++; const R=r.result; tensX+=xt==='A'?R.tensA:R.tensB; tensY+=xt==='A'?R.tensB:R.tensA; }
+    if(x===2) xw++; else if(x===0) yw++; else split++; }
+  const dec=xw+yw, p=dec?xw/dec:0.5, z=dec?(xw-yw)/Math.sqrt(dec):0;
+  return {deals:n,xSweep:xw,ySweep:yw,split,tensX,tensY,z:+z.toFixed(2)};
+}
+root.LabEngine={newDeal,duplicate,SEATS,TEAM,makeBrain,playGame,analyzeGame,runBatch,summarize,classify,early,DECK,BYID};
 if(typeof module!=='undefined') module.exports=root.LabEngine;
 })(typeof self!=='undefined'?self:(typeof global!=='undefined'?global:this));

@@ -32,6 +32,7 @@
 <div id="out" style="display:none">
   <div class="card"><h3 style="margin-top:0">Result</h3><div id="sum"></div></div>
   <div class="card"><h3 style="margin-top:0">Where the bots went wrong (hindsight)</h3><div id="cats"></div></div>
+  <div class="card"><h3 style="margin-top:0">Early-game checks (no solver needed)</h3><div id="early"></div></div>
   <div class="card"><button id="dl">Download full results (JSON)</button> <button id="cp" class="s">Copy summary text</button><pre id="txt" style="display:none"></pre></div>
   <div class="card"><h3 style="margin-top:0">Games <span class="dim">(click one)</span></h3><div id="games"></div></div>
   <div class="card" id="view" style="display:none"></div>
@@ -53,8 +54,8 @@ $('stop').onclick=()=>{ stopAll(); $('pt').textContent='Stopped.'; };
 $('go').onclick=()=>{
   const A=$('bA').value, B=$('bB').value, N=Math.max(2,+$('n').value|0), an=+$('an').value|0, W=Math.max(1,+$('wk').value|0);
   const used={}; used[A]=srcs[A]; used[B]=srcs[B];
-  const games=[]; for(let i=0;i<N;i++) games.push(i%2?{idx:i,A:B,B:A}:{idx:i,A:A,B:B});
-  const chunks=Array.from({length:W},()=>[]); games.forEach((g,i)=>chunks[i%W].push(g));
+  const games=[]; for(let i=0;i<N;i+=2){ const deal=E.newDeal(); games.push({idx:i,pair:i/2,A:A,B:B,deal},{idx:i+1,pair:i/2,A:B,B:A,deal}); }
+  const chunks=Array.from({length:W},()=>[]); games.forEach((g,i)=>chunks[(i>>1)%W].push(g));
   recs=[]; let done=0, fin=0, t0=performance.now(); $('go').disabled=true; $('stop').disabled=false; $('out').style.display='none';
   const code=engineText+`\n;onmessage=e=>{ const r=LabEngine.runBatch(e.data.job,e.data.srcs,()=>postMessage({progress:1})); postMessage({done:r}); };`;
   const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
@@ -70,10 +71,11 @@ const pct=(a,b)=>b?(100*a/b).toFixed(1)+'%':'-';
 function wilson(w,n){ if(!n) return ''; const z=1.96,p=w/n,d=1+z*z/n,c=p+z*z/(2*n),m=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n)); return `${(100*(c-m)/d).toFixed(0)}–${(100*(c+m)/d).toFixed(0)}%`; }
 function summaryText(A,B){
   const S=E.summarize(recs), N=recs.length; let t=`Bot Lab · ${N} games · A=${A} vs B=${B} (sides swapped every other game)\n`;
-  if(A!==B){ const w=recs.filter(r=>r.brains[r.result.winner]===A).length; t+=`${A} wins ${w}/${N} = ${pct(w,N)} (95% CI ${wilson(w,N)})\n`; }
+  if(A!==B){ const w=recs.filter(r=>r.brains[r.result.winner]===A).length; t+=`${A} wins ${w}/${N} = ${pct(w,N)} (95% CI ${wilson(w,N)})\n`; const d=E.duplicate(recs,A,B); t+=`Same-deal duplicate test (each deal played from both sides): ${A} won both ${d.xSweep}, ${B} won both ${d.ySweep}, split ${d.split}; z=${d.z} (|z|>2 means a real difference)\n`; }
   for(const n in S){ const o=S[n]; t+=`\n[${n}] games ${o.games}, wins ${o.wins} (${pct(o.wins,o.games)}), tens ${o.tens} for / ${o.tensAgainst} against, hands ${o.hands}, all-4-tens wins ${o.wins4}, swept ${o.sweptByOpp}, avg ${(o.ms/o.moves).toFixed(1)} ms/move (max ${o.maxMs})`;
     if(o.analyzed) t+=`\n   hindsight: ${o.analyzed} analysed moves · best ${pct(o.best,o.analyzed)} · inaccuracies ${o.inacc} · blunders ${o.blunder} (a blunder flips the result under perfect information)`;
     if(o.cats) t+='\n   mistakes: '+Object.entries(o.cats).sort((a,b)=>(b[1].blunder*3+b[1].inacc)-(a[1].blunder*3+a[1].inacc)).map(([k,v])=>`${k} (${v.blunder} blunders, ${v.inacc} inaccuracies)`).join('; '); t+='\n'; }
+  { const e=E.early(recs); for(const n in e){ const o=e[n]; t+=`\n[${n}] safe 10 throws taken ${o.safeTaken}/${o.safeOpp}; 10s given away by choice ${o.gifts}, by force ${o.giftsForced}`; } }
   return t;
 }
 function cardsHTML(ids,hl){ return '<span class="cards">'+ids.map(id=>`<span class="${/[♥♦]/.test(id)?'r ':''}${id.startsWith('10')?'t':''}">${id}</span>`).join('')+'</span>'; }
@@ -89,6 +91,9 @@ function render(A,B){
   recs.forEach((r,i)=>{ const R=r.result; const mist=r.tricks.flatMap(t=>t.plays).filter(p=>p.ana&&(p.ana.kind==='blunder')).length; const inn=r.tricks.flatMap(t=>t.plays).filter(p=>p.ana&&p.ana.kind==='inaccuracy').length;
     g+=`<tr data-i="${i}"><td>${r.idx+1}</td><td>${r.brains.A} / ${r.brains.B}</td><td>${R.winner} (${r.brains[R.winner]})</td><td>${R.tensA}–${R.tensB}</td><td>${R.handsA}–${R.handsB}</td><td>${r.twelve}</td><td>${mist?`<span class="bad">${mist} blunder</span> `:''}${inn?`<span class="warn">${inn} inacc.</span>`:''}</td></tr>`; });
   $('games').innerHTML=g+'</table>'; $('games').querySelectorAll('tr[data-i]').forEach(tr=>tr.onclick=()=>showGame(+tr.dataset.i));
+  { const e=E.early(recs); let t='<table><tr><th>Brain</th><th>Safe 10 throws taken</th><th>Trick 1</th><th>10s given away by choice</th><th>10s lost by force</th></tr>';
+    for(const n in e){ const o=e[n], k=o.safeByTrick[1]||{opp:0,taken:0}; t+=`<tr><td>${n}</td><td>${o.safeTaken} / ${o.safeOpp} (${pct(o.safeTaken,o.safeOpp)})</td><td>${k.taken} / ${k.opp}</td><td class="bad">${o.gifts}</td><td>${o.giftsForced}</td></tr>`; }
+    $('early').innerHTML=t+'</table><p class="dim">"Safe 10 throw" = my side was winning the trick, I had a legal 10 and, looking at everyone\'s real cards, nobody behind me could beat the winner. A bot cannot always know this, so 100% is not the goal; "given away by choice" = I played a 10 on a trick the other team won although I had another legal card.</p>'; }
   $('txt').textContent=summaryText(A,B);
   $('dl').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(recs)],{type:'application/json'})); a.download=`botlab_${A}_vs_${B}_${N}games.json`; a.click(); };
   $('cp').onclick=()=>{ $('txt').style.display='block'; navigator.clipboard&&navigator.clipboard.writeText($('txt').textContent).catch(()=>{}); };

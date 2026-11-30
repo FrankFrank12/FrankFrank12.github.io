@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>DeliCoat · Bot Lab</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+ body{ margin:0; background:#0f1a1d; color:#d8ecea; font:14px/1.4 system-ui,sans-serif; }
+ header{ padding:12px 20px; background:#16262b; border-bottom:2px solid #263a40; display:flex; gap:16px; align-items:center; }
+ header h1{ margin:0; font-size:20px; color:#f5a21b; } header a{ color:#7dd8ff; }
+ main{ padding:16px 20px; max-width:1200px; margin:auto; }
+ .card{ background:#16262b; border:1px solid #263a40; border-radius:10px; padding:14px 16px; margin-bottom:14px; }
+ label{ margin-right:14px; white-space:nowrap; } select,input{ background:#0c1517; color:#fff; border:1px solid #34505a; border-radius:6px; padding:4px 6px; font:inherit; }
+ input[type=number]{ width:70px; }
+ button{ background:#f5a21b; color:#1b1b1b; border:0; border-radius:7px; padding:7px 14px; font:600 14px system-ui; cursor:pointer; } button:disabled{ opacity:.45; cursor:default; } button.s{ background:#34505a; color:#fff; }
+ table{ border-collapse:collapse; width:100%; } th,td{ text-align:left; padding:4px 8px; border-bottom:1px solid #22363c; } th{ color:#9fc0c0; font-weight:500; }
+ .bar{ height:10px; background:#0c1517; border-radius:5px; overflow:hidden; margin:8px 0; } .bar i{ display:block; height:100%; width:0; background:#5dff8f; }
+ .good{ color:#5dff8f } .bad{ color:#ff6a5a } .warn{ color:#ffd34d } .dim{ color:#7e9a9a }
+ .cards span{ display:inline-block; min-width:30px; padding:1px 4px; margin:1px; border-radius:4px; background:#0c1517; border:1px solid #2a4047; text-align:center; } .cards .r{ color:#ff7a7a } .cards .t{ border-color:#f5a21b }
+ #games{ max-height:260px; overflow:auto; } #games tr{ cursor:pointer; } #games tr:hover{ background:#1d3138; }
+ .mv.bl{ background:#3a1616 } .mv.in{ background:#3a3216 }
+ pre{ white-space:pre-wrap; background:#0c1517; padding:10px; border-radius:8px; max-height:300px; overflow:auto; }
+</style></head><body>
+<header><h1>DeliCoat · Bot Lab</h1><span class="dim">bot vs bot simulation sandbox (desktop only) · hindsight = perfect-information best move</span><a href="index.html" style="margin-left:auto">← back to game</a></header>
+<main>
+<div class="card">
+  <label>Team A brain <select id="bA"></select></label>
+  <label>Team B brain <select id="bB"></select></label>
+  <label>Games <input id="n" type="number" value="100" min="2" step="2"></label>
+  <label>Hindsight depth (cards per hand) <input id="an" type="number" value="5" min="0" max="8"></label>
+  <label>Workers <input id="wk" type="number" min="1" max="32"></label>
+  <button id="go">Run simulation</button> <button id="stop" class="s" disabled>Stop</button>
+  <div class="bar"><i id="pb"></i></div><div id="pt" class="dim">Ready. Sides are swapped every other game so seating luck cancels out. Hindsight depth 0 = off (fastest); 5 is fast, 6–7 find more mistakes but are much slower.</div>
+</div>
+<div id="out" style="display:none">
+  <div class="card"><h3 style="margin-top:0">Result</h3><div id="sum"></div></div>
+  <div class="card"><h3 style="margin-top:0">Where the bots went wrong (hindsight)</h3><div id="cats"></div></div>
+  <div class="card"><button id="dl">Download full results (JSON)</button> <button id="cp" class="s">Copy summary text</button><pre id="txt" style="display:none"></pre></div>
+  <div class="card"><h3 style="margin-top:0">Games <span class="dim">(click one)</span></h3><div id="games"></div></div>
+  <div class="card" id="view" style="display:none"></div>
+</div>
+</main>
+<script src="lab/engine.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const E=LabEngine; let engineText='', srcs={}, recs=[], workers=[];
+$('wk').value=Math.max(1,(navigator.hardwareConcurrency||4)-1);
+(async()=>{
+  const names=await (await fetch('lab/brains/index.json')).json();
+  for(const n of names){ srcs[n]=await (await fetch('lab/brains/'+n+'.js')).text(); for(const id of ['bA','bB']){ const o=document.createElement('option'); o.value=o.textContent=n; $(id).appendChild(o); } }
+  $('bB').value=names[names.length-1]; $('bA').value=names[0];
+  engineText=await (await fetch('lab/engine.js')).text();
+})();
+function stopAll(){ workers.forEach(w=>w.terminate()); workers=[]; $('go').disabled=false; $('stop').disabled=true; }
+$('stop').onclick=()=>{ stopAll(); $('pt').textContent='Stopped.'; };
+$('go').onclick=()=>{
+  const A=$('bA').value, B=$('bB').value, N=Math.max(2,+$('n').value|0), an=+$('an').value|0, W=Math.max(1,+$('wk').value|0);
+  const used={}; used[A]=srcs[A]; used[B]=srcs[B];
+  const games=[]; for(let i=0;i<N;i++) games.push(i%2?{idx:i,A:B,B:A}:{idx:i,A:A,B:B});
+  const chunks=Array.from({length:W},()=>[]); games.forEach((g,i)=>chunks[i%W].push(g));
+  recs=[]; let done=0, fin=0, t0=performance.now(); $('go').disabled=true; $('stop').disabled=false; $('out').style.display='none';
+  const code=engineText+`\n;onmessage=e=>{ const r=LabEngine.runBatch(e.data.job,e.data.srcs,()=>postMessage({progress:1})); postMessage({done:r}); };`;
+  const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+  chunks.forEach(ch=>{ if(!ch.length){ fin++; return; }
+    const w=new Worker(url); workers.push(w);
+    w.onmessage=ev=>{ const m=ev.data;
+      if(m.progress){ done++; $('pb').style.width=(100*done/N)+'%'; $('pt').textContent=`${done}/${N} games · ${((performance.now()-t0)/1000).toFixed(0)}s`; }
+      if(m.done){ recs=recs.concat(m.done); if(++fin===chunks.length){ stopAll(); recs.sort((a,b)=>a.idx-b.idx); $('pt').textContent=`Done: ${N} games in ${((performance.now()-t0)/1000).toFixed(0)}s`; render(A,B); } } };
+    w.onerror=e=>{ $('pt').textContent='Worker error: '+e.message; stopAll(); };
+    w.postMessage({job:{games:ch,analyze:an,budget:3e6},srcs:used}); });
+};
+const pct=(a,b)=>b?(100*a/b).toFixed(1)+'%':'-';
+function wilson(w,n){ if(!n) return ''; const z=1.96,p=w/n,d=1+z*z/n,c=p+z*z/(2*n),m=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n)); return `${(100*(c-m)/d).toFixed(0)}–${(100*(c+m)/d).toFixed(0)}%`; }
+function summaryText(A,B){
+  const S=E.summarize(recs), N=recs.length; let t=`Bot Lab · ${N} games · A=${A} vs B=${B} (sides swapped every other game)\n`;
+  if(A!==B){ const w=recs.filter(r=>r.brains[r.result.winner]===A).length; t+=`${A} wins ${w}/${N} = ${pct(w,N)} (95% CI ${wilson(w,N)})\n`; }
+  for(const n in S){ const o=S[n]; t+=`\n[${n}] games ${o.games}, wins ${o.wins} (${pct(o.wins,o.games)}), tens ${o.tens} for / ${o.tensAgainst} against, hands ${o.hands}, all-4-tens wins ${o.wins4}, swept ${o.sweptByOpp}, avg ${(o.ms/o.moves).toFixed(1)} ms/move (max ${o.maxMs})`;
+    if(o.analyzed) t+=`\n   hindsight: ${o.analyzed} analysed moves · best ${pct(o.best,o.analyzed)} · inaccuracies ${o.inacc} · blunders ${o.blunder} (a blunder flips the result under perfect information)`;
+    if(o.cats) t+='\n   mistakes: '+Object.entries(o.cats).sort((a,b)=>(b[1].blunder*3+b[1].inacc)-(a[1].blunder*3+a[1].inacc)).map(([k,v])=>`${k} (${v.blunder} blunders, ${v.inacc} inaccuracies)`).join('; '); t+='\n'; }
+  return t;
+}
+function cardsHTML(ids,hl){ return '<span class="cards">'+ids.map(id=>`<span class="${/[♥♦]/.test(id)?'r ':''}${id.startsWith('10')?'t':''}">${id}</span>`).join('')+'</span>'; }
+function render(A,B){
+  $('out').style.display=''; const S=E.summarize(recs), N=recs.length;
+  let h='<table><tr><th>Brain</th><th>Wins</th><th>Win rate</th><th>10s for / against</th><th>Hands</th><th>4×10 wins</th><th>ms / move</th><th>Hindsight best moves</th><th>Inaccuracies</th><th>Blunders</th></tr>';
+  for(const n in S){ const o=S[n]; h+=`<tr><td><b>${n}</b></td><td>${o.wins}/${o.games}</td><td>${pct(o.wins,o.games)} <span class="dim">${A===B?'':'CI '+wilson(o.wins,o.games)}</span></td><td>${o.tens} / ${o.tensAgainst}</td><td>${o.hands}</td><td>${o.wins4}</td><td>${(o.ms/o.moves).toFixed(1)}</td><td>${o.analyzed?pct(o.best,o.analyzed):'-'}</td><td>${o.inacc}</td><td class="bad">${o.blunder}</td></tr>`; }
+  $('sum').innerHTML=h+'</table>'+(A===B?'<p class="dim">Same brain on both teams — this is a mirror match, so ~50% is expected. Use it for the hindsight/mistake report.</p>':'');
+  let c='<table><tr><th>Brain</th><th>Mistake type</th><th>Blunders</th><th>Inaccuracies</th></tr>'; let any=false;
+  for(const n in S){ const o=S[n]; if(!o.cats) continue; for(const [k,v] of Object.entries(o.cats).sort((a,b)=>(b[1].blunder*3+b[1].inacc)-(a[1].blunder*3+a[1].inacc))){ any=true; c+=`<tr><td>${n}</td><td>${k}</td><td class="bad">${v.blunder}</td><td class="warn">${v.inacc}</td></tr>`; } }
+  $('cats').innerHTML=any?c+'</table>':'<span class="dim">No hindsight data (depth 0) or no mistakes found.</span>';
+  let g='<table><tr><th>#</th><th>A / B brains</th><th>Winner</th><th>10s A–B</th><th>Hands A–B</th><th>12-card seat</th><th>Mistakes</th></tr>';
+  recs.forEach((r,i)=>{ const R=r.result; const mist=r.tricks.flatMap(t=>t.plays).filter(p=>p.ana&&(p.ana.kind==='blunder')).length; const inn=r.tricks.flatMap(t=>t.plays).filter(p=>p.ana&&p.ana.kind==='inaccuracy').length;
+    g+=`<tr data-i="${i}"><td>${r.idx+1}</td><td>${r.brains.A} / ${r.brains.B}</td><td>${R.winner} (${r.brains[R.winner]})</td><td>${R.tensA}–${R.tensB}</td><td>${R.handsA}–${R.handsB}</td><td>${r.twelve}</td><td>${mist?`<span class="bad">${mist} blunder</span> `:''}${inn?`<span class="warn">${inn} inacc.</span>`:''}</td></tr>`; });
+  $('games').innerHTML=g+'</table>'; $('games').querySelectorAll('tr[data-i]').forEach(tr=>tr.onclick=()=>showGame(+tr.dataset.i));
+  $('txt').textContent=summaryText(A,B);
+  $('dl').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(recs)],{type:'application/json'})); a.download=`botlab_${A}_vs_${B}_${N}games.json`; a.click(); };
+  $('cp').onclick=()=>{ $('txt').style.display='block'; navigator.clipboard&&navigator.clipboard.writeText($('txt').textContent).catch(()=>{}); };
+}
+function showGame(i){
+  const r=recs[i], v=$('view'); v.style.display='';
+  let h=`<h3 style="margin-top:0">Game ${r.idx+1} · A=${r.brains.A} B=${r.brains.B} · winner ${r.result.winner} · 10s ${r.result.tensA}–${r.result.tensB} · hands ${r.result.handsA}–${r.result.handsB}</h3>`;
+  h+=`<div class="dim">Joker (hidden card): <b>${r.joker}</b> · ${r.twelve} started with 12 cards and leads.</div><table>`;
+  for(const s of E.SEATS) h+=`<tr><td>${s} (team ${E.TEAM[s]})</td><td>${cardsHTML(r.hands0[s])}</td></tr>`;
+  h+='</table>';
+  for(const tr of r.tricks){
+    h+=`<h4 style="margin:12px 0 4px">Trick ${tr.no} — led ${tr.led} · won by <b>${tr.winner}</b> (team ${tr.winTeam}) with ${tr.winCard}${tr.tens.length?` · captured ${tr.tens.length}×10`:''}${tr.ult?` · Ultimate ${tr.ult}`:''}</h4><table>`;
+    for(const p of tr.plays){
+      const a=p.ana; const cls=a&&a.kind==='blunder'?'bl':a&&a.kind==='inaccuracy'?'in':'';
+      let note=''; if(a&&a.kind){ if(a.kind==='best') note='<span class="good">best</span>'; else note=`<span class="${a.kind==='blunder'?'bad':'warn'}">${a.kind}</span> — best was <b>${a.best.card}${a.best.reveal?' + reveal Joker':''}</b> (loss ${a.loss})`; } else if(a&&a.skipped) note='<span class="dim">too complex to solve</span>';
+      let dbg=''; if(p.dbg&&p.dbg.c) dbg=`<span class="dim">bot scores: ${p.dbg.c.slice().sort((x,y)=>y.s-x.s).slice(0,4).map(c=>c.id+(c.r?'*':'')+' '+c.s).join(' · ')} (${p.dbg.n} samples)</span>`;
+      h+=`<tr class="mv ${cls}"><td style="width:70px">${p.seat}</td><td style="width:60px"><b>${p.card}</b>${p.reveal?' 🃏':''}${p.teach?' ☝':''}</td><td>hand: ${cardsHTML(p.hand)}</td><td>${note}<br>${dbg}</td></tr>`; }
+    h+='</table>';
+  }
+  v.innerHTML=h; v.scrollIntoView({behavior:'smooth'});
+}
+</script></body></html>

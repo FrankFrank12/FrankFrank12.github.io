@@ -1,6 +1,6 @@
 {
-  "name": "Mendicot",
-  "short_name": "Mendicot",
+  "name": "DeliCoat",
+  "short_name": "DeliCoat",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",

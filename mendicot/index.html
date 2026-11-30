@@ -52,6 +52,13 @@
   #hands .h{ color:var(--orange); }
   #hands .r{ display:flex; justify-content:space-between; }
   #hands .o{ color:var(--orange); }
+  #hwA,#hwB{ font-size:22px; line-height:1; font-weight:700; display:inline-block; min-width:22px; text-align:right; }
+  #hwA{ color:#7dc4ff; } #hwB{ color:#ff8a6e; }
+  @keyframes hwWin{ 0%{ transform:scale(1); text-shadow:none; } 30%{ transform:scale(2.3); text-shadow:0 0 12px #5dff8f,0 0 24px #5dff8f; color:#b8ffcf; } 100%{ transform:scale(1); } }
+  @keyframes hwLose{ 0%{ transform:scale(1); } 30%{ transform:scale(2.3); text-shadow:0 0 12px #ff3b30,0 0 24px #ff3b30; color:#ffb4ac; } 100%{ transform:scale(1); } }
+  #hands.flashW{ animation:hwPanelW .9s ease-out; } #hands.flashL{ animation:hwPanelL .9s ease-out; }
+  @keyframes hwPanelW{ 0%,100%{ box-shadow:none; } 25%{ box-shadow:0 0 0 3px #5dff8f,0 0 22px #5dff8f; } }
+  @keyframes hwPanelL{ 0%,100%{ box-shadow:none; } 25%{ box-shadow:0 0 0 3px #ff3b30,0 0 22px #ff3b30; } }
   #joker{
     left:227px; top:34px; width:44px; height:65px; border-radius:6px; border:3px solid #2b3234;
     background:#5d6669; color:#fff; font-size:12px; display:flex; align-items:center; justify-content:center;
@@ -67,7 +74,7 @@
     font-size:17px; line-height:1; overflow:hidden; box-shadow:0 2px 0 rgba(0,0,0,.35);
   }
   .card.red{ color:#d92b2f; } .card.black{ color:#1d1d1d; }
-  .card.s-heart{ color:#e8336d; } .card.s-diamond{ color:#ee5a14; } .card.s-spade{ color:#18264a; } .card.s-club{ color:#12402a; }
+  .card.s-heart{ color:#e8336d; } .card.s-diamond{ color:#ee5a14; } .card.s-spade{ color:#1a2fa6; } .card.s-club{ color:#1fa04a; }
   .card .tl, .card .br{ position:absolute; display:flex; flex-direction:column; align-items:center; }
   .card .tl{ left:4px; top:3px; }
   .card .br{ right:4px; bottom:3px; transform:rotate(180deg); }
@@ -142,6 +149,7 @@
     background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.55) 50%,transparent 58%); animation:holo 5.2s ease-in-out infinite; }
   #hand{ pointer-events:none; }
   #hand .card{ pointer-events:auto; transition:transform .16s ease, left .2s ease, top .2s ease; cursor:pointer; animation:cardIn .22s ease both; }
+  #hand .card{ width:68px; height:98px; font-size:21px; }
   #hand .card.flat{ animation:none; }
   #hand .card{ touch-action:none; }
   #hand .card.dragging{ transition:transform .1s ease; cursor:grabbing; box-shadow:0 0 0 2px #fff, 0 12px 14px rgba(0,0,0,.55); }
@@ -199,16 +207,15 @@
   }
   .btn:active:not(:disabled){ transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.45); }
   .btn:disabled{ opacity:.5; cursor:default; }
-  #bRank,#bSuit,#bPlay,#bTeach{ border:none; }
-  #bRank,#bSuit{ top:347px; width:42px; height:27px; background:var(--orange); font-size:13px; }
-  #bRank{ left:113px; } #bSuit{ left:162px; }
+  #bSuit,#bPlay,#bTeach{ border:none; }
+  #bSuit{ top:347px; width:42px; height:27px; background:var(--orange); font-size:13px; left:113px; }
   #bPlay,#bTeach{ border-radius:9px; font-size:16px; text-shadow:0 2px 0 rgba(0,0,0,.3); }
-  #bPlay{ left:646px; top:287px; width:84px; height:38px; background:#1e8bf0; box-shadow:0 4px 0 #0b4a8f, 0 0 0 2px #34434a, 0 6px 0 2px #34434a; }
-  #bTeach{ left:646px; top:339px; width:84px; height:38px; background:#e5493a; box-shadow:0 4px 0 #8d2218, 0 0 0 2px #34434a, 0 6px 0 2px #34434a; }
+  #bPlay{ left:706px; top:287px; width:84px; height:38px; background:#1e8bf0; box-shadow:0 4px 0 #0b4a8f, 0 0 0 2px #34434a, 0 6px 0 2px #34434a; }
+  #bTeach{ left:706px; top:339px; width:84px; height:38px; background:#e5493a; box-shadow:0 4px 0 #8d2218, 0 0 0 2px #34434a, 0 6px 0 2px #34434a; }
   #bPlay:active:not(:disabled),#bTeach:active:not(:disabled){ transform:translateY(3px); box-shadow:0 1px 0 #34434a, 0 0 0 2px #34434a; }
   #bPlay.ready,#bTeach.ready{ animation:readyB .8s ease-in-out infinite alternate; }
   @keyframes readyB{ from{ filter:brightness(1);} to{ filter:brightness(1.2) drop-shadow(0 0 7px rgba(255,255,255,.75));} }
-  #bChat{ left:778px; top:337px; width:40px; height:40px; border-radius:50%; background:#3fae5a; }
+  #bChat{ left:806px; top:337px; width:40px; height:40px; border-radius:50%; background:#3fae5a; }
   #bTeach .hand{ width:18px; height:18px; transform-origin:50% 85%; }
   #bTeach.ready .hand{ animation:handSlam 1.3s ease-in-out infinite; }
   @keyframes handSlam{ 0%,100%{ transform:translateY(0) rotate(0) scale(1);} 30%{ transform:translateY(-4px) rotate(-20deg) scale(1.2);} 46%{ transform:translateY(-5px) rotate(-24deg) scale(1.25);} 56%{ transform:translateY(3px) rotate(10deg) scale(.88);} 66%{ transform:translateY(-1px) rotate(-3deg) scale(1.06);} 78%{ transform:translateY(0) rotate(0) scale(1);} }
@@ -583,7 +590,6 @@
 
   <div id="tag" class="abs">—</div>
 
-  <button id="bRank" class="btn">Rank</button>
   <button id="bSuit" class="btn sortOn">Suit</button>
   <button id="bPlay" class="btn" disabled>Play Card</button>
   <button id="bTeach" class="btn" disabled><svg class="hand" viewBox="0 0 24 24"><g fill="#fff" stroke="rgba(0,0,0,.28)" stroke-width=".5"><rect x="5.200" y="7" width="3.200" height="9" rx="1.600"/><rect x="8.800" y="3.500" width="3.200" height="12" rx="1.600"/><rect x="12.400" y="4" width="3.200" height="12" rx="1.600"/><rect x="16" y="7" width="3.200" height="9" rx="1.600"/><rect x="5" y="11" width="14.400" height="9.500" rx="4.200"/><ellipse cx="4.200" cy="14.500" rx="1.900" ry="4" transform="rotate(-28 4.200 14.500)"/></g></svg> Teach</button>
@@ -781,7 +787,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 116</div>
+<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 118</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -1403,8 +1409,9 @@ function canReveal(seat){
 /* ---------- rendering: stats ---------- */
 function renderStats(){
   const a=$('hwA'), b=$('hwB'), r=$('rd');
-  if(a.textContent!=handsWon.A){ a.textContent=handsWon.A; popEl(a); }
-  if(b.textContent!=handsWon.B){ b.textContent=handsWon.B; popEl(b); }
+  const hp=$('hands'), fl=(el,win)=>{ el.style.animation='none'; void el.offsetWidth; el.style.animation=(win?'hwWin':'hwLose')+' .95s cubic-bezier(.3,1.4,.4,1)'; hp.classList.remove('flashW','flashL'); void hp.offsetWidth; hp.classList.add(win?'flashW':'flashL'); };
+  if(a.textContent!=handsWon.A){ const up=a.textContent!==''&&+a.textContent<handsWon.A; a.textContent=handsWon.A; if(handsWon.A>0||up) fl(a,true); else popEl(a); }
+  if(b.textContent!=handsWon.B){ const up=b.textContent!==''&&+b.textContent<handsWon.B; b.textContent=handsWon.B; if(handsWon.B>0||up) fl(b,false); else popEl(b); }
   r.textContent=Math.min(trickNo,13);
   renderTens();
 }
@@ -1459,10 +1466,10 @@ function layoutHand(anim,order){
   let els=[...handEl.children];
   if(order){ const m=new Map(els.map(e=>[e.dataset.id,e])); els=order.map(id=>m.get(id)).filter(Boolean); }
   const n=els.length; if(!n) return;
-  const sp=Math.min(36,(420-56)/Math.max(n-1,1)), mid=(n-1)/2;
+  const sp=Math.min(40,(450-68)/Math.max(n-1,1)), mid=(n-1)/2;
   els.forEach((el,i)=>{
     if(el.classList.contains('dragging')){ el.style.zIndex=100; return; }
-    const d=i-mid, x=428-28+d*sp, y=296+Math.abs(d)*Math.abs(d)*0.1, r=d*0.8;
+    const d=i-mid, x=428-34+d*sp, y=282+Math.abs(d)*Math.abs(d)*0.1, r=d*0.8;
     el.style.left=x+'px'; el.style.top=y+'px'; el._r=r;
     el.style.zIndex=i;
     el.classList.toggle('flat',!anim);
@@ -1493,11 +1500,11 @@ function orderedHand(seat){
   return sortHand(h,sortMode==='rank'?'rank':'suit');
 }
 function setSort(m){
-  sortMode=m; $('bRank').classList.toggle('sortOn',m==='rank'); $('bSuit').classList.toggle('sortOn',m==='suit');
+  sortMode=m; $('bSuit').classList.toggle('sortOn',m==='suit');
 }
 /* ---- Balatro-style drag to reorder ---- */
 function stagePt(e){ const r=stage.getBoundingClientRect(); return {x:(e.clientX-r.left)/scale, y:(e.clientY-r.top)/scale}; }
-function slotX(n,i){ const sp=Math.min(36,(420-56)/Math.max(n-1,1)), mid=(n-1)/2; return 428-28+(i-mid)*sp; }
+function slotX(n,i){ const sp=Math.min(40,(450-68)/Math.max(n-1,1)), mid=(n-1)/2; return 428-34+(i-mid)*sp; }
 function endDrag(e,cancel){
   const d=drag; if(!d||e.pointerId!==d.pid) return;
   const el=d.el; clearTimeout(d.tt); drag=null;
@@ -1595,7 +1602,6 @@ function playSelected(ind){
 $('bPlay').onclick=()=>playSelected(false);
 $('bTeach').onclick=()=>playSelected(true);
 $('joker').onclick=()=>{ if(jokerArmed()){ if(online.on) netSendMove({kind:'reveal'}); revealJoker(currentTurn); } };
-$('bRank').onclick=()=>{ delete manualOrder[viewSeat]; setSort('rank'); viewDirty=true; syncUI(false); };
 $('bSuit').onclick=()=>{ delete manualOrder[viewSeat]; setSort('suit'); viewDirty=true; syncUI(false); };
 
 let paused=false;

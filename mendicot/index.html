@@ -356,7 +356,7 @@
   .cin:focus{ border-color:#f5a21b; }
   #sLobby .sp{ padding:0; }
 
-  #loading{ position:absolute; inset:0; z-index:2000; background:radial-gradient(ellipse at 50% 40%,#1d3a44 0,#0b1517 75%); display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; font-family:'m6x11','Pixelify Sans',sans-serif; transition:opacity .5s; }
+  #loading{ position:fixed; inset:0; z-index:5000; background:radial-gradient(ellipse at 50% 40%,#1d3a44 0,#0b1517 75%); display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; font-family:'m6x11','Pixelify Sans',sans-serif; transition:opacity .5s; }
   #loading.gone{ opacity:0; pointer-events:none; }
   #loading h1{ margin:0 0 6px; font-size:52px; letter-spacing:3px; color:#ffcf3a; text-shadow:0 4px 0 #0b1315; font-weight:normal; }
   #loading .lsub{ font-size:16px; opacity:.75; margin-bottom:22px; }
@@ -636,10 +636,10 @@
       <div class="sL" style="left:40px;top:68px">ROOM NAME</div><input class="cin" id="hName" maxlength="4" spellcheck="false" autocomplete="off" style="left:40px;top:90px">
       <div class="sL" style="left:280px;top:68px">PASSWORD</div><input class="cin" id="hPw" maxlength="4" spellcheck="false" autocomplete="off" style="left:280px;top:90px">
       <button class="mb c org sm2" id="hRoll" style="position:absolute;left:40px;top:158px;width:200px">New random codes</button>
-      <label id="hSaveLbl" style="position:absolute;left:40px;top:196px;font-size:15px;color:#cfe3e8;display:flex;align-items:center;gap:6px"><input type="checkbox" id="hSave" checked style="width:16px;height:16px"> Save as one of My tables</label>
+      <label id="hSaveLbl" style="position:absolute;left:40px;top:214px;font-size:15px;line-height:18px;color:#cfe3e8;display:flex;align-items:center;gap:6px;white-space:nowrap"><input type="checkbox" id="hSave" checked style="width:16px;height:16px"> Save as one of My tables</label>
       <button class="mb c grn sm2" id="hCopy" style="position:absolute;left:280px;top:158px;width:200px">Copy invite</button>
-      <div class="sH" style="top:210px;left:200px">Send the invite on WhatsApp.</div>
-      <button class="mb c blu" id="hGo" style="position:absolute;left:130px;top:228px;width:260px;height:48px;font-size:26px">Create Room</button>
+      <div class="sH" style="top:216px;left:280px;right:0;text-align:left;width:auto">Send the invite on WhatsApp.</div>
+      <button class="mb c blu" id="hGo" style="position:absolute;left:130px;top:240px;width:260px;height:44px;font-size:26px">Create Room</button>
     </div>
     <div class="sS" id="hStat" style="top:330px"></div>
     <button class="mb c red" id="mBack2" style="position:absolute;left:24px;top:332px;width:110px;height:40px;font-size:20px">Back</button>
@@ -750,7 +750,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 107</div>
+<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 108</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -3056,7 +3056,7 @@ $('dHide').onclick=()=>{ $('dbg').style.display='none'; };
 /* start screen */
 
 /* ================= first-load screen: everything is downloaded before the menu shows ================= */
-window.PRE={}; window.PREU={};
+window.PRE={}; window.PREU={}; document.body.appendChild($('loading'));   /* full-screen, outside the scaled stage */
 (function(){
   const FILES=[['audio/countdown.mp3',140478],['audio/dhigith.mp3',125431],['audio/en1.mp3',39750],['audio/en2.mp3',43093],['audio/en3.mp3',44765],['audio/handlost.wav',60186],['audio/handwon.wav',9388],['audio/joker.mp3',144657],['audio/joker2.mp3',132537],['audio/lead.wav',16676],['audio/menu1.mp3',3907701],['audio/menu2.mp3',3792867],['audio/menu3.mp3',2923564],['audio/menu4.mp3',3409233],['audio/menu5.mp3',3345964],['audio/menu6.mp3',3563930],['audio/play.wav',14594],['audio/rasi.mp3',30555],['audio/select.wav',706],['audio/teachfull.mp3',34246],['audio/ten1.mp3',59394],['audio/ten2.mp3',76530],['audio/ten3.mp3',64827],['audio/tens23.mp3',87815],['audio/turn.wav',36178],['audio/winwithfour10.mp3',3146022],['rank0.png',113284],['rank1.png',114943],['rank2.png',118107],['rank3.png',119629],['rank4.png',119743],['rank5.png',118418],['rank6.png',97304],['icon-192.png',31293],['icon-512.png',167597],['metalmania.woff2',76484],['m6x11.ttf',13068]], TOTAL=FILES.filter(f=>!/^audio\/menu\d\.mp3$/.test(f[0])).reduce((a,f)=>a+f[1],0)+3500000, bv=(document.getElementById('build').textContent.match(/\d+/)||[0])[0];
   const el=$('loading'), fill=$('ldFill'), txt=$('ldTxt'), btn=$('ldBtn'); let got=0; const per={};

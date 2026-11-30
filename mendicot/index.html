@@ -750,7 +750,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 110</div>
+<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 111</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -2879,8 +2879,8 @@ $('esLobby').onclick=()=>{ hideEnd(); toLobby(); };
 
 /* ================= ranks ================= */
 const RANKS_INFO=[
-  {n:'Unranked',c1:'#9aa8ae',c2:'#4c5a60'},{n:'Ghar no Khiladi',c1:'#e09450',c2:'#7a431c'},{n:'Deli Ramva Layak',c1:'#eef4f7',c2:'#7f909a'},
-  {n:'Deli Champion',c1:'#ffe36a',c2:'#c28a00'},{n:'Bara Champion',c1:'#86f5e8',c2:'#1b9a93'},{n:'Sim no Khiladi',c1:'#d0adff',c2:'#6c3fd0'},{n:'Annu Bapu Level',c1:'#ff9070',c2:'#b01822'}];
+  {n:'Unranked',t:'#b8a99c',c1:'#9aa8ae',c2:'#4c5a60'},{n:'Ghar no Khiladi',t:'#dbe3e8',c1:'#e09450',c2:'#7a431c'},{n:'Deli Ramva Layak',t:'#f5c453',c1:'#eef4f7',c2:'#7f909a'},
+  {n:'Deli Champion',t:'#55d67f',c1:'#ffe36a',c2:'#c28a00'},{n:'Bara Champion',t:'#b987ff',c1:'#86f5e8',c2:'#1b9a93'},{n:'Sim no Khiladi',t:'#ff6060',c1:'#d0adff',c2:'#6c3fd0'},{n:'Annu Bapu Level',t:'#ff74a6',c1:'#ff9070',c2:'#b01822'}];
 function starPts(cx,cy,R,r){ const p=[]; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r:R; p.push((cx+Math.cos(a)*rr).toFixed(1)+','+(cy+Math.sin(a)*rr).toFixed(1)); } return p.join(' '); }
 const RK_GLYPH=[
   '<text x="32" y="43" font-size="30" text-anchor="middle" fill="#fff" font-family="m6x11">?</text>',
@@ -2928,7 +2928,7 @@ function recordRank(youWin){
   pendingRank={old,calc,d:info.d,lines:info.lines,win:youWin};
 }
 function renderProfRank(){
-  const k=prof.rk, i=k.r; $('pRank').innerHTML=`<div class="rkPr">${badge(i,46)}<b>${RANKS_INFO[i].n}<small>${k.rr} / 100 RR${k.sh?' · shield':''}</small></b></div><div class="rkMini">${ladderHTML(k.best,i,24)}</div>`;
+  const k=prof.rk, i=k.r; $('pRank').innerHTML=`<div class="rkPr">${badge(i,46)}<b style="color:${RANKS_INFO[i].t}">${RANKS_INFO[i].n}<small style="color:#cfe3e8">${k.rr} / 100 RR${k.sh?' · shield':''}</small></b></div><div class="rkMini">${ladderHTML(k.best,i,24)}</div>`;
 }
 function hideRank(){ rkTok++; $('rankScene').classList.remove('show'); if(!rkDebug) $('rankScene').classList.remove('dbg'); }
 let rkTok=0;
@@ -2938,7 +2938,7 @@ async function showRank(){
   const A=(el,kf,o)=>el.animate(kf,Object.assign({fill:'forwards'},o)).finished.catch(()=>{});
   const box=$('rkBox'); const sc=$('rankScene');
   let curR=pr.old.r, curRR=pr.old.rr, curSh=!!pr.old.sh, best=pr.old.best;
-  const setBadge=()=>{ $('rkBadge').innerHTML=badge(curR,120); $('rkName').textContent=RANKS_INFO[curR].n.toUpperCase(); };
+  const setBadge=()=>{ $('rkBadge').innerHTML=badge(curR,120); $('rkName').textContent=RANKS_INFO[curR].n.toUpperCase(); $('rkName').style.color=RANKS_INFO[curR].t; };
   const setBar=v=>{ $('rkFill').style.width=Math.max(0,Math.min(100,v))+'%'; $('rkRR').textContent=Math.round(v)+' / 100 RR'; };
   const setShield=on=>{ $('rkShield').className=on?'on':''; $('rkShield').innerHTML=shieldSVG(on)+`<div>${on?'RANK SHIELD ACTIVE':'NO RANK SHIELD'}</div>`; };
   const setLadder=()=>{ $('rkLadder').innerHTML=ladderHTML(best,curR,44); };

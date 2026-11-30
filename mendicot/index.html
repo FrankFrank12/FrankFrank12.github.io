@@ -405,6 +405,9 @@
   .sndRow .sndMute.off{ background:#e5493a; box-shadow:0 4px 0 #8d2218; }
   #mSndBtn{ position:absolute; right:14px; top:12px; width:44px; height:44px; border-radius:50%; border:3px solid #0b1315; background:#26343a; box-shadow:0 4px 0 #0b1315; cursor:pointer; z-index:16; display:flex; align-items:center; justify-content:center; padding:0; }
   #menu:has(#sLobby.show) #mSndBtn{ right:166px; }
+  #lProfBtn{ display:none; position:absolute; right:218px; top:12px; width:44px; height:44px; border-radius:50%; border:3px solid #0b1315; background:#26343a; box-shadow:0 4px 0 #0b1315; cursor:pointer; z-index:16; padding:0; overflow:hidden; }
+  #menu:has(#sLobby.show) #lProfBtn{ display:block; } #lProfBtn:active{ transform:translateY(3px); box-shadow:0 1px 0 #0b1315; }
+  #lProfBtn .m-av{ width:100%!important; height:100%!important; border:0!important; border-radius:50%!important; }
   #mSndBtn svg{ width:24px; height:24px; fill:#fff; } #mSndBtn:active{ transform:translateY(3px); box-shadow:0 1px 0 #0b1315; }
   /* ---------- end scene ---------- */
   #endScene{ position:absolute; inset:0; z-index:250; display:none; overflow:visible; }
@@ -577,6 +580,7 @@
   <div id="rkShield"></div><div id="rkLadder"></div><div id="rkBan"></div></div>
   <button class="mb c grn" id="rkBtn">Return to Lobby</button></div>
 <div id="menu">
+  <button id="lProfBtn" title="Profile"></button>
   <button id="mSndBtn" title="Sound"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zm13.500 3a4.500 4.500 0 0 0-2.500-4v8a4.500 4.500 0 0 0 2.500-4zM14 3.200v2.100a7 7 0 0 1 0 13.400v2.100a9 9 0 0 0 0-17.600z"/></svg></button>
   <div id="mMain">
   <div class="m-chip" id="mChip"></div>
@@ -726,7 +730,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 101</div>
+<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 102</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -2096,7 +2100,7 @@ const STAT0={tens:0,hw:0,hp:0,gw:0,gp:0,t4:0,t3:0,t2:0,nu:0};
 let prof={name:'Player',avatar:Math.floor(Math.random()*AVATARS.length),photo:'',stats:Object.assign({},STAT0),rk:{r:0,rr:0,sh:false,best:0}};
 try{ const r=JSON.parse(localStorage.getItem(PROF_KEY)||'null'); if(r){ prof.name=String(r.name||'Player').slice(0,24); prof.avatar=Math.max(0,Math.min(AVATARS.length-1,r.avatar|0)); prof.photo=(typeof r.photo==='string'&&PHOTO_RE.test(r.photo))?r.photo:''; prof.photoNet=(typeof r.photoNet==='string'&&PHOTO_RE.test(r.photoNet))?r.photoNet:''; prof.stats=Object.assign({},STAT0,r.stats||{}); if(r.rk){ const q=r.rk; prof.rk={r:Math.max(0,Math.min(6,q.r|0)),rr:Math.max(0,Math.min(100,q.rr|0)),sh:!!q.sh,best:Math.max(0,Math.min(6,q.best|0))}; prof.rk.best=Math.max(prof.rk.best,prof.rk.r); } } }catch(e){}
 if(!localStorage.getItem(PROF_KEY)){ try{ localStorage.setItem(PROF_KEY,JSON.stringify(prof)); }catch(e){} }  /* new player: random icon is kept */
-function saveProf(){ try{ localStorage.setItem(PROF_KEY,JSON.stringify(prof)); }catch(e){} }
+function saveProf(){ try{ localStorage.setItem(PROF_KEY,JSON.stringify(prof)); }catch(e){} try{ syncMyRank(); }catch(e){} }
 function cleanAv(v){ return typeof v==='string' ? (PHOTO_RE.test(v)?v:0) : (Math.abs(v|0)%AVATARS.length); }
 function myAv(){ return prof.photo||prof.avatar; }
 function netAv(){ return prof.photoNet||prof.photo||prof.avatar; }
@@ -2112,6 +2116,7 @@ function photoFromFile(file){ return new Promise((res,rej)=>{ const url=URL.crea
   im.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error('bad')); }; im.src=url; }); }
 function applyProf(){
   seatName.bottom=prof.name||'Player';
+  $('lProfBtn').innerHTML=avTile(myAv(),38,true);
   $('mChip').innerHTML=avTile(myAv(),40)+`<span>${prof.name.replace(/</g,'&lt;')}</span>`;
   const pv=$('pPrev'), show=pendPhoto||myAv(); pv.innerHTML=''; pv.style.background='none'; pv.innerHTML=avTile(show,92);
   pv.firstChild.style.cssText+=';width:100%;height:100%;border:0;border-radius:6px';
@@ -2180,7 +2185,7 @@ function startMatch(){ online.on=false; showScr(null); $('mMain').classList.remo
 $('mPlay').onclick=openMode;
 $('mProfBtn').onclick=()=>{ renderProfStats(); renderProfRank(); $('pName').value=prof.name; $('mProf').classList.add('show'); };
 $('pBack').onclick=()=>$('mProf').classList.remove('show');
-$('mChip').onclick=$('mProfBtn').onclick;
+$('mChip').onclick=$('mProfBtn').onclick; $('lProfBtn').onclick=$('mProfBtn').onclick;
 $('mQuitBtn').onclick=()=>$('mQuit').classList.add('show');
 $('qNo').onclick=()=>$('mQuit').classList.remove('show');
 $('qYes').onclick=()=>{ $('mQuit').classList.remove('show'); try{ window.close(); }catch(e){} $('mBye').classList.add('show'); };
@@ -2237,7 +2242,7 @@ $('lbCopy').onclick=async()=>{ if(!net.lobby) return; const ok=await copyText(in
 $('jPaste').onclick=async()=>{ let t=''; try{ t=await navigator.clipboard.readText(); }catch(e){} const inv=parseInvite(t); if(inv){ $('jName').value=inv.r; $('jPw').value=inv.p; $('jStat').textContent='Invite pasted!'; } else $('jStat').textContent='Nothing to paste. Long-press a box and choose Paste.'; };
 
 /* ----- networking helpers ----- */
-function cleanupNet(){ net.prev=null; clearInterval(net.hb); net.hb=null; for(const k in net.away) clearTimeout(net.away[k]); net.away={}; net.toks={}; net.rx={}; net.moveLog=[]; net.lastDeal=null; net.rec=null; net.tok=''; net.leaving=false; netBan(''); clearTimeout(net.cdTimer); clearInterval(net.cdTick); try{ net.peer&&net.peer.destroy(); }catch(e){} net.peer=null; net.conns={}; net.hostConn=null; net.lobby=null; net.isHost=false; net.pid=''; $('cd').classList.remove('show'); }
+function cleanupNet(){ net.prev=null; lastProfSig=''; clearInterval(net.hb); net.hb=null; for(const k in net.away) clearTimeout(net.away[k]); net.away={}; net.toks={}; net.rx={}; net.moveLog=[]; net.lastDeal=null; net.rec=null; net.tok=''; net.leaving=false; netBan(''); clearTimeout(net.cdTimer); clearInterval(net.cdTick); try{ net.peer&&net.peer.destroy(); }catch(e){} net.peer=null; net.conns={}; net.hostConn=null; net.lobby=null; net.isHost=false; net.pid=''; $('cd').classList.remove('show'); }
 function sendAll(m,except){ for(const pid in net.conns){ if(pid!==except){ try{ net.conns[pid].send(m); }catch(e){} } } }
 function bcastLobby(){ sendAll({t:'L',lobby:net.lobby}); renderLobby(); }
 function netSendMove(m){ m.t='move'; m.k=online.me; online.cnt++; if(net.isHost&&net.moveLog) net.moveLog.push(m); if(net.isHost) sendAll(m); else if(net.hostConn) try{ net.hostConn.send(m); }catch(e){} }
@@ -2397,7 +2402,7 @@ function hostData(c,m){
     return; }
   if(!net.conns[c.peer]) return;
   if(m.t==='p') return;
-  if(m.t==='rk'){ const p=net.lobby&&net.lobby.players.find(x=>x.pid===c.peer); if(p){ p.rk=Math.max(0,Math.min(6,m.rk|0)); bcastLobby(); } return; }
+  if(m.t==='rk'){ const p=net.lobby&&net.lobby.players.find(x=>x.pid===c.peer); if(p){ p.rk=Math.max(0,Math.min(6,m.rk|0)); if(m.name) p.name=String(m.name).slice(0,24); if(m.avatar!==undefined) p.avatar=cleanAv(m.avatar); bcastLobby(); } return; }
   if(m.t==='move'){ sendAll(m,c.peer); pushMove(m); }
   else if(m.t==='sel'){ const k=(online.pids||[]).indexOf(c.peer); if(k<0) return; const o={t:'sel',k,i:m.i|0}; sendAll(o,c.peer); netSel(k,o.i); }
   else if(m.t==='chat'){ const k=(online.pids||[]).indexOf(c.peer); if(k<0) return; const o={t:'chat',k,text:String(m.text||'').slice(0,34)}; sendAll(o,c.peer); netChat(k,o.text); }
@@ -2862,9 +2867,10 @@ function rankDelta(youWin,tens,hw,hl){
   return {d:(youWin?1:-1)*(base+hands),lines};
 }
 let pendingRank=null;
-function syncMyRank(){ try{ if(!net.peer||!net.lobby) return;
-  if(net.isHost){ const me=net.lobby.players.find(x=>x.pid===net.pid); if(me){ me.rk=prof.rk.r; bcastLobby(); } }
-  else if(net.hostConn&&net.hostConn.open) net.hostConn.send({t:'rk',rk:prof.rk.r}); }catch(e){} }
+let lastProfSig='';
+function syncMyRank(){ try{ if(!net.peer||!net.lobby) return; const nm=String(prof.name||'Player').slice(0,24), av=netAv(), sig=nm+'|'+prof.rk.r+'|'+(typeof av==='string'?av.length+av.slice(-24):av); if(sig===lastProfSig) return; lastProfSig=sig;
+  if(net.isHost){ const me=net.lobby.players.find(x=>x.pid===net.pid); if(me){ me.rk=prof.rk.r; me.name=nm; me.avatar=av; bcastLobby(); } }
+  else if(net.hostConn&&net.hostConn.open) net.hostConn.send({t:'rk',rk:prof.rk.r,name:nm,avatar:av}); }catch(e){} }
 function recordRank(youWin){
   const myT=tensCap.A.length, opT=tensCap.B.length, tens=youWin?Math.max(myT,opT):Math.max(myT,opT);
   const wTens=youWin?myT:opT; const info=rankDelta(youWin,wTens,handsWon.A,handsWon.B);

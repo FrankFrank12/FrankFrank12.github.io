@@ -529,7 +529,7 @@
     position:fixed; inset:0; z-index:999; display:none; align-items:center; justify-content:center; text-align:center;
     background:#1f4a40; color:#fff; font-size:21px; padding:30px;
   }
-  @media (orientation:portrait){ #rotate{ display:flex; } }
+  @media (orientation:portrait){ #rotate{ display:flex; } body.picking #rotate{ display:none; } }
 </style>
 </head>
 <body>
@@ -788,7 +788,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 124</div>
+<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 125</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -2315,7 +2315,11 @@ function renderProfStats(){
   $('pStats').innerHTML=rows.map(r=>`<div class="srow"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
 }
 function buildProfUI(){
-  $('pGal').onclick=()=>{ $('pFile').value=''; $('pFile').click(); };
+  $('pGal').onclick=()=>{ $('pFile').value=''; pickPhoto(); };
+  /* the photo picker is a system screen: let it follow the phone's real orientation (portrait is much easier for choosing photos), then go back to landscape */
+  function pickPhoto(){ document.body.classList.add('picking'); try{ screen.orientation.unlock(); }catch(e){} mtoast('Hold your phone upright to pick a photo'); $('pFile').click();
+    const back=()=>{ removeEventListener('focus',back); document.removeEventListener('visibilitychange',vis); setTimeout(()=>{ document.body.classList.remove('picking'); if(document.fullscreenElement||document.webkitFullscreenElement){ try{ screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} } fit(); },900); };
+    const vis=()=>{ if(!document.hidden) back(); }; $('pFile').addEventListener('change',back,{once:true}); $('pFile').addEventListener('cancel',back,{once:true}); addEventListener('focus',back,{once:true}); document.addEventListener('visibilitychange',vis); }
   $('pFile').onchange=async()=>{ const f=$('pFile').files&&$('pFile').files[0]; if(!f) return;
     try{ const o=await photoFromFile(f); pendPhoto=o.big; pendNet=o.net; applyProf(); mtoast('Looks good? Press SAVE'); }catch(e){ mtoast('Could not open that picture'); } };
   $('pSave').onclick=()=>{ if(!pendPhoto&&!nameDirty) return; const both=!!pendPhoto&&nameDirty, nm=!!pendPhoto===false;
@@ -2468,7 +2472,7 @@ function pushMove(m){ if(!online.on) return; try{ const sd=seatOrder[((m.k-onlin
     else if(seat==='top'){ b.classList.add('r'); b.style.left='482px'; b.style.top='46px'; }
     else if(seat==='right'){ b.classList.add('l'); b.style.right=(857-752+16)+'px'; b.style.top='166px'; }
     else { b.classList.add('r'); b.style.left='44px'; b.style.top='236px'; }
-    host.appendChild(b); sfx('pop'); setTimeout(()=>b.classList.add('out'),2500); setTimeout(()=>b.remove(),3050); };
+    host.appendChild(b); sfx('pop'); setTimeout(()=>b.classList.add('out'),5500); setTimeout(()=>b.remove(),6050); };
   const send=()=>{ const t=inp.value.replace(/\s+/g,' ').trim().slice(0,34); if(!t||Date.now()-lastSend<700) return; lastSend=Date.now(); close();
     showChat('bottom',t);
     if(online.on){ const m={t:'chat',k:online.me,text:t}; if(net.isHost) sendAll(m); else if(net.hostConn) try{ net.hostConn.send(m); }catch(e){} } };

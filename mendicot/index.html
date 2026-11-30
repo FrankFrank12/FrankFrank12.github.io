@@ -465,7 +465,7 @@
   #rkBox{ position:absolute; inset:0; }
   #rkT{ position:absolute; left:0; right:0; top:8px; text-align:center; font-size:30px; letter-spacing:4px; color:#f5a21b; text-shadow:0 3px 0 #101a1d; }
   #rkLines{ position:absolute; left:26px; top:62px; width:250px; }
-  .rkL{ display:flex; justify-content:space-between; gap:8px; font-size:16px; padding:5px 9px; margin-bottom:6px; background:#142226; border:2px solid #34434a; border-radius:8px; color:#cfe2e0; opacity:0; }
+  .rkL{ display:flex; justify-content:space-between; gap:8px; font-size:15px; white-space:nowrap; padding:5px 9px; margin-bottom:6px; background:#142226; border:2px solid #34434a; border-radius:8px; color:#cfe2e0; opacity:0; }
   .rkL b{ font-weight:400; } .rkL.p b{ color:#5dff8f; } .rkL.m b{ color:#ff6a5a; }
   .rkL.tot{ font-size:20px; border-color:#f5a21b; color:#fff; }
   #rkBadge{ position:absolute; left:369px; top:50px; width:120px; height:124px; }
@@ -483,6 +483,34 @@
   .rkS svg,.rkS img{ width:100%; height:100%; } .rkS.lock{ background:#26343a; border:2px solid #3b4a50; border-radius:10px; color:#6d8283; font-size:26px; }
   .rkS.cur::after{ content:''; position:absolute; inset:-5px; border:3px solid #fff; border-radius:12px; box-shadow:0 0 12px #fff; }
   #rkBan{ position:absolute; left:0; right:0; top:128px; text-align:center; font-size:56px; letter-spacing:3px; opacity:0; pointer-events:none; text-shadow:-3px 0 #101a1d,3px 0 #101a1d,0 -3px #101a1d,0 3px #101a1d,0 7px 0 #101a1d; }
+
+  #rkBox{ --rc:#f5a21b; }
+  #rkDim{ background:radial-gradient(ellipse at 50% 38%,rgba(40,60,66,.92),rgba(6,12,14,.96) 70%); }
+  #rkRays{ position:absolute; left:429px; top:112px; width:0; height:0; pointer-events:none; }
+  #rkRays::before{ content:''; position:absolute; left:-330px; top:-330px; width:660px; height:660px; border-radius:50%;
+    background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rc) 26%,transparent) 0 7deg,transparent 7deg 22deg);
+    -webkit-mask-image:radial-gradient(circle,#000 8%,transparent 68%); mask-image:radial-gradient(circle,#000 8%,transparent 68%);
+    animation:rkSpin 36s linear infinite; }
+  @keyframes rkSpin{ to{ transform:rotate(360deg); } }
+  #rkGlow{ position:absolute; left:339px; top:22px; width:180px; height:180px; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle,color-mix(in srgb,var(--rc) 55%,transparent) 0,transparent 68%); animation:rkPulse 2.6s ease-in-out infinite; }
+  @keyframes rkPulse{ 0%,100%{ transform:scale(.9); opacity:.7; } 50%{ transform:scale(1.12); opacity:1; } }
+  #rkSpk{ position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  #rkSpk i{ position:absolute; width:5px; height:5px; background:var(--rc); border-radius:1px; transform:rotate(45deg); opacity:0; box-shadow:0 0 6px var(--rc); animation:rkTw 3.2s ease-in-out infinite; }
+  @keyframes rkTw{ 0%{ opacity:0; transform:translateY(8px) rotate(45deg) scale(.4); } 40%{ opacity:.9; } 100%{ opacity:0; transform:translateY(-40px) rotate(225deg) scale(1.2); } }
+  #rkCard{ position:absolute; left:12px; top:52px; width:278px; height:196px; border-radius:14px; background:linear-gradient(160deg,rgba(30,48,54,.75),rgba(14,24,28,.75)); border:2px solid rgba(255,255,255,.1); box-shadow:0 6px 0 rgba(0,0,0,.35),inset 0 0 18px rgba(0,0,0,.4); }
+  #rkT{ background:linear-gradient(#ffe69a,#f5a21b 60%,#c77a0a); -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none; filter:drop-shadow(0 3px 0 #101a1d) drop-shadow(0 0 10px rgba(245,162,27,.45)); }
+  #rkT::before,#rkT::after{ content:''; display:inline-block; width:90px; height:3px; margin:0 14px; vertical-align:middle; background:linear-gradient(90deg,transparent,#f5a21b); }
+  #rkT::after{ transform:scaleX(-1); }
+  #rkBadge img{ animation:rkFloat 3s ease-in-out infinite; filter:drop-shadow(0 6px 0 rgba(0,0,0,.45)) drop-shadow(0 0 14px var(--rc)); }
+  @keyframes rkFloat{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-5px); } }
+  #rkName{ text-shadow:0 3px 0 #101a1d,0 0 14px var(--rc); letter-spacing:2px; }
+  #rkBar{ box-shadow:0 0 0 2px #101a1d,0 0 12px color-mix(in srgb,var(--rc) 45%,transparent); background:repeating-linear-gradient(90deg,#111d20 0 23px,#1b2c31 23px 24px); }
+  #rkFill{ background:linear-gradient(#fff6,#fff0 45%),linear-gradient(var(--rc),color-mix(in srgb,var(--rc) 55%,#000)); box-shadow:0 0 10px var(--rc); }
+  .rkL{ background:linear-gradient(90deg,#1a2e34,#122024); box-shadow:0 3px 0 rgba(0,0,0,.35); }
+  .rkL.tot{ background:linear-gradient(90deg,#3a2a0c,#1d1608); box-shadow:0 3px 0 rgba(0,0,0,.35),0 0 14px rgba(245,162,27,.45); }
+  #rkLadder .rkS.cur{ animation:rkPulse 2s ease-in-out infinite; }
+  #rkShield svg{ filter:drop-shadow(0 4px 0 rgba(0,0,0,.4)); } #rkShield.on svg{ filter:drop-shadow(0 4px 0 rgba(0,0,0,.4)) drop-shadow(0 0 10px #4db6ff); }
   #rkBtn{ position:absolute; left:318px; top:314px; width:220px; height:46px; font-size:22px; opacity:0; pointer-events:none; }
   .rkMini{ display:flex; gap:4px; margin-top:8px; } .rkMini .rkS{ width:24px; height:26px; } .rkMini .rkS.lock{ font-size:15px; border-radius:6px; border-width:1px; }
   .rkPr{ display:flex; align-items:center; gap:8px; } .rkPr b{ font-weight:400; font-size:17px; line-height:1.05; color:#fff; }
@@ -584,7 +612,7 @@
 </div>
 <div id="endScene"><div id="esDim"></div><canvas id="esGL"></canvas><div id="esBox"></div><canvas id="esFx"></canvas><div id="esFlash"></div><div id="esT"></div><div id="esS"></div>
   <div id="esBtns"><button class="mb c blu" id="esAgain">Play again</button><button class="mb c org" id="esMenu">Menu</button><button class="mb c blu" id="esLobby">Lobby</button></div></div>
-<div id="rankScene"><div id="rkDim"></div><div id="rkBox"><div id="rkT">RANKED RESULT</div><div id="rkLines"></div>
+<div id="rankScene"><div id="rkDim"></div><div id="rkBox"><div id="rkRays"></div><div id="rkGlow"></div><div id="rkSpk"></div><div id="rkCard"></div><div id="rkT">RANKED RESULT</div><div id="rkLines"></div>
   <div id="rkBadge"></div><div id="rkName"></div><div id="rkBar"><div id="rkFill"></div></div><div id="rkRR"></div>
   <div id="rkShield"></div><div id="rkLadder"></div><div id="rkBan"></div></div>
   <button class="mb c grn" id="rkBtn">Return to Lobby</button></div>
@@ -750,7 +778,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 113</div>
+<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 114</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -2915,7 +2943,7 @@ function rankDelta(youWin,tens,hw,hl,rank){
   const lab=t===4?'all four 10s':t===3?'three 10s':'two 10s (hands decide)';
   const lines=[[youWin?`Win · ${lab}`:`Loss · ${lab}`,youWin?base:-base],[youWin?`Hands won (${hw} x2)`:`Hands lost (${hl} / 2)`,youWin?hands:-hands]];
   const k=RR_SCALE[Math.max(0,Math.min(6,rank|0))];
-  if(k<1){ lines.forEach(l=>{ l[1]=Math.round(l[1]*k); l[0]+=` · high rank x${k}`; }); }
+  if(k<1){ lines.forEach(l=>{ l[1]=Math.round(l[1]*k); l[0]+=` ×${k}`; }); }
   const tot=lines.reduce((a,l)=>a+l[1],0);
   return {d:k<1?tot:(youWin?1:-1)*(base+hands),lines};
 }
@@ -2942,13 +2970,14 @@ async function showRank(){
   const A=(el,kf,o)=>el.animate(kf,Object.assign({fill:'forwards'},o)).finished.catch(()=>{});
   const box=$('rkBox'); const sc=$('rankScene');
   let curR=pr.old.r, curRR=pr.old.rr, curSh=!!pr.old.sh, best=pr.old.best;
-  const setBadge=()=>{ $('rkBadge').innerHTML=badge(curR,120); $('rkName').textContent=RANKS_INFO[curR].n.toUpperCase(); $('rkName').style.color=RANKS_INFO[curR].t; };
+  const setBadge=()=>{ $('rkBadge').innerHTML=badge(curR,120); $('rkName').textContent=RANKS_INFO[curR].n.toUpperCase(); $('rkName').style.color=RANKS_INFO[curR].t; $('rkBox').style.setProperty('--rc',RANKS_INFO[curR].t); };
   const setBar=v=>{ $('rkFill').style.width=Math.max(0,Math.min(100,v))+'%'; $('rkRR').textContent=Math.round(v)+' / 100 RR'; };
   const setShield=on=>{ $('rkShield').className=on?'on':''; $('rkShield').innerHTML=shieldSVG(on)+`<div>${on?'RANK SHIELD ACTIVE':'NO RANK SHIELD'}</div>`; };
   const setLadder=()=>{ $('rkLadder').innerHTML=ladderHTML(best,curR,44); };
   const ban=$('rkBan'), btn=$('rkBtn');
   btn.getAnimations().forEach(x=>x.cancel()); btn.textContent=rkDebug?'Close (debug)':'Return to Lobby'; btn.style.opacity=0; btn.style.visibility='hidden'; btn.style.pointerEvents='none'; ban.style.opacity=0;
   $('rkLines').innerHTML=''; setBadge(); setBar(curRR); setShield(curSh); setLadder();
+  { let h=''; for(let q=0;q<16;q++) h+=`<i style="left:${Math.round(40+Math.random()*780)}px;top:${Math.round(40+Math.random()*300)}px;animation-delay:${(Math.random()*3.2).toFixed(2)}s"></i>`; $('rkSpk').innerHTML=h; }
   sc.classList.add('show'); A($('rkDim'),[{opacity:0},{opacity:1}],{duration:300});
   A($('rkBadge'),[{transform:'scale(.3) rotate(-12deg)',opacity:0},{transform:'scale(1.08)',opacity:1,offset:.7},{transform:'scale(1)',opacity:1}],{duration:520,easing:'ease-out'});
   await sl(650); if(!alive()) return;

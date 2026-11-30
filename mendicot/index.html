@@ -780,6 +780,7 @@
   <div class="r" id="dInfo" style="color:#9fd"></div>
   <div class="r"><b>Network test</b><br><button id="dNet">Run test</button><div id="dNetOut" style="white-space:pre-wrap;color:#9fd;font-size:11px"></div></div>
   <div class="r"><b>Chat bubbles (start a bot game first)</b><br><input id="dCt" value="Loi didhu chhe bapu ni deli ae" maxlength="34" style="width:170px"><br><button data-cs="left">West</button><button data-cs="top">Top</button><button data-cs="right">East</button><button data-cs="bottom">Me</button><button id="dCall">All</button></div>
+  <div class="r"><b>Last trick, 10s tied 2-2 (gathiya)</b><br><button id="dGa">Sound only</button><button id="dGw">Last trick: I win</button><button id="dGl">Last trick: I lose</button></div>
   <div class="r"><b>Epic 4×10s scene (15s)</b><br><button id="dEw">Sweep WIN</button><button id="dEl">Sweep LOSE</button></div>
   <div class="r"><b>Lobby preview (ranks)</b><br>
     <select id="dl0" style="width:100px"></select> <select id="dl1" style="width:100px"></select><br>
@@ -787,7 +788,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 120</div>
+<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 121</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -1872,9 +1873,12 @@ function tenCards(suits,y,sc,ms,hold){
       {opacity:1,transform:tf(x,0,sc,r)}],{duration:ms+hold,delay:i*90,easing:'linear',fill:'both'});
   });
 }
+let gathiyaOn=false;
 async function tenFX(suits,team,g){
+  const GA=gathiyaOn;
   const mineN=tensCap[team].length+suits.length, totN=tensCap.A.length+tensCap.B.length+suits.length;
-  if(mineN===4&&totN===4) sample('dog');                 /* one team has now captured all four 10s */
+  if(GA){}                                               /* the gathiya sound owns this moment */
+  else if(mineN===4&&totN===4) sample('dog');                 /* one team has now captured all four 10s */
   else if(trickNo===1) sample('actuli');                 /* a 10 was captured in the very first trick */
   else {
     if(suits.length!==2&&suits.length!==3) sample(totN>=4?'rasi':(team==='A'?'ten':'en')+Math.min(3,mineN));
@@ -1979,7 +1983,9 @@ async function resolveTrick(){
   const win = pool.reduce((a,b)=>rv(b.card.rank)>rv(a.card.rank)?b:a);
   const team=TEAM[win.seat], tens=trick.filter(p=>p.card.rank==='10');
   log(`${seatName[win.seat]} takes it with ${win.card.rank}${win.card.suit}`);
-  floatText(team==='A'?'+1 HAND':'-1 HAND',0,null,team!=='A'); sample(team==='A'?'handwon':'handlost');
+  /* last trick with the 10s tied 2-2: the hands decide the game, so the 'gathiya' sound replaces the usual sounds */
+  gathiyaOn = seatOrder.every(s=>hands[s].length===0) && (tensCap.A.length+tens.length*(team==='A'?1:0))===(tensCap.B.length+tens.length*(team==='B'?1:0));
+  floatText(team==='A'?'+1 HAND':'-1 HAND',0,null,team!=='A'); if(gathiyaOn) sample('gathiya'); else sample(team==='A'?'handwon':'handlost');
   await sleep(520); if(g!==gen) return;
   if(tens.length){
     tens.forEach((p,i)=>setTimeout(()=>{ if(g===gen) floatText(team==='A'?'+10':'-10',i+1,p.card.suit,team!=='A'); },i*(tens.length===4?500:300)));
@@ -2195,8 +2201,8 @@ const Snd=(()=>{
   function stopCur(f=.5){ if(!cur) return; const c=cur; cur=null; try{ c.g.gain.cancelScheduledValues(T()); c.g.gain.setValueAtTime(c.g.gain.value,T()); c.g.gain.linearRampToValueAtTime(0,T()+f); c.s.stop(T()+f+.05); }catch(e){} }
   async function music(n,loop=true){ want=n?{n,loop}:null; if(!ctx||!n){ if(!n) stopCur(); return; } if(cur&&cur.n===n) return; const my=++tok; const b=await load(n); if(my!==tok||!b) return;
     stopCur(.4); const s=ctx.createBufferSource(); s.buffer=b; s.loop=loop; const g=ctx.createGain(); g.gain.setValueAtTime(0,T()); g.gain.linearRampToValueAtTime(1,T()+(loop?.8:.05)); s.connect(g); g.connect(musB); s.start(); cur={n,s,g}; s.onended=()=>{ if(cur&&cur.s===s) cur=null; }; }
-  let active=0, afterEnd=false; const sb={}, live={}; const SAMPLES=['handlost','handwon','turn','play','lead','select','teach','joker','tens23','dhigith','countdown','joker2','ten1','ten2','ten3','en1','en2','en3','rasi','dog','actuli'];
-  const MILE=['ten1','ten2','ten3','en1','en2','en3','rasi','dog','actuli'], killS=n=>{ const t=live[n]; if(!t) return; live[n]=null; try{ t.g.gain.cancelScheduledValues(T()); t.g.gain.setValueAtTime(t.g.gain.value,T()); t.g.gain.linearRampToValueAtTime(0,T()+.03); t.s.stop(T()+.05); }catch(e){} };
+  let active=0, afterEnd=false; const sb={}, live={}; const SAMPLES=['handlost','handwon','turn','play','lead','select','teach','joker','tens23','dhigith','countdown','joker2','ten1','ten2','ten3','en1','en2','en3','rasi','dog','actuli','gathiya'];
+  const MILE=['ten1','ten2','ten3','en1','en2','en3','rasi','dog','actuli','gathiya'], killS=n=>{ const t=live[n]; if(!t) return; live[n]=null; try{ t.g.gain.cancelScheduledValues(T()); t.g.gain.setValueAtTime(t.g.gain.value,T()); t.g.gain.linearRampToValueAtTime(0,T()+.03); t.s.stop(T()+.05); }catch(e){} };
   async function loadS(n){ if(n in sb) return; sb[n]=null; const fn=({teach:'teachfull'})[n]||n, bv=(document.getElementById('build').textContent.match(/\d+/)||[0])[0]; for(const ext of ['wav','mp3']){ try{ const pre=window.PRE&&PRE['audio/'+fn+'.'+ext]; if(pre){ sb[n]=await ctx.decodeAudioData(pre.slice(0)); return; } const r=await fetch('audio/'+fn+'.'+ext+'?v='+bv); if(r.ok){ sb[n]=await ctx.decodeAudioData(await r.arrayBuffer()); return; } }catch(e){} } delete sb[n]; }
   /* menu / lobby playlist: random song, plays fully, then another random one */
   const NMENU=6; let menuOn=false, mCur=null, lastT=-1, mErr=0;
@@ -2229,7 +2235,7 @@ const Snd=(()=>{
       if(n==='teach'){ g.gain.setValueAtTime(vol,T()+b.duration*.25); g.gain.linearRampToValueAtTime(0,T()+b.duration); }
       if(n==='tens23'){ g.gain.setValueAtTime(vol,T()+b.duration*.3); g.gain.linearRampToValueAtTime(0,T()+b.duration); }
       const fd=n==='joker'?2:n==='joker2'?1:n==='countdown'?1:0; if(n==='countdown'){ g.gain.setValueAtTime(0,T()); g.gain.linearRampToValueAtTime(vol,T()+1); } if(fd&&b.duration>fd+.2){ g.gain.setValueAtTime(vol,T()+b.duration-fd); g.gain.linearRampToValueAtTime(0,T()+b.duration); }
-      s.connect(g); g.connect(sfxB); s.start(); live[n]={s,g}; active++; if(n==='dhigith') afterEnd=true; s.onended=()=>{ active--; if(live[n]&&live[n].s===s) live[n]=null; if(n==='dhigith'&&afterEnd){ afterEnd=false; menuOn=true; nextMenu(); } }; },
+      if(n==='gathiya'){ s.playbackRate.value=1.5; const pl=Math.min(6,b.duration/1.5); g.gain.setValueAtTime(vol,T()+pl-.05); g.gain.linearRampToValueAtTime(0,T()+pl); s.connect(g); g.connect(sfxB); s.start(T(),0,pl*1.5); } else { s.connect(g); g.connect(sfxB); s.start(); } live[n]={s,g}; active++; if(n==='dhigith') afterEnd=true; s.onended=()=>{ active--; if(live[n]&&live[n].s===s) live[n]=null; if(n==='dhigith'&&afterEnd){ afterEnd=false; menuOn=true; nextMenu(); } }; },
     idle(max=10000){ return new Promise(res=>{ const t0=performance.now(); let q=0; const iv=setInterval(()=>{ if(active===0){ if(++q>=2){ clearInterval(iv); res(); } } else q=0; if(performance.now()-t0>max){ clearInterval(iv); res(); } },100); }); },
     epic(on){ epicOn=!!on; }, music, endMusic(){ if(cur&&/^(epic|victory|defeat)/.test(cur.n)) stopCur(.4); if(want&&/^(epic|victory|defeat)/.test(want.n)) want=null; },
     preload(...ns){ if(ctx) ns.forEach(n=>load(n)); },
@@ -3181,6 +3187,16 @@ const dbg={r:0,rr:0,sh:false,best:0};
 
 document.querySelectorAll('#dbg [data-cs]').forEach(x=>x.onclick=()=>showChat(x.dataset.cs,$('dCt').value||'Hello!'));
 $('dCall').onclick=()=>['left','top','right','bottom'].forEach((sd,i)=>setTimeout(()=>showChat(sd,$('dCt').value||'Hello!'),i*350));
+$('dGa').onclick=()=>sample('gathiya');
+['dGw','dGl'].forEach(id=>$(id).onclick=async()=>{
+  const win=id==='dGw'; if(!gameActive){ startMatch(); await new Promise(r=>setTimeout(r,3200)); }
+  const C=(r,su)=>buildDeck().find(c=>c.rank===r&&c.suit===su);
+  clearTimeout(botTimer); gen++; gameActive=false; busy=true; seatOrder.forEach(x=>hands[x]=[]); playEl.innerHTML=''; handEl.innerHTML='';
+  tensCap=win?{A:['♠'],B:['♥','♣']}:{A:['♠','♥'],B:['♣']}; handsWon={A:6,B:6}; trickNo=13; ledSuit='♦';
+  trick=[{seat:'bottom',card:C(win?'10':'3','♦')},{seat:'left',card:C(win?'3':'10','♦')},{seat:'top',card:C('4','♦')},{seat:'right',card:C('5','♦')}];
+  trick.forEach(p=>{ const el=cardEl(p.card,true), sl=SLOT[p.seat]; el.style.left=(sl.x-23)+'px'; el.style.top=(sl.y-32)+'px'; playEl.appendChild(el); });
+  renderStats(); resolveTrick();
+});
 ['dEw','dEl'].forEach(id=>$(id).onclick=()=>{ epicDbg=true; seatName.bottom=prof.name||'You'; showEpic(id==='dEw','All four 10s'); });
 $('dNet').onclick=async()=>{ const out=$('dNetOut'); const L=t=>{ out.textContent+=t+'\n'; }; out.textContent=''; L('online: '+navigator.onLine+' | build '+document.getElementById('build').textContent);
   // 1) signaling
@@ -3199,7 +3215,7 @@ $('dHide').onclick=()=>{ $('dbg').style.display='none'; };
 /* ================= first-load screen: everything is downloaded before the menu shows ================= */
 window.PRE={}; window.PREU={}; document.body.appendChild($('loading'));   /* full-screen, outside the scaled stage */
 (function(){
-  const FILES=[['audio/countdown.mp3',140478],['audio/dhigith.mp3',125431],['audio/en1.mp3',39750],['audio/en2.mp3',43093],['audio/en3.mp3',44765],['audio/handlost.wav',60186],['audio/handwon.wav',9388],['audio/joker.mp3',144657],['audio/joker2.mp3',132537],['audio/lead.wav',16676],['audio/menu1.mp3',3907701],['audio/menu2.mp3',3792867],['audio/menu3.mp3',2923564],['audio/menu4.mp3',3409233],['audio/menu5.mp3',3345964],['audio/menu6.mp3',3563930],['audio/play.wav',14594],['audio/rasi.mp3',30555],['audio/actuli.mp3',67654],['audio/dog.mp3',60806],['audio/select.wav',706],['audio/teachfull.mp3',34246],['audio/ten1.mp3',59394],['audio/ten2.mp3',76530],['audio/ten3.mp3',64827],['audio/tens23.mp3',87815],['audio/turn.wav',36178],['audio/winwithfour10.mp3',3146022],['rank0.png',113284],['rank1.png',114943],['rank2.png',118107],['rank3.png',119629],['rank4.png',119743],['rank5.png',118418],['rank6.png',97304],['icon-192.png',31293],['icon-512.png',167597],['metalmania.woff2',76484],['m6x11.ttf',13068]], TOTAL=FILES.filter(f=>!/^audio\/menu\d\.mp3$/.test(f[0])).reduce((a,f)=>a+f[1],0)+3500000, bv=(document.getElementById('build').textContent.match(/\d+/)||[0])[0];
+  const FILES=[['audio/countdown.mp3',140478],['audio/dhigith.mp3',125431],['audio/en1.mp3',39750],['audio/en2.mp3',43093],['audio/en3.mp3',44765],['audio/handlost.wav',60186],['audio/handwon.wav',9388],['audio/joker.mp3',144657],['audio/joker2.mp3',132537],['audio/lead.wav',16676],['audio/menu1.mp3',3907701],['audio/menu2.mp3',3792867],['audio/menu3.mp3',2923564],['audio/menu4.mp3',3409233],['audio/menu5.mp3',3345964],['audio/menu6.mp3',3563930],['audio/play.wav',14594],['audio/rasi.mp3',30555],['audio/actuli.mp3',67654],['audio/dog.mp3',60806],['audio/gathiya.mp3',144583],['audio/select.wav',706],['audio/teachfull.mp3',34246],['audio/ten1.mp3',59394],['audio/ten2.mp3',76530],['audio/ten3.mp3',64827],['audio/tens23.mp3',87815],['audio/turn.wav',36178],['audio/winwithfour10.mp3',3146022],['rank0.png',113284],['rank1.png',114943],['rank2.png',118107],['rank3.png',119629],['rank4.png',119743],['rank5.png',118418],['rank6.png',97304],['icon-192.png',31293],['icon-512.png',167597],['metalmania.woff2',76484],['m6x11.ttf',13068]], TOTAL=FILES.filter(f=>!/^audio\/menu\d\.mp3$/.test(f[0])).reduce((a,f)=>a+f[1],0)+3500000, bv=(document.getElementById('build').textContent.match(/\d+/)||[0])[0];
   const el=$('loading'), fill=$('ldFill'), txt=$('ldTxt'), btn=$('ldBtn'); let got=0; const per={};
   let bg=false; const upd=()=>{ if(bg) return; const pc=Math.min(100,Math.floor(got/TOTAL*100)); fill.style.width=pc+'%'; txt.textContent=pc+'%  ('+(got/1048576).toFixed(1)+' / '+(TOTAL/1048576).toFixed(1)+' MB)'; };
   async function one(path,size){

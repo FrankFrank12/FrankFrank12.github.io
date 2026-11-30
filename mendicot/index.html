@@ -788,7 +788,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 123</div>
+<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 124</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -2286,7 +2286,7 @@ function avTile(v,size,fill){ v=cleanAv(v); const st=fill?'width:100%;height:100
   if(typeof v==='string') return `<div class="m-av" style="${st};background:#1b2a2e url(${v}) center/cover no-repeat"></div>`;
   const a=AVATARS[v]; return `<div class="m-av" style="${st};background:${a.bg}"><svg viewBox="0 0 24 24">${a.svg}</svg></div>`; }
 function paintSeats(){ for(const sd of ['top','left','right']){ const e=$('av-'+sd); if(e) e.innerHTML=avTile(seatAv[sd],0,true); } }
-let pendPhoto='', pendNet='';
+let pendPhoto='', pendNet='', nameDirty=false;
 function photoFromFile(file){ return new Promise((res,rej)=>{ const url=URL.createObjectURL(file), im=new Image();
   im.onload=()=>{ const m=Math.min(im.naturalWidth,im.naturalHeight), sx=(im.naturalWidth-m)/2, sy=(im.naturalHeight-m)/2;
     const mk=(S,q)=>{ const c=document.createElement('canvas'); c.width=c.height=S; const x=c.getContext('2d'); x.imageSmoothingQuality='high'; x.fillStyle='#1b2a2e'; x.fillRect(0,0,S,S); x.drawImage(im,sx,sy,m,m,0,0,S,S); return c.toDataURL('image/jpeg',q); };
@@ -2298,7 +2298,7 @@ function applyProf(){
   $('mChip').innerHTML=avTile(myAv(),40)+`<span>${prof.name.replace(/</g,'&lt;')}</span>`;
   const pv=$('pPrev'), show=pendPhoto||myAv(); pv.innerHTML=''; pv.style.background='none'; pv.innerHTML=avTile(show,92);
   pv.firstChild.style.cssText+=';width:100%;height:100%;border:0;border-radius:6px';
-  $('pSave').disabled=!pendPhoto; $('pSave').style.opacity=pendPhoto?1:.45;
+  { const can=!!pendPhoto||nameDirty; $('pSave').disabled=!can; $('pSave').style.opacity=can?1:.45; }
   $('pRm').style.display=(prof.photo&&!pendPhoto)?'block':'none';
   try{ if(!online.on) seatAv.bottom=myAv(); }catch(e){}
 }
@@ -2318,10 +2318,13 @@ function buildProfUI(){
   $('pGal').onclick=()=>{ $('pFile').value=''; $('pFile').click(); };
   $('pFile').onchange=async()=>{ const f=$('pFile').files&&$('pFile').files[0]; if(!f) return;
     try{ const o=await photoFromFile(f); pendPhoto=o.big; pendNet=o.net; applyProf(); mtoast('Looks good? Press SAVE'); }catch(e){ mtoast('Could not open that picture'); } };
-  $('pSave').onclick=()=>{ if(!pendPhoto) return; prof.photo=pendPhoto; prof.photoNet=pendNet; pendPhoto=pendNet=''; saveProf(); applyProf(); mtoast('Profile picture saved'); };
+  $('pSave').onclick=()=>{ if(!pendPhoto&&!nameDirty) return; const both=!!pendPhoto&&nameDirty, nm=!!pendPhoto===false;
+    if(nameDirty){ prof.name=($('pName').value.trim()||'Player').slice(0,24); $('pName').value=prof.name; nameDirty=false; }
+    if(pendPhoto){ prof.photo=pendPhoto; prof.photoNet=pendNet; pendPhoto=pendNet=''; }
+    saveProf(); applyProf(); mtoast(both?'Profile saved':(nm?'Name saved':'Profile picture saved')); };
   $('pRm').onclick=()=>{ prof.photo=prof.photoNet=''; pendPhoto=pendNet=''; saveProf(); applyProf(); mtoast('Photo removed'); };
   $('pName').value=prof.name;
-  $('pName').onfocus=()=>$('pName').select(); $('pName').oninput=()=>{ prof.name=$('pName').value.trim()||'Player'; saveProf(); applyProf(); };
+  $('pName').onfocus=()=>$('pName').select(); $('pName').oninput=()=>{ nameDirty=($('pName').value.trim()||'Player')!==prof.name; applyProf(); };
   const split=(id)=>{ const el=$(id), t=el.textContent; el.innerHTML=[...t].map((c,i)=>`<i style="animation-delay:${(i*.18).toFixed(2)}s">${c}</i>`).join(''); };
   (document.fonts&&document.fonts.load?document.fonts.load('33px MetalMania','DELICOAT'):Promise.resolve()).then(drawLogo,drawLogo);
 }
@@ -2361,8 +2364,8 @@ function drawLogo(){ drawWord('wDeli','DEL',0,true); drawWord('wCoat','COAT',2.4
 function showMenu(){ Snd.menu(true); hideEnd(); hideRank(); showScr(null); $('mMain').classList.remove('out'); window.bgMenu=true; $('stage').classList.add('inmenu'); $('menu').classList.remove('hide'); $('overlay').style.display='none'; }
 function startMatch(){ online.on=false; showScr(null); $('mMain').classList.remove('out'); window.bgMenu=false; $('stage').classList.remove('inmenu'); $('menu').classList.add('hide'); goFullscreen(); deal(); }
 $('mPlay').onclick=openMode;
-$('mProfBtn').onclick=()=>{ renderProfStats(); renderProfRank(); $('pName').value=prof.name; $('mProf').classList.add('show'); };
-$('pBack').onclick=()=>$('mProf').classList.remove('show');
+$('mProfBtn').onclick=()=>{ nameDirty=false; pendPhoto=pendNet=''; renderProfStats(); renderProfRank(); $('pName').value=prof.name; applyProf(); $('mProf').classList.add('show'); };
+$('pBack').onclick=()=>{ nameDirty=false; pendPhoto=pendNet=''; $('pName').value=prof.name; applyProf(); $('mProf').classList.remove('show'); };
 $('mChip').onclick=$('mProfBtn').onclick; $('lProfBtn').onclick=$('mProfBtn').onclick;
 $('mQuitBtn').onclick=()=>$('mQuit').classList.add('show');
 $('qNo').onclick=()=>$('mQuit').classList.remove('show');
@@ -2439,9 +2442,12 @@ async function openTable(t){ const st=$('tStat'), tok=++tabAbort;
     catch(e){ const m=(e&&e.msg)||''; cleanupNet(); if(!/not found/i.test(m)){ st.textContent=m||'Could not join'; return; } await new Promise(r=>setTimeout(r,3000)); } } }
 $('bTables').onclick=()=>{ $('tStat').textContent=''; renderTables(); showScr('sTables'); };
 $('mBack4').onclick=()=>{ tabAbort++; $('tStat').textContent=''; showScr('sMode'); };
-function cleanupNet(){ renderLobby._o=null; net.prev=null; lastProfSig=''; clearInterval(net.hb); net.hb=null; for(const k in net.away) clearTimeout(net.away[k]); net.away={}; net.toks={}; net.rx={}; net.moveLog=[]; net.lastDeal=null; net.rec=null; net.tok=''; net.leaving=false; netBan(''); clearTimeout(net.cdTimer); clearInterval(net.cdTick); try{ net.peer&&net.peer.destroy(); }catch(e){} net.peer=null; net.conns={}; net.hostConn=null; net.lobby=null; net.isHost=false; net.pid=''; $('cd').classList.remove('show'); }
+function cleanupNet(){ renderLobby._o=null; clearTimeout(net._bcW); net._bcW=null; net._bcT=0; net.prev=null; lastProfSig=''; clearInterval(net.hb); net.hb=null; for(const k in net.away) clearTimeout(net.away[k]); net.away={}; net.toks={}; net.rx={}; net.moveLog=[]; net.lastDeal=null; net.rec=null; net.tok=''; net.leaving=false; netBan(''); clearTimeout(net.cdTimer); clearInterval(net.cdTick); try{ net.peer&&net.peer.destroy(); }catch(e){} net.peer=null; net.conns={}; net.hostConn=null; net.lobby=null; net.isHost=false; net.pid=''; $('cd').classList.remove('show'); }
 function sendAll(m,except){ for(const pid in net.conns){ if(pid!==except){ try{ net.conns[pid].send(m); }catch(e){} } } }
-function bcastLobby(){ sendAll({t:'L',lobby:net.lobby}); renderLobby(); }
+/* lobby broadcasts carry every player's photo, so never send them back-to-back: first one goes out at once, a burst is merged into one trailing send */
+function bcastLobby(){ renderLobby(); const now=Date.now();
+  if(now-(net._bcT||0)>250){ net._bcT=now; sendAll({t:'L',lobby:net.lobby}); }
+  else if(!net._bcW){ net._bcW=setTimeout(()=>{ net._bcW=null; net._bcT=Date.now(); if(net.lobby) sendAll({t:'L',lobby:net.lobby}); },260-(now-net._bcT)); } }
 function netSendMove(m){ m.t='move'; m.k=online.me; online.cnt++; if(net.isHost&&net.moveLog) net.moveLog.push(m); if(net.isHost) sendAll(m); else if(net.hostConn) try{ net.hostConn.send(m); }catch(e){} }
 function pushMove(m){ if(!online.on) return; try{ const sd=seatOrder[((m.k-online.me)%4+4)%4]; if(oppSel[sd]>=0){ oppSel[sd]=-1; applyOppSel(sd); } }catch(e){} online.cnt++; if(net.isHost&&net.moveLog&&!m._lg){ net.moveLog.push(m); } online.q[m.k].push(m); if(m.k!==online.me) maybeBot(); }
 

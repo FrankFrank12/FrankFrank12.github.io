@@ -869,7 +869,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 153</div>
+<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 154</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -2332,7 +2332,8 @@ const Snd=(()=>{
   let eCur=null, ePre=null;
   function stopEpic(f=.6){ if(!eCur) return; const c=eCur; eCur=null; try{ c.g.gain.cancelScheduledValues(T()); c.g.gain.setValueAtTime(c.g.gain.value,T()); c.g.gain.linearRampToValueAtTime(0,T()+f); }catch(e){} setTimeout(()=>{ try{ c.a.pause(); c.a.removeAttribute('src'); c.a.load(); c.src.disconnect(); c.g.disconnect(); }catch(e){} },f*1000+80); }
   function prepEpic(){ if(!ctx||ePre||eCur) return; ePre=new Audio(); ePre.preload='auto'; ePre.src=(window.PREU&&PREU['audio/winwithfour10.mp3'])||'audio/winwithfour10.mp3'; }
-  function playEpic(){ if(!ctx) return; stopEpic(.05); stopMenu(.3); let a=ePre; ePre=null; if(!a){ a=new Audio(); a.src=(window.PREU&&PREU['audio/winwithfour10.mp3'])||'audio/winwithfour10.mp3'; }
+  function playEpic(win=true){ if(!ctx) return; stopEpic(.05); stopMenu(.3); let a=ePre; ePre=null; if(!win){ if(a){ try{ a.removeAttribute('src'); a.load(); }catch(e){} } a=null; }
+    if(!a){ a=new Audio(); const f=win?'audio/winwithfour10.mp3':'audio/losingsweep.mp3'; a.src=(window.PREU&&PREU[f])||f; }
     let src,g; try{ src=ctx.createMediaElementSource(a); g=ctx.createGain(); g.gain.value=1; src.connect(g); g.connect(musB); }catch(e){ return; }
     const c={a,g,src}; eCur=c; a.currentTime=0;
     const done=()=>{ if(eCur===c){ eCur=null; try{ src.disconnect(); g.disconnect(); }catch(e){} nextMenu(); } };
@@ -3070,7 +3071,7 @@ async function showEpic(youWin,why){
   const burstFW=p=>{ sfx('crackle'); const cl=p.col, n=36; for(let i=0;i<n;i++){ const a=i/n*6.283+rnd(-.1,.1), v=rnd(110,200); add({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:120,d:1.5,life:rnd(.9,1.5),sz:2.4,col:cl}); }
     for(let i=0;i<14;i++){ const a=rnd(0,6.283), v=rnd(30,90); add({x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:80,d:1,life:rnd(.6,1),sz:2,col:'#fff'}); } FLv=Math.min(1,FLv+.12); };
   /* ---- shader state ---- */
-  Snd.menu(false,.3); Snd.epic(true); Snd.playEpic();
+  Snd.menu(false,.3); Snd.epic(true); Snd.playEpic(youWin);
   const gl=epicGLinit(); let Itgt=.2, Iv=.1, Ptgt=0, SHt=9, FLv=0;
   const t0=performance.now(); let last=t0;
   const loop=now=>{
@@ -3371,7 +3372,7 @@ $('dHide').onclick=()=>{ $('dbg').style.display='none'; };
 /* ================= first-load screen: everything is downloaded before the menu shows ================= */
 window.PRE={}; window.PREU={}; document.body.appendChild($('loading'));   /* full-screen, outside the scaled stage */
 (function(){
-  const FILES=[['audio/countdown.mp3',140478],['audio/countdown2.mp3',116647],['audio/two10s.mp3',129652],['audio/ghoba.mp3',24695],['audio/yedard.mp3',147971],['audio/dhigith.mp3',125431],['audio/en1.mp3',39750],['audio/en2.mp3',43093],['audio/en3.mp3',44765],['audio/handlost.wav',60186],['audio/handwon.wav',9388],['audio/joker.mp3',144657],['audio/joker2.mp3',132537],['audio/lead.wav',16676],['audio/menu1.mp3',3907701],['audio/menu2.mp3',3792867],['audio/menu3.mp3',2923564],['audio/menu4.mp3',3409233],['audio/menu5.mp3',3345964],['audio/menu6.mp3',3563930],['audio/play.wav',14594],['audio/rasi.mp3',30555],['audio/actuli.mp3',67654],['audio/dog.mp3',60806],['audio/joined.mp3',36909],['audio/lalo.mp3',65944],['audio/market.mp3',64187],['audio/gathiya.mp3',144583],['audio/select.wav',706],['audio/teachfull.mp3',34246],['audio/ten1.mp3',59394],['audio/ten2.mp3',76530],['audio/ten3.mp3',64827],['audio/tens23.mp3',87815],['audio/turn.wav',36178],['audio/winwithfour10.mp3',3146022],['rank0.png',113284],['rank1.png',114943],['rank2.png',118107],['rank3.png',119629],['rank4.png',119743],['rank5.png',118418],['rank6.png',97304],['icon-192.png',31293],['icon-512.png',167597],['metalmania.woff2',76484],['m6x11.ttf',13068]], TOTAL=FILES.filter(f=>!/^audio\/menu\d\.mp3$/.test(f[0])).reduce((a,f)=>a+f[1],0)+3500000, bv=(document.getElementById('build').textContent.match(/\d+/)||[0])[0];
+  const FILES=[['audio/countdown.mp3',140478],['audio/countdown2.mp3',116647],['audio/two10s.mp3',129652],['audio/ghoba.mp3',24695],['audio/yedard.mp3',147971],['audio/dhigith.mp3',125431],['audio/en1.mp3',39750],['audio/en2.mp3',43093],['audio/en3.mp3',44765],['audio/handlost.wav',60186],['audio/handwon.wav',9388],['audio/joker.mp3',144657],['audio/joker2.mp3',132537],['audio/lead.wav',16676],['audio/menu1.mp3',3907701],['audio/menu2.mp3',3792867],['audio/menu3.mp3',2923564],['audio/menu4.mp3',3409233],['audio/menu5.mp3',3345964],['audio/menu6.mp3',3563930],['audio/play.wav',14594],['audio/rasi.mp3',30555],['audio/actuli.mp3',67654],['audio/dog.mp3',60806],['audio/joined.mp3',36909],['audio/lalo.mp3',65944],['audio/market.mp3',64187],['audio/gathiya.mp3',144583],['audio/select.wav',706],['audio/teachfull.mp3',34246],['audio/ten1.mp3',59394],['audio/ten2.mp3',76530],['audio/ten3.mp3',64827],['audio/tens23.mp3',87815],['audio/turn.wav',36178],['audio/winwithfour10.mp3',3146022],['audio/losingsweep.mp3',1206634],['rank0.png',113284],['rank1.png',114943],['rank2.png',118107],['rank3.png',119629],['rank4.png',119743],['rank5.png',118418],['rank6.png',97304],['icon-192.png',31293],['icon-512.png',167597],['metalmania.woff2',76484],['m6x11.ttf',13068]], TOTAL=FILES.filter(f=>!/^audio\/menu\d\.mp3$/.test(f[0])).reduce((a,f)=>a+f[1],0)+3500000, bv=(document.getElementById('build').textContent.match(/\d+/)||[0])[0];
   const el=$('loading'), fill=$('ldFill'), txt=$('ldTxt'), btn=$('ldBtn'); let got=0; const per={};
   let bg=false; const upd=()=>{ if(bg) return; const pc=Math.min(100,Math.floor(got/TOTAL*100)); fill.style.width=pc+'%'; txt.textContent=pc+'%  ('+(got/1048576).toFixed(1)+' / '+(TOTAL/1048576).toFixed(1)+' MB)'; };
   async function one(path,size){

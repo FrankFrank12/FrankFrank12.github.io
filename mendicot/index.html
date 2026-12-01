@@ -389,12 +389,12 @@
   #lProfBtn{ display:none!important; }
   #lbTitle{ position:absolute; left:0; right:0; top:10px; text-align:center; font-size:32px; letter-spacing:2px; color:#fff; text-shadow:0 3px 0 #101a1d; pointer-events:none; white-space:nowrap; }
   #lbTitle .k{ color:#f5a21b; } #lbTitle .g{ color:#4fd36e; margin-left:16px; } #lbTitle b{ font-weight:400; margin-left:8px; }
-  #sLobby #lbStat{ left:170px; right:170px; top:46px; font-size:15px; text-align:center; color:#ffd34d; }
+  #sLobby #lbStat{ display:none; left:170px; right:170px; top:46px; font-size:15px; text-align:center; color:#ffd34d; }
   #lbCards{ position:absolute; inset:0; pointer-events:none; }
-  .lpc{ position:absolute; top:60px; width:140px; height:250px; pointer-events:none; --tc:#4b5a5e; }
+  .lpc{ position:absolute; top:46px; width:140px; height:250px; pointer-events:none; --tc:#4b5a5e; }
   .lpc.t1{ --tc:#3d8bff; } .lpc.t2{ --tc:#ff5a5a; }
-  .lpc .rk{ position:absolute; left:-12px; right:-12px; top:0; height:20px; text-align:center; font-size:15px; letter-spacing:1px; white-space:nowrap; text-shadow:0 2px 0 #101a1d; }
-  .lpc .card{ position:absolute; left:0; top:46px; width:140px; height:160px; border-radius:14px; overflow:hidden; box-sizing:border-box; border:4px solid var(--tc); background:#1b2a2e;
+  .lpc .rk{ position:absolute; left:-12px; right:-12px; top:238px; height:20px; text-align:center; font-size:16px; letter-spacing:1px; white-space:nowrap; text-shadow:0 2px 0 #101a1d; }
+  .lpc .card{ position:absolute; left:0; top:42px; width:140px; height:172px; border-radius:14px; overflow:hidden; box-sizing:border-box; border:4px solid var(--tc); background:#1b2a2e;
     box-shadow:0 6px 0 rgba(0,0,0,.4),0 0 18px color-mix(in srgb,var(--tc) 55%,transparent); pointer-events:auto; }
   .lpc.t0 .card{ box-shadow:0 6px 0 rgba(0,0,0,.4); }
   .lpc .card .m-av{ width:100%!important; height:100%!important; border:0!important; border-radius:0!important; }
@@ -404,10 +404,11 @@
   .lpc .ed,.lpc .ck,.lpc .cr{ position:absolute; z-index:2; display:flex; align-items:center; justify-content:center; }
   .lpc .ed{ right:6px; bottom:8px; width:26px; height:26px; border-radius:50%; background:rgba(16,26,29,.85); border:2px solid #f5a21b; color:#f5a21b; font-size:15px; }
   .lpc .ck{ right:6px; top:6px; width:28px; height:28px; border-radius:50%; background:#2fae5a; border:3px solid #101a1d; color:#fff; font-size:17px; box-shadow:0 0 12px #2fae5a; }
-  .lpc .cr{ left:-10px; top:34px; z-index:4; width:34px; height:26px; transform:rotate(-18deg); } .lpc .cr svg{ width:30px; height:21px; fill:#ffcf3a; filter:drop-shadow(0 2px 0 #101a1d); }
-  .lpc .bd{ position:absolute; left:45px; top:18px; width:50px; height:46px; display:flex; align-items:center; justify-content:center; z-index:3; filter:drop-shadow(0 3px 0 rgba(0,0,0,.5)) drop-shadow(0 0 8px var(--rc,transparent)); }
+  .lpc .cr{ left:-10px; top:30px; z-index:4; width:34px; height:26px; transform:rotate(-18deg); } .lpc .cr svg{ width:30px; height:21px; fill:#ffcf3a; filter:drop-shadow(0 2px 0 #101a1d); }
+  .lpc .bd{ position:absolute; left:45px; top:190px; width:50px; height:46px; display:flex; align-items:center; justify-content:center; z-index:3; filter:drop-shadow(0 3px 0 rgba(0,0,0,.5)) drop-shadow(0 0 8px var(--rc,transparent)); }
   .lpc .bd img{ width:46px!important; height:44px!important; object-fit:contain; }
-  .lpc .nm{ position:absolute; left:-14px; right:-14px; top:214px; text-align:center; font-size:17px; line-height:1.05; color:#fff; text-shadow:0 2px 0 #101a1d; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; word-break:break-word; }
+  .lpc .nm{ position:absolute; left:-14px; right:-14px; top:0; height:38px; display:flex; align-items:flex-end; justify-content:center; text-align:center; font-size:17px; line-height:1.05; color:#fff; text-shadow:0 2px 0 #101a1d; }
+  .lpc .nm span{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; word-break:break-word; }
   .lpc.empty .card{ border-style:dashed; border-color:#4b5a5e; background:rgba(16,26,29,.55); box-shadow:none; display:flex; align-items:center; justify-content:center; flex-direction:column; color:#6d8283; font-size:18px; gap:6px; pointer-events:none; }
   .lpc.empty .card::after{ display:none; } .lpc.empty .card .big{ font-size:48px; line-height:1; opacity:.8; }
   .lpc.away{ opacity:.45; } .lpc.pop{ animation:pcPop .5s cubic-bezier(.3,1.5,.5,1); }
@@ -825,7 +826,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 130</div>
+<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 131</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -2746,11 +2747,10 @@ function renderLobby(){
         <div class="card">${avTile(p.avatar,0,true)}${p.ready?'<div class="ck">✓</div>':''}${isMe?'<div class="ed" title="Edit profile">✎</div>':''}</div>
         ${i===0?'<div class="cr"><svg viewBox="0 0 24 16"><path d="M2 14 1 4l6 5 5-8 5 8 6-5-1 10z"/></svg></div>':''}
         <div class="bd">${badge(rk,46)}</div>
-        <div class="nm">${esc(p.name)}</div></div>`; }
-    else h+=`<div class="lpc empty t0" style="left:${x}px"><div class="rk">&nbsp;</div><div class="card">${botsOn?'<div class="big">🤖</div>BOT':'<div class="big">…</div>Waiting'}</div><div class="nm" style="color:#6d8283">${botsOn?'Bot seat':''}</div></div>`; }
+        <div class="nm"><span>${esc(p.name)}</span></div></div>`; }
+    else h+=`<div class="lpc empty t0" style="left:${x}px"><div class="card">${botsOn?'<div class="big">🤖</div>BOT':'<div class="big">…</div>Waiting'}</div><div class="nm" style="color:#6d8283"><span>${botsOn?'Bot seat':''}</span></div></div>`; }
   { const keep=new Set(L.players.map(p=>p.pid)); seen.forEach(k=>{ if(!keep.has(k)) seen.delete(k); }); }
   $('lbCards').innerHTML=h;
-  $('lbCards').querySelectorAll('.lpc .nm').forEach(e=>{ if(e.textContent.length>0) fitText(e,17,10); });
   $('lbCards').querySelectorAll('.lpc.me .card').forEach(el=>el.onclick=()=>{ $('mProfBtn').onclick(); });
   const others=L.players.filter(p=>p.pid!==net.pid), rdy=others.filter(p=>p.ready).length;
   let st='', btn=$('lbReady');

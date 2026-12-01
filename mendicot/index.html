@@ -387,6 +387,15 @@
 
   /* ===== lobby (cards) ===== */
   #lProfBtn{ display:none!important; }
+  #crop{ position:absolute; inset:0; z-index:700; display:none; background:#16242a; box-shadow:0 0 0 3000px #16242a; color:#fff; }
+  #crop.show{ display:block; }
+  #cpView{ position:absolute; left:24px; top:52px; width:560px; height:262px; overflow:hidden; border-radius:12px; border:3px solid #2a3a40; background:#0b1315; touch-action:none; cursor:grab; box-sizing:content-box; }
+  #cpCv{ position:absolute; left:0; top:0; transform-origin:0 0; pointer-events:none; user-select:none; }
+  #cpFrame{ position:absolute; left:50%; top:50%; width:64px; height:89px; margin:-44.5px 0 0 -32px; border-radius:4px; outline:3px solid #fff; box-shadow:0 0 0 2000px rgba(8,14,16,.66); pointer-events:none; }
+  #cpSide{ position:absolute; left:604px; top:56px; width:229px; }
+  .cpH{ font-size:16px; line-height:1.15; color:#cfe3e8; }
+  .cpZ{ margin-top:18px; } .cpZ small{ display:block; font-size:14px; letter-spacing:2px; color:#9fd6c9; margin-bottom:6px; }
+  #cpZoom{ width:100%; accent-color:#5dff8f; }
   #menu:has(#sLobby.show) #mSndBtn{ border-color:#17242a; box-shadow:0 4px 0 #17242a; }
   #lbPanel{ left:20px; top:8px; width:817px; height:361px; background:#22343a; border:4px solid #17242a; border-radius:16px; box-shadow:0 8px 0 #17242a; }
   #lbFoot{ position:absolute; left:612px; top:301px; width:208px; height:56px; box-sizing:border-box; border:3px solid #17242a; border-radius:14px; background:#172529; box-shadow:0 5px 0 #17242a; }
@@ -669,6 +678,17 @@
   <div id="rkBadge"></div><div id="rkName"></div><div id="rkBar"><div id="rkFill"></div></div><div id="rkRR"></div>
   <div id="rkShield"></div><div id="rkLadder"></div><div id="rkBan"></div></div>
   <button class="mb c grn" id="rkBtn">Return to Lobby</button></div>
+<div id="crop">
+  <div class="sT" style="top:10px;font-size:30px">CROP PHOTO</div>
+  <div id="cpView"><canvas id="cpCv"></canvas><div id="cpFrame"></div></div>
+  <div id="cpSide">
+    <div class="cpH">Drag the photo to move it. Pinch or use the slider to zoom.</div>
+    <div class="cpH" style="margin-top:8px;color:#ffd34d">The bright box is exactly what your avatar card shows in the game.</div>
+    <div class="cpZ"><small>ZOOM</small><input type="range" id="cpZoom" min="0" max="1000" value="0"></div>
+  </div>
+  <button class="mb c red" id="cpCancel" style="position:absolute;left:24px;top:326px;width:130px;height:40px;font-size:20px">Cancel</button>
+  <button class="mb c grn" id="cpOk" style="position:absolute;left:600px;top:322px;width:233px;height:46px;font-size:26px">USE PHOTO</button>
+</div>
 <div id="menu">
   <button id="lProfBtn" title="Profile"></button>
   <button id="mSndBtn" title="Sound"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9zm13.500 3a4.500 4.500 0 0 0-2.500-4v8a4.500 4.500 0 0 0 2.500-4zM14 3.200v2.100a7 7 0 0 1 0 13.400v2.100a9 9 0 0 0 0-17.600z"/></svg></button>
@@ -834,7 +854,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 144</div>
+<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 145</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -2348,11 +2368,34 @@ function avTile(v,size,fill){ v=cleanAv(v); const st=fill?'width:100%;height:100
   const a=AVATARS[v]; return `<div class="m-av" style="${st};background:${a.bg}"><svg viewBox="0 0 24 24">${a.svg}</svg></div>`; }
 function paintSeats(){ for(const sd of ['top','left','right']){ const e=$('av-'+sd); if(e) e.innerHTML=avTile(seatAv[sd],0,true); } }
 let pendPhoto='', pendNet='', nameDirty=false;
-function photoFromFile(file){ return new Promise((res,rej)=>{ const url=URL.createObjectURL(file), im=new Image();
-  im.onload=()=>{ const m=Math.min(im.naturalWidth,im.naturalHeight), sx=(im.naturalWidth-m)/2, sy=(im.naturalHeight-m)/2;
-    const mk=(S,q)=>{ const c=document.createElement('canvas'); c.width=c.height=S; const x=c.getContext('2d'); x.imageSmoothingQuality='high'; x.fillStyle='#1b2a2e'; x.fillRect(0,0,S,S); x.drawImage(im,sx,sy,m,m,0,0,S,S); return c.toDataURL('image/jpeg',q); };
-    const fit=(S,qs)=>{ let d; for(const q of qs){ d=mk(S,q); if(d.length<55000) break; } return d; }; const out={big:fit(Math.min(420,m),[.88,.78,.66,.54]),net:fit(Math.min(280,m),[.84,.74,.62,.5,.4])}; URL.revokeObjectURL(url); res(out); };
-  im.onerror=()=>{ URL.revokeObjectURL(url); rej(new Error('bad')); }; im.src=url; }); }
+function nativeOrient(m){ try{ if(window.DeliCoatNative&&DeliCoatNative[m]) DeliCoatNative[m](); }catch(e){} }
+/* crop screen: the bright box is the exact size of the in-game avatar card photo (64x89), the player moves/zooms the photo under it */
+function cropPhoto(file){ return new Promise(resolve=>{
+  const url=URL.createObjectURL(file), im=new Image();
+  im.onerror=()=>{ URL.revokeObjectURL(url); resolve(null); };
+  im.onload=()=>{ URL.revokeObjectURL(url);
+    const mx=1800, k=Math.min(1,mx/Math.max(im.naturalWidth,im.naturalHeight)), W=Math.max(1,Math.round(im.naturalWidth*k)), H=Math.max(1,Math.round(im.naturalHeight*k));
+    const cv=$('cpCv'); cv.width=W; cv.height=H; const g=cv.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(im,0,0,W,H);
+    const vw=560, vh=262, fw=64, fh=89, view=$('cpView');
+    const smin=Math.max(fw/W,fh/H), s0=Math.max(smin,Math.min(vw/W,vh/H)), smax=Math.max(s0*1.001,fw/110);
+    let s=s0, cx=W/2, cy=H/2; const ptr=new Map(); let pd=0;
+    const clamp=()=>{ s=Math.max(s0,Math.min(smax,s)); cx=Math.max(fw/(2*s),Math.min(W-fw/(2*s),cx)); cy=Math.max(fh/(2*s),Math.min(H-fh/(2*s),cy)); };
+    const draw=()=>{ clamp(); cv.style.transform=`translate(${vw/2-cx*s}px,${vh/2-cy*s}px) scale(${s})`; $('cpZoom').value=Math.round(Math.log(s/s0)/Math.log(smax/s0)*1000)||0; };
+    $('cpZoom').oninput=()=>{ const t=$('cpZoom').value/1000; s=s0*Math.pow(smax/s0,t); draw(); };
+    view.onpointerdown=e=>{ view.setPointerCapture(e.pointerId); ptr.set(e.pointerId,{x:e.clientX,y:e.clientY}); pd=0; };
+    view.onpointermove=e=>{ const p=ptr.get(e.pointerId); if(!p) return; const nx=e.clientX,ny=e.clientY;
+      if(ptr.size===1){ cx-=(nx-p.x)/scale/s; cy-=(ny-p.y)/scale/s; p.x=nx; p.y=ny; draw(); }
+      else if(ptr.size>=2){ const o=[...ptr.entries()].find(([id])=>id!==e.pointerId)[1]; const d0=Math.hypot(p.x-o.x,p.y-o.y), d1=Math.hypot(nx-o.x,ny-o.y); if(d0>4&&d1>4) s*=d1/d0; p.x=nx; p.y=ny; draw(); } };
+    const up=e=>{ ptr.delete(e.pointerId); }; view.onpointerup=up; view.onpointercancel=up;
+    view.onwheel=e=>{ e.preventDefault(); s*=Math.exp(-e.deltaY*0.0015); draw(); };
+    const close=r=>{ $('crop').classList.remove('show'); resolve(r); };
+    $('cpCancel').onclick=()=>close(null);
+    $('cpOk').onclick=()=>{ clamp(); const sx=cx-fw/(2*s), sy=cy-fh/(2*s), sw=fw/s, sh=fh/s;
+      const mk=(Wd,q)=>{ const Hd=Math.round(Wd*fh/fw), c=document.createElement('canvas'); c.width=Wd; c.height=Hd; const x=c.getContext('2d'); x.imageSmoothingQuality='high'; x.fillStyle='#1b2a2e'; x.fillRect(0,0,Wd,Hd); x.drawImage(cv,sx,sy,sw,sh,0,0,Wd,Hd); return c.toDataURL('image/jpeg',q); };
+      const fit=(Wd,qs)=>{ let d; for(const q of qs){ d=mk(Wd,q); if(d.length<55000) break; } return d; };
+      close({big:fit(320,[.9,.8,.68,.55,.45]),net:fit(240,[.86,.76,.64,.52,.42])}); };
+    $('crop').classList.add('show'); draw(); };
+  im.src=url; }); }
 function applyProf(){
   seatName.bottom=prof.name||'Player';
   $('lProfBtn').innerHTML=avTile(myAv(),38,true);
@@ -2378,11 +2421,12 @@ function renderProfStats(){
 function buildProfUI(){
   $('pGal').onclick=()=>{ $('pFile').value=''; pickPhoto(); };
   /* the photo picker is a system screen: let it follow the phone's real orientation (portrait is much easier for choosing photos), then go back to landscape */
-  function pickPhoto(){ document.body.classList.add('picking'); try{ screen.orientation.unlock(); }catch(e){} mtoast('Hold your phone upright to pick a photo'); $('pFile').click();
-    const back=()=>{ removeEventListener('focus',back); document.removeEventListener('visibilitychange',vis); setTimeout(()=>{ document.body.classList.remove('picking'); if(document.fullscreenElement||document.webkitFullscreenElement){ try{ screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} } fit(); },900); };
+  function pickPhoto(){ document.body.classList.add('picking'); try{ screen.orientation.unlock(); }catch(e){} const nat=!!window.DeliCoatNative; if(nat) nativeOrient('portrait'); else mtoast('Hold your phone upright to pick a photo'); setTimeout(()=>$('pFile').click(),nat?500:0);
+    const back=()=>{ removeEventListener('focus',back); nativeOrient('landscape'); document.removeEventListener('visibilitychange',vis); setTimeout(()=>{ document.body.classList.remove('picking'); if(document.fullscreenElement||document.webkitFullscreenElement){ try{ screen.orientation.lock('landscape').catch(()=>{}); }catch(e){} } fit(); },900); };
     const vis=()=>{ if(!document.hidden) back(); }; $('pFile').addEventListener('change',back,{once:true}); $('pFile').addEventListener('cancel',back,{once:true}); addEventListener('focus',back,{once:true}); document.addEventListener('visibilitychange',vis); }
   $('pFile').onchange=async()=>{ const f=$('pFile').files&&$('pFile').files[0]; if(!f) return;
-    try{ const o=await photoFromFile(f); pendPhoto=o.big; pendNet=o.net; applyProf(); mtoast('Looks good? Press SAVE'); }catch(e){ mtoast('Could not open that picture'); } };
+    nativeOrient('landscape'); await sleep(700); fit();
+    try{ const o=await cropPhoto(f); if(!o) return; pendPhoto=o.big; pendNet=o.net; applyProf(); mtoast('Looks good? Press SAVE'); }catch(e){ mtoast('Could not open that picture'); } };
   $('pSave').onclick=()=>{ if(!pendPhoto&&!nameDirty) return; const both=!!pendPhoto&&nameDirty, nm=!!pendPhoto===false;
     if(nameDirty){ prof.name=($('pName').value.trim()||'Player').slice(0,24); $('pName').value=prof.name; nameDirty=false; }
     if(pendPhoto){ prof.photo=pendPhoto; prof.photoNet=pendNet; pendPhoto=pendNet=''; }

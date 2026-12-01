@@ -833,7 +833,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 141</div>
+<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 142</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -2476,7 +2476,7 @@ function cleanCode(el){ el.value=el.value.toUpperCase().replace(/[^A-Z0-9]/g,'')
 function openMode(){ $('mMain').classList.add('out'); setTimeout(()=>showScr('sMode'),420); }
 function closeMode(){ showScr(null); $('mMain').classList.remove('out'); }
 $('mBack1').onclick=closeMode;
-$('bHost').onclick=()=>{ $('hName').value=rcode(); $('hPw').value=rcode(); $('hStat').textContent=''; showScr('sHost'); };
+$('bHost').onclick=()=>{ $('hName').value=rcode(); $('hPw').value=rcode(); $('hSave').checked=true; $('hStat').textContent=''; $('hGo')._try=0; $('hGo').click(); };
 $('bJoin').onclick=()=>{ $('jStat').textContent=''; showScr('sJoin'); };
 $('mBack2').onclick=()=>showScr('sMode'); $('mBack3').onclick=()=>showScr('sMode');
 $('hRoll').onclick=()=>{ $('hName').value=rcode(); $('hPw').value=rcode(); };
@@ -2497,7 +2497,7 @@ function renderTables(){ const a=tabLoad(), L=$('tList');
   L.querySelectorAll('.tgo').forEach(b=>b.onclick=()=>openTable(a[+b.dataset.i]));
   L.querySelectorAll('.tx').forEach(b=>b.onclick=()=>{ const t=a[+b.dataset.i]; tabSave(tabLoad().filter(x=>x.r!==t.r)); renderTables(); }); }
 async function openTable(t){ const st=$('tStat'), tok=++tabAbort;
-  if(t.mine){ $('hName').value=t.r; $('hPw').value=t.p; $('hStat').textContent=''; $('hSave').checked=true; showScr('sHost'); $('hGo').click(); return; }
+  if(t.mine){ $('hName').value=t.r; $('hPw').value=t.p; $('hStat').textContent=''; $('hSave').checked=true; $('hGo')._try=99; $('hGo').click(); return; }
   for(let i=0;i<60&&tok===tabAbort;i++){
     st.textContent=i?`Waiting for the host to open the table… (${i})`:'Joining…';
     try{ await joinRoom(t.r,t.p); if(tok!==tabAbort){ leaveRoom(); return; } st.textContent=''; tabAdd(t.r,t.p,false,(net.lobby&&net.lobby.players[0]&&net.lobby.players[0].name)||t.label); showScr('sLobby'); renderLobby(); return; }
@@ -2783,12 +2783,14 @@ function leaveRoom(){ net.leaving=true; if(net.isHost) sendAll({t:'closed'}); el
 
 /* ----- create / join buttons ----- */
 $('hGo').onclick=async()=>{
-  const r=$('hName').value, p=$('hPw').value; const st=$('hStat');
+  const g=$('hGo'); if(g.disabled) return; const r=$('hName').value, p=$('hPw').value; const st=$('hStat'); $('hSave').checked=true;
   if(!/^[A-Z0-9]{4}$/.test(r)||!/^[A-Z0-9]{4}$/.test(p)){ st.textContent='Name and password must be 4 letters or numbers'; return; }
-  st.textContent='Creating room…'; $('hGo').disabled=true;
-  try{ await hostRoom(r,p); st.textContent=''; if($('hSave').checked) tabAdd(r,p,true,'My table'); showScr('sLobby'); renderLobby(); }
-  catch(e){ st.textContent=e&&e.type==='unavailable-id'?'That room name is taken. Try another one.':'Could not reach the online server ('+((e&&(e.type||e.message))||'?')+')'; cleanupNet(); }
-  $('hGo').disabled=false;
+  st.textContent='Creating room…'; g.disabled=true; $('bHost').disabled=true;
+  try{ await hostRoom(r,p); st.textContent=''; tabAdd(r,p,true,'My table'); showScr('sLobby'); renderLobby(); }
+  catch(e){ cleanupNet(); const taken=e&&e.type==='unavailable-id';
+    if(taken&&(g._try|0)<4){ g._try=(g._try|0)+1; $('hName').value=rcode(); $('hPw').value=rcode(); g.disabled=false; $('bHost').disabled=false; g.click(); return; }
+    const msg=taken?'Could not find a free room name. Try again.':'Could not reach the online server ('+((e&&(e.type||e.message))||'?')+')'; st.textContent=msg; mtoast(msg); }
+  g.disabled=false; $('bHost').disabled=false;
 };
 $('jGo').onclick=async()=>{
   const r=$('jName').value, p=$('jPw').value, st=$('jStat');

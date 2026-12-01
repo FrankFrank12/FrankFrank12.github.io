@@ -654,15 +654,13 @@
   <div id="mToast"></div>
 
   <div class="scr" id="sMode">
-    <div class="sT" style="top:20px">SELECT MODE</div>
-    <button class="mb c blu" id="tBots" style="left:188px;top:84px;width:230px;height:62px;font-size:30px;position:absolute">VS Bots</button>
-    <button class="mb c org sel" id="tRank" style="left:438px;top:84px;width:230px;height:62px;font-size:30px;position:absolute">Ranked Match</button>
-    <div class="sp" id="rkPanel" style="left:150px;top:178px;width:557px;height:146px">
-      <div class="sL" style="left:0;right:0;top:12px;text-align:center;color:#f5a21b;font-size:20px">RANKED MATCH</div>
-      <div class="sH" style="top:38px">Play 2 vs 2 with three real friends online</div>
-      <button class="mb c grn" id="bHost" style="position:absolute;left:24px;top:72px;width:165px;height:52px;font-size:28px">Host</button>
-      <button class="mb c blu" id="bJoin" style="position:absolute;left:196px;top:72px;width:165px;height:52px;font-size:28px">Join</button>
-      <button class="mb c org" id="bTables" style="position:absolute;left:368px;top:72px;width:165px;height:52px;font-size:25px">My tables</button>
+    <div class="sT" style="top:20px">PLAY ONLINE</div>
+    <div class="sp" id="rkPanel" style="left:150px;top:96px;width:557px;height:166px">
+      <div class="sL" style="left:0;right:0;top:12px;text-align:center;color:#f5a21b;font-size:22px">MULTIPLAYER</div>
+      <div class="sH" style="top:44px">Play 2 vs 2 online with friends. Empty seats can be filled with bots (unranked).</div>
+      <button class="mb c grn" id="bHost" style="position:absolute;left:24px;top:92px;width:165px;height:52px;font-size:28px">Host</button>
+      <button class="mb c blu" id="bJoin" style="position:absolute;left:196px;top:92px;width:165px;height:52px;font-size:28px">Join</button>
+      <button class="mb c org" id="bTables" style="position:absolute;left:368px;top:92px;width:165px;height:52px;font-size:25px">My tables</button>
     </div>
     <button class="mb c red" id="mBack1" style="position:absolute;left:24px;top:322px;width:110px;height:40px;font-size:20px">Back</button>
   </div>
@@ -709,6 +707,7 @@
     <button class="mb c grn sm2" id="lbCopy" style="position:absolute;left:703px;top:14px;width:130px">Copy invite</button>
     <div class="sp" style="left:24px;top:58px;width:298px;height:262px"><div id="lbPlayers"></div></div>
     <div class="sp" style="left:338px;top:58px;width:495px;height:196px"><div id="lbTeams"></div></div>
+    <label id="lbBotsL" style="position:absolute;left:338px;top:312px;width:250px;font-size:17px;color:#cfe3e8;display:flex;align-items:center;gap:8px;line-height:20px;cursor:pointer"><input type="checkbox" id="lbBots" style="width:20px;height:20px;flex:none"> <span>Fill empty seats with bots<br><small style="color:#9fb3b1;font-size:13px">unranked - no RR change</small></span></label>
     <div class="sS" id="lbStat" style="left:338px;width:495px;top:268px;font-size:17px"></div>
     <button class="mb c red" id="lbLeave" style="position:absolute;left:24px;top:322px;width:120px;height:40px;font-size:20px">Leave</button>
     <button class="mb c grn" id="lbReady" style="position:absolute;left:603px;top:306px;width:230px;height:52px;font-size:28px" disabled>READY</button>
@@ -788,7 +787,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 125</div>
+<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 126</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -2012,7 +2011,7 @@ function endRound(){
   else { w=handsWon.A>handsWon.B?'A':'B'; why=`10s tied ${a}-${b}, so hands decide (${handsWon.A} vs ${handsWon.B}).`; }
   statsGame(w==='A');
   $('ovT').textContent = w==='A' ? 'YOUR TEAM WINS!' : 'ENEMY TEAM WINS';
-  $('ovP').textContent = why; $('ovB').textContent='Play again'; if(online.on){ recordRank(w==='A'); hostGameOver(w==='A'); }
+  $('ovP').textContent = why; $('ovB').textContent='Play again'; if(online.on){ if(online.bots.some(x=>x)) pendingRank=null; else recordRank(w==='A'); hostGameOver(w==='A'); }
   { const g0=gen; Snd.idle().then(()=>{ if(g0!==gen) return; showEnd(w==='A',why,Math.max(a,b)===4); }); }   /* the end screen waits until every game sound has finished */
   syncUI(false);
 }
@@ -2049,8 +2048,23 @@ function aiPrefetch(){
 
 /* ---------- dummies / auto ---------- */
 function maybeBot(){ clearTimeout(botTimer); if(gameActive && !busy && botControlled(currentTurn)){ if(!online.on) aiPrefetch(); botTimer=setTimeout(botMove, online.on?140:(autoAll?650:850)); } }
+/* host only: bots in an online table. The host's device thinks for them and sends their moves like a player would. */
+function hostBotTurn(){
+  if(!net.isHost||!online.on||!gameActive||busy) return; const seat=currentTurn; if(seat==='dealing') return;
+  const k=idxOfSeat(seat); if(!online.bots[k]||online.q[k].length) return;
+  const key=gen+'|'+trickNo+'|'+trick.length+'|'+seat; if(net.botKey===key) return; net.botKey=key; const g=gen;
+  (async()=>{
+    await new Promise(r=>setTimeout(r,650+Math.random()*750));
+    if(g!==gen||!gameActive||currentTurn!==seat||busy||!online.on){ if(net.botKey===key) net.botKey=null; return; }
+    const r=await aiAsk(seat); if(g!==gen||!gameActive||currentTurn!==seat||busy||!online.on){ if(net.botKey===key) net.botKey=null; return; }
+    let card=r&&hands[seat].find(c=>c.id===r.cardId), reveal=!!(r&&r.reveal), teach=!!(r&&r.teach);
+    if(!card){ const mv=legalMoves(seat); card=mv.reduce((a,c)=>rv(c.rank)<rv(a.rank)?c:a,mv[0]); reveal=false; teach=false; }
+    const out=[]; if(reveal) out.push({kind:'reveal'}); out.push({kind:'play',cardId:card.id,ind:teach});
+    for(const m of out){ m.t='move'; m.k=k; sendAll(m); pushMove(m); }
+  })();
+}
 async function botMove(){
-  if(online.on) return netTurn();
+  if(online.on){ hostBotTurn(); return netTurn(); }
   if(paused||!gameActive||busy||!botControlled(currentTurn)) return;
   const seat=currentTurn, g=gen;
   if(!aiJob||aiJob.seat!==seat||aiJob.gen!==g||aiJob.tl!==trick.length) aiPrefetch();
@@ -2386,7 +2400,7 @@ function statsGame(won){ const st=prof.stats; st.gp++; if(won){ st.gw++; if(!ult
 
 
 /* ================= online: lobby + lockstep play over WebRTC (PeerJS) ================= */
-const online={on:false,me:0,q:[[],[],[],[]],names:[],cnt:0};
+const online={on:false,me:0,q:[[],[],[],[]],names:[],cnt:0,bots:[false,false,false,false]};
 const net={peer:null,conns:{},hostConn:null,lobby:null,pid:'',isHost:false,room:'',pw:'',cdTimer:null,cdTick:null,startT:null,away:{},toks:{},rx:{},moveLog:[],lastDeal:null,hb:null,rec:null,tok:'',room:'',leaving:false};
 const SCR=['sMode','sHost','sJoin','sLobby','sTables'];
 function showScr(id){ window.bgLobby=(id==='sLobby'); SCR.forEach(x=>$(x).classList.toggle('show',x===id)); }
@@ -2415,8 +2429,6 @@ function cleanCode(el){ el.value=el.value.toUpperCase().replace(/[^A-Z0-9]/g,'')
 /* ----- navigation ----- */
 function openMode(){ $('mMain').classList.add('out'); setTimeout(()=>showScr('sMode'),420); }
 function closeMode(){ showScr(null); $('mMain').classList.remove('out'); }
-$('tBots').onclick=startMatch;
-$('tRank').onclick=()=>{ $('tRank').classList.add('sel'); $('tBots').classList.remove('sel'); };
 $('mBack1').onclick=closeMode;
 $('bHost').onclick=()=>{ $('hName').value=rcode(); $('hPw').value=rcode(); $('hStat').textContent=''; showScr('sHost'); };
 $('bJoin').onclick=()=>{ $('jStat').textContent=''; showScr('sJoin'); };
@@ -2560,14 +2572,16 @@ function hostDrop(pid){
   bcastLobby();
 }
 function teamCounts(L){ const c=[0,0,0]; L.players.forEach(p=>c[p.team]++); return c; }
-function validTeams(L){ const c=teamCounts(L); return L.players.length===4&&c[1]===2&&c[2]===2; }
+function validTeams(L){ const c=teamCounts(L); if(L.players.length===4) return c[1]===2&&c[2]===2; return !!L.bots&&L.players.length>=1&&c[0]===0&&c[1]<=2&&c[2]<=2; }
 function hostAct(pid,m){
   const L=net.lobby; if(!L) return; const me=L.players.find(p=>p.pid===pid); if(!me) return;
   if(m.t==='team'){
-    if(L.phase!=='lobby'||L.players.length!==4||me.ready) return;
+    if(L.phase!=='lobby'||(L.players.length!==4&&!L.bots)||me.ready) return;
     const t=m.team|0; if(t<0||t>2) return;
     if(t&&L.players.filter(p=>p.team===t&&p.pid!==pid).length>=2) return;
     me.team=t; resetLobbyFlags(); bcastLobby();
+  } else if(m.t==='bots'){
+    if(pid!==net.pid||L.phase!=='lobby') return; L.bots=!!m.v; L.players.forEach(p=>{ p.ready=false; if(!L.bots&&L.players.length<4) p.team=0; }); bcastLobby();
   } else if(m.t==='ready'){
     if(L.phase!=='lobby'||!validTeams(L)||pid===net.pid) return;
     me.ready=!!m.v; bcastLobby();
@@ -2618,8 +2632,11 @@ function hostData(c,m){
 }
 function hostDeal(){
   const L=net.lobby; if(!L||L.phase!=='count') return;
-  const t1=L.players.filter(p=>p.team===1), t2=L.players.filter(p=>p.team===2); if(t1.length!==2||t2.length!==2||L.players.some(p=>p.away)){ L.phase='lobby'; bcastLobby(); return; }
-  const seats=[t1[0],t2[0],t1[1],t2[1]].map(p=>({pid:p.pid,name:p.name,avatar:p.avatar}));
+  const t1=L.players.filter(p=>p.team===1), t2=L.players.filter(p=>p.team===2); if(!validTeams(L)||L.players.some(p=>p.away)){ L.phase='lobby'; bcastLobby(); return; }
+  const BN=['Bot Ramu','Bot Shyam','Bot Gopal'], BA=[5,4,7]; let nb=0;
+  const mkp=p=>({pid:p.pid,name:p.name,avatar:p.avatar}), mkb=()=>{ nb++; return {pid:'bot'+nb,name:BN[nb-1],avatar:BA[nb-1],bot:true}; };
+  const T1=t1.map(mkp), T2=t2.map(mkp); while(T1.length<2) T1.push(mkb()); while(T2.length<2) T2.push(mkb());
+  const seats=[T1[0],T2[0],T1[1],T2[1]];
   const deck=shuffle(buildDeck()), joker=deck.pop(), twelve=Math.floor(Math.random()*4), hs=[[],[],[],[]];
   /* rematch with the same four players: the short (12-card) hand goes to a random member of the team that won last time */
   let tw=twelve; if(net.prev&&net.prev.all===seats.map(x=>x.pid).slice().sort().join()){ const c=[0,1,2,3].filter(i=>net.prev.win.includes(seats[i].pid)); if(c.length) tw=c[Math.floor(Math.random()*c.length)]; }
@@ -2680,20 +2697,20 @@ function fitText(el,max,min){ let f=max; el.style.fontSize=f+'px'; el.style.over
 function renderLobby(){
   { const L0=net.lobby, n0=L0?L0.players.length:0, r0=L0?L0.players.filter(p=>p.ready).length:0; const first=!renderLobby._o, o=renderLobby._o||{n:n0,r:r0}; if(n0>o.n||(first&&n0>1&&L0.phase==='lobby')) sample('joined'); else if(n0<o.n) sfx('leave'); if(r0>o.r) sfx('ready'); renderLobby._o={n:n0,r:r0}; }
   const L=net.lobby; if(!L||!$('sLobby').classList.contains('show')) return;
-  const me=L.players.find(p=>p.pid===net.pid)||{}, full=L.players.length===4, c=teamCounts(L), valid=validTeams(L), host=net.isHost, lobbyPhase=L.phase==='lobby';
+  const me=L.players.find(p=>p.pid===net.pid)||{}, full=L.players.length===4, botsOn=!!L.bots, canTeam=full||botsOn, c=teamCounts(L), valid=validTeams(L), host=net.isHost, lobbyPhase=L.phase==='lobby';
   $('lbRoom').textContent=L.room;
   let h='';
   for(let i=0;i<4;i++){ const p=L.players[i], top=10+i*62;
     if(p){ const rk=Math.max(0,Math.min(6,p.rk|0)), crown=i===0?'<svg viewBox="0 0 24 16" style="width:15px;height:10px;margin-right:4px;fill:#ffcf3a"><path d="M2 14 1 4l6 5 5-8 5 8 6-5-1 10z"/></svg>':'';
       h+=`<div class="prow ${p.ready?'rdy':''} ${p.pid===net.pid?'me':''} ${p.away?'away':''}" style="top:${top}px">${avTile(p.avatar,38)}<div class="pn"><b>${crown}${esc(p.name)}</b><small style="color:${RANKS_INFO[rk].t}">${RANKS_INFO[rk].n}</small></div>${p.ready?'<span class="rchk" title="Ready">✓</span>':''}<span style="flex:none;display:flex">${badge(rk,28)}</span><span class="tdot t${p.team}"></span></div>`; }
-    else h+=`<div class="prow empty" style="top:${top}px"><div class="m-av" style="width:38px;height:38px"></div><div class="pn"><b>Waiting<span class="dots"></span></b></div></div>`; }
+    else h+=botsOn?`<div class="prow empty" style="top:${top}px"><div class="m-av" style="width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:22px">🤖</div><div class="pn"><b>Bot seat</b></div></div>`:`<div class="prow empty" style="top:${top}px"><div class="m-av" style="width:38px;height:38px"></div><div class="pn"><b>Waiting<span class="dots"></span></b></div></div>`; }
   $('lbPlayers').innerHTML=h; $('lbPlayers').querySelectorAll('.pn b').forEach(e=>fitText(e,18,5));
   let t='';
   [1,2].forEach(tm=>{
     const mem2=L.players.filter(p=>p.team===tm); let sl='';
-    for(let i=0;i<2;i++){ const p=mem2[i], can=full&&!me.ready&&lobbyPhase;
+    for(let i=0;i<2;i++){ const p=mem2[i], can=canTeam&&!me.ready&&lobbyPhase;
       sl+= p?`<div class="slot on ${can&&p.pid!==net.pid?'dis':''}" data-t="${tm}" data-own="${p.pid===net.pid?1:0}">${avTile(p.avatar,34)}<span>${esc(p.name)}</span></div>`
-            :`<div class="slot ${can?'':'dis'}" data-t="${tm}">+ Join</div>`; }
+            :`<div class="slot ${can?'':'dis'}" data-t="${tm}">${botsOn?'+ Join / 🤖':'+ Join'}</div>`; }
     t+=`<div class="tbox t${tm}" style="left:${tm===1?10:259}px"><h4>${tm===1?'TEAM BLUE':'TEAM RED'}</h4>${sl}</div>`; });
   $('lbTeams').innerHTML=t; $('lbTeams').querySelectorAll('.slot span').forEach(e=>{ e.style.display='block'; e.style.minWidth='0'; e.style.flex='1'; fitText(e,18,8); });
   [...$('lbTeams').querySelectorAll('.slot')].forEach(el=>el.onclick=()=>{
@@ -2704,16 +2721,17 @@ function renderLobby(){
   const awayP=L.players.find(p=>p.away);
   if(awayP) st=awayP.name+' lost connection - waiting…';
   else if(L.phase==='count'){ st='Game starting…'; }
-  else if(!full) st=`Waiting for players (${L.players.length}/4)`;
-  else if(!valid) st='Choose your partner: 2 players in each team';
-  else if(host) st=rdy===3?'Everyone is ready. Press START!':`Waiting for players to be ready (${rdy}/3)`;
+  else if(!valid) st=botsOn&&!full?'Pick a team (max 2 per team). Bots fill the empty seats.':(full?'Choose your partner: 2 players in each team':`Waiting for players (${L.players.length}/4) - or turn on bots`);
+  else if(host) st=rdy===others.length?(botsOn&&!full?`${4-L.players.length} bot${4-L.players.length>1?'s':''} will join. Press START!`:'Everyone is ready. Press START!'):`Waiting for players to be ready (${rdy}/${others.length})`;
   else st=me.ready?'Ready! Waiting for the admin to start…':'Teams are set. Press READY!';
   $('lbStat').textContent=st;
-  if(host){ btn.textContent='START'; btn.className='mb c blu'; btn.disabled=!(lobbyPhase&&valid&&rdy===3&&!awayP); }
+  if(host){ btn.textContent='START'; btn.className='mb c blu'; btn.disabled=!(lobbyPhase&&valid&&rdy===others.length&&!awayP); }
   else { btn.textContent=me.ready?'NOT READY':'READY'; btn.className='mb c '+(me.ready?'org':'grn'); btn.disabled=!(lobbyPhase&&valid); }
   btn.style.cssText='position:absolute;left:603px;top:306px;width:230px;height:52px;font-size:28px';
+  $('lbBots').checked=botsOn; $('lbBots').disabled=!(host&&lobbyPhase); $('lbBotsL').style.opacity=(host&&lobbyPhase)?1:.7;
 }
 function hostOrSend(m){ if(net.isHost) hostAct(net.pid,m); else if(net.hostConn) try{ net.hostConn.send(m); }catch(e){} }
+$('lbBots').onchange=()=>{ if(net.isHost) hostAct(net.pid,{t:'bots',v:$('lbBots').checked}); };
 $('lbReady').onclick=()=>{ const L=net.lobby; if(!L) return; if(net.isHost) hostAct(net.pid,{t:'start'}); else { const me=L.players.find(p=>p.pid===net.pid); hostOrSend({t:'ready',v:!(me&&me.ready)}); } };
 $('lbLeave').onclick=()=>{ leaveRoom(); closeToMode(); };
 function closeToMode(){ showScr('sMode'); }
@@ -2742,7 +2760,7 @@ function clientClosed(){ }
 const DEFAULT_NAMES={bottom:'South',left:'West',top:'Partner',right:'East'};
 function beginOnline(d){
   hideCountdown();
-  online.on=true; online.me=d.seats.findIndex(s=>s.pid===net.pid); online.q=[[],[],[],[]]; online.cnt=0; online.names=d.seats.map(s=>s.name); online.pids=d.seats.map(s=>s.pid);
+  online.on=true; online.me=d.seats.findIndex(s=>s.pid===net.pid); online.q=[[],[],[],[]]; online.cnt=0; online.names=d.seats.map(s=>s.name); online.pids=d.seats.map(s=>s.pid); online.bots=d.seats.map(s=>!!s.bot); net.botKey=null;
   seatOrder.forEach(sd=>{ const nm=d.seats[idxOfSeat(sd)].name; seatName[sd]=nm; seatAv[sd]=cleanAv(d.seats[idxOfSeat(sd)].avatar); const el=$('nm-'+sd); if(el) el.textContent=nm; }); paintSeats();
   showScr(null); $('menu').classList.add('hide'); $('stage').classList.remove('inmenu'); window.bgMenu=false;
   autoAll=false; hotseat=false;

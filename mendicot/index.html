@@ -387,11 +387,14 @@
 
   /* ===== lobby (cards) ===== */
   #lProfBtn{ display:none!important; }
-  #lbTitle{ position:absolute; left:0; right:0; top:10px; text-align:center; font-size:32px; letter-spacing:2px; color:#fff; text-shadow:0 3px 0 #101a1d; pointer-events:none; white-space:nowrap; }
+  #lbPanel{ left:16px; top:8px; width:817px; height:361px; background:#22343a; border:4px solid #0b1315; border-radius:16px; box-shadow:0 8px 0 #0b1315; }
+  #lbFoot{ position:absolute; left:30px; top:314px; width:797px; height:50px; border-radius:12px; background:#172529; box-shadow:inset 0 3px 0 rgba(0,0,0,.35); }
+  #mLab{ display:none!important; }
+  #lbTitle{ position:absolute; left:0; right:0; top:16px; text-align:center; font-size:32px; letter-spacing:2px; color:#fff; text-shadow:0 3px 0 #101a1d; pointer-events:none; white-space:nowrap; }
   #lbTitle .k{ color:#f5a21b; } #lbTitle .g{ color:#4fd36e; margin-left:16px; } #lbTitle b{ font-weight:400; margin-left:8px; }
   #sLobby #lbStat{ display:none; left:170px; right:170px; top:46px; font-size:15px; text-align:center; color:#ffd34d; }
   #lbCards{ position:absolute; inset:0; pointer-events:none; }
-  .lpc{ position:absolute; top:46px; width:140px; height:250px; pointer-events:none; --tc:#4b5a5e; }
+  .lpc{ position:absolute; top:48px; width:140px; height:250px; pointer-events:none; --tc:#4b5a5e; }
   .lpc.t1{ --tc:#3d8bff; } .lpc.t2{ --tc:#ff5a5a; }
   .lpc .rk{ position:absolute; left:-12px; right:-12px; top:238px; height:20px; text-align:center; font-size:16px; letter-spacing:1px; white-space:nowrap; text-shadow:0 2px 0 #101a1d; }
   .lpc .card{ position:absolute; left:0; top:42px; width:140px; height:172px; border-radius:14px; overflow:hidden; box-sizing:border-box; border:4px solid var(--tc); background:#1b2a2e;
@@ -413,7 +416,7 @@
   .lpc.empty .card::after{ display:none; } .lpc.empty .card .big{ font-size:48px; line-height:1; opacity:.8; }
   .lpc.away{ opacity:.45; } .lpc.pop{ animation:pcPop .5s cubic-bezier(.3,1.5,.5,1); }
   @keyframes pcPop{ 0%{ transform:translateY(24px) scale(.8); opacity:0; } 100%{ transform:none; opacity:1; } }
-  .lbCtl{ position:absolute; top:318px; width:84px; text-align:center; }
+  .lbCtl{ position:absolute; top:316px; width:84px; text-align:center; }
   .lbCtl small{ display:block; font-size:13px; letter-spacing:2px; color:#cfe3e8; margin-bottom:2px; }
   .sw{ position:relative; width:84px; height:30px; border-radius:15px; border:3px solid #101a1d; background:#2a3a3e; padding:0; cursor:pointer; box-shadow:0 3px 0 rgba(0,0,0,.4); font-family:inherit; }
   .sw i{ position:absolute; top:2px; left:2px; width:20px; height:20px; border-radius:50%; background:#8a9a9d; transition:left .2s,background .2s; box-shadow:0 2px 0 rgba(0,0,0,.35); }
@@ -459,7 +462,7 @@
   .sndRow .sndMute{ grid-column:1/3; height:36px; font:inherit; font-size:18px; color:#fff; background:#3b4a50; border:0; border-radius:9px; box-shadow:0 4px 0 #1a2428; cursor:pointer; }
   .sndRow .sndMute.off{ background:#e5493a; box-shadow:0 4px 0 #8d2218; }
   #mSndBtn{ position:absolute; right:14px; top:12px; width:44px; height:44px; border-radius:50%; border:3px solid #0b1315; background:#26343a; box-shadow:0 4px 0 #0b1315; cursor:pointer; z-index:16; display:flex; align-items:center; justify-content:center; padding:0; }
-  #menu:has(#sLobby.show) #mSndBtn{ right:auto; left:24px; top:12px; }
+  #menu:has(#sLobby.show) #mSndBtn{ right:auto; left:34px; top:18px; }
   #mLab{ display:none; position:absolute; left:10px; top:10px; z-index:16; font-size:14px; color:#9fd6c9; text-decoration:none; background:rgba(0,0,0,.35); border:1px solid #34505a; border-radius:8px; padding:3px 9px; }
   @media (pointer:fine){ #mLab{ display:block; } }
   #lProfBtn{ display:none; position:absolute; right:218px; top:12px; width:44px; height:44px; border-radius:50%; border:3px solid #0b1315; background:#26343a; box-shadow:0 4px 0 #0b1315; cursor:pointer; z-index:16; padding:0; overflow:hidden; }
@@ -742,14 +745,15 @@
   </div>
 
   <div class="scr" id="sLobby">
-    <button class="mb c grn sm2" id="lbCopy" style="position:absolute;right:24px;left:auto;top:16px;width:130px">Copy Invite</button>
+    <div class="sp" id="lbPanel"></div><div id="lbFoot"></div>
+    <button class="mb c grn sm2" id="lbCopy" style="position:absolute;right:34px;left:auto;top:20px;width:130px">Copy Invite</button>
     <div id="lbTitle"><span class="k">ROOM</span> <b id="lbRoom"></b><span class="g">PASS</span> <b id="lbPass"></b></div>
     <div class="sS" id="lbStat"></div>
     <div id="lbCards"></div>
-    <button class="mb c red" id="lbLeave" style="position:absolute;left:24px;top:326px;width:124px;height:40px;font-size:20px">Leave</button>
-    <button class="mb c grn" id="lbReady" style="position:absolute;left:299px;top:322px;width:260px;height:46px;font-size:28px" disabled>READY</button>
-    <div class="lbCtl" style="left:632px"><small>BOTS</small><button class="sw" id="lbBots"><i></i><span></span></button></div>
-    <div class="lbCtl" style="left:741px"><small>TEAM</small><button class="sw" id="lbTeam"><i></i><span></span></button></div>
+    <button class="mb c red" id="lbLeave" style="position:absolute;left:38px;top:319px;width:124px;height:40px;font-size:20px">Leave</button>
+    <button class="mb c grn" id="lbReady" style="position:absolute;left:299px;top:316px;width:260px;height:46px;font-size:28px" disabled>READY</button>
+    <div class="lbCtl" style="left:622px"><small>BOTS</small><button class="sw" id="lbBots"><i></i><span></span></button></div>
+    <div class="lbCtl" style="left:726px"><small>TEAM</small><button class="sw" id="lbTeam"><i></i><span></span></button></div>
     <div id="cd"><small>GAME STARTS IN</small><div id="cdN">7</div></div>
   </div>
 
@@ -826,7 +830,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 132</div>
+<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 133</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -2763,7 +2767,7 @@ function renderLobby(){
   $('lbStat').textContent=st;
   if(host){ btn.textContent='START'; btn.className='mb c blu'; btn.disabled=!(lobbyPhase&&valid&&rdy===others.length&&!awayP); }
   else { btn.textContent=me.ready?'NOT READY':'READY'; btn.className='mb c '+(me.ready?'org':'grn'); btn.disabled=!(lobbyPhase&&valid); }
-  btn.style.cssText='position:absolute;left:299px;top:322px;width:260px;height:46px;font-size:28px';
+  btn.style.cssText='position:absolute;left:299px;top:316px;width:260px;height:46px;font-size:28px';
   const bs=$('lbBots'); bs.className='sw '+(botsOn?'on':'off'); bs.querySelector('span').textContent=botsOn?'ON':'OFF'; bs.disabled=!(host&&lobbyPhase);
   const ts=$('lbTeam'), tm=me.team|0; ts.className='sw '+(tm===1?'blue':tm===2?'red':'none'); ts.querySelector('span').textContent=tm===1?'BLUE':tm===2?'RED':'PICK'; ts.style.background=''; ts.disabled=!(canTeam&&lobbyPhase&&!me.ready);
 }

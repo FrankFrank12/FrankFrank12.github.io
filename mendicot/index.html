@@ -888,7 +888,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 160</div>
+<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 161</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -1828,14 +1828,14 @@ async function bansiShow(o){
   /* 1: the joker plays the flute - sways like a snake charmer */
   const sway=w.animate([{transform:tf(0,0,SC,SC,-14)},{transform:tf(0,-14,SC*1.07,SC*1.07,14)},{transform:tf(0,0,SC,SC,-14)}],{duration:700,iterations:Infinity,fill:'forwards'});
   const nt=setInterval(()=>{ if(alive()) burst(cx+(Math.random()-.5)*120,cy-60,5,['#ffe27a','#fff','#ff9a3d'],110,6,1500,Math.random()<.5?'♪':'♫'); },260); ivs.push(nt);
-  await sleep(3000); if(!alive()) return stop(); fadeOut(bn,700); await sleep(5000); if(!alive()) return stop(); sway.cancel(); px=0;py=0;ps=SC;pr=0; clearInterval(nt);
+  await sleep(3000); if(!alive()) return stop(); fadeOut(bn,700); sway.cancel(); px=0;py=0;ps=SC;pr=0; clearInterval(nt);
   fadeOut(dim,900); fadeOut(rays,900);                    /* the dark screen and the light rays fade away as the joker starts circling */
   /* 3: disco - the joker orbits the table while everyone hops and emojis rain down */
   const r0=ps; w.getAnimations().forEach(a=>a.cancel());
   const cols=['#ff4ad8','#4ad8ff','#ffe24a','#6aff8a','#ff7a4a']; let ci=0;
   ivs.push(setInterval(()=>{ if(alive()){ flash(cols[ci++%cols.length],.16,380); rain(); rain(); } },380));
   let hi=0; ivs.push(setInterval(()=>{ if(alive()){ hop(['top','right','left'][hi++%3]); } },310));
-  await new Promise(res=>{ const T0=performance.now(), D=window.ffwd?30:11000; const startX=px,startY=py;
+  await new Promise(res=>{ const T0=performance.now(), D=window.ffwd?30:10500; const startX=px,startY=py;
     const loop=now=>{ if(!alive()){ res(); return; } const t=Math.min(1,(now-T0)/D), a=t*6.283*4, k=Math.min(1,t*4);
       const x=startX*(1-k)+Math.cos(a)*300*k, y=startY*(1-k)+Math.sin(a)*120*k, sc2=1.1+Math.sin(a*2)*.35;
       w.style.transform=tf(x,y,sc2,sc2,t*2160); px=x;py=y;ps=sc2;pr=t*2160; if(t<1) requestAnimationFrame(loop); else res(); }; requestAnimationFrame(loop); });
@@ -1863,11 +1863,19 @@ async function doReveal(seat,forced){
   const tf=(x,y,sx,sy,r)=>`translate(${x}px,${y}px) rotate(${r||0}deg) scale(${sx},${sy})`;
   const ox=249-cx, oy=66-cy, s0=0.79;
   w.style.transform=tf(ox,oy,s0,s0,0);
+  if(rare){   /* rare reveal: the joker drifts to the middle slowly, hovers, then turns over slowly */
+    await w.animate([{transform:tf(ox,oy,s0,s0,0)},{transform:tf((ox)*.55,(oy)*.5,SC*.55,SC*.55,-12),offset:.35},{transform:tf(ox*.2,oy*.2,SC*.85,SC*.85,9),offset:.7},{transform:tf(0,0,SC,SC,-4),offset:.9},{transform:tf(0,0,SC,SC,0)}],{duration:4200,easing:'ease-in-out',fill:'forwards'}).finished.catch(()=>{});
+    if(g!==gen) return;
+    w.animate([{transform:tf(0,0,SC,SC,0)},{transform:tf(0,0,SC*1.05,SC*1.05,-2),offset:.25},{transform:tf(0,0,SC,SC,0),offset:.5},{transform:tf(0,0,SC*1.05,SC*1.05,2),offset:.75},{transform:tf(0,0,SC,SC,0)}],{duration:1600,fill:'forwards'});
+    await sleep(1600); if(g!==gen) return;
+    await w.animate([{transform:tf(0,0,SC,SC,0)},{transform:tf(0,0,0,SC*1.08,0)}],{duration:1100,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{});
+  } else {
   await w.animate([{transform:tf(ox,oy,s0,s0,0)},{transform:tf(0,0,SC,SC,-6),offset:.7},{transform:tf(0,0,SC,SC,0)}],{duration:1000,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'}).finished.catch(()=>{});
   if(g!==gen) return;
   w.animate([{transform:tf(0,0,SC,SC,0)},{transform:tf(0,0,SC*1.04,SC*1.04,0),offset:.5},{transform:tf(0,0,SC,SC,0)}],{duration:420,iterations:1,fill:'forwards'});
   await sleep(520); if(g!==gen) return;
   await w.animate([{transform:tf(0,0,SC,SC,0)},{transform:tf(0,0,0,SC*1.08,0)}],{duration:260,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{});
+  }
   if(g!==gen) return;
   back.style.display='none'; front.style.display='block';
   /* ---- state changes at the flip ---- */

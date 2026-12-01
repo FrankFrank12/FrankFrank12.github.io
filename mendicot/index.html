@@ -222,6 +222,23 @@
   .btn:disabled{ opacity:.5; cursor:default; }
   #bSuit,#bPlay,#bTeach{ border:none; }
   #bSuit{ top:347px; width:42px; height:27px; background:var(--orange); font-size:13px; left:113px; }
+  #bTaunt{ left:100px; top:339px; width:86px; height:38px; border:2px solid #ffd34d; border-radius:12px; color:#fff; font-size:15px; letter-spacing:1px; overflow:visible;
+    background:linear-gradient(180deg,#c13bff 0,#7a1fd6 55%,#4b0f9e 100%); box-shadow:0 4px 0 #2a0a5c, 0 0 0 2px #34434a, 0 0 14px 2px rgba(214,90,255,.85); text-shadow:0 2px 0 rgba(0,0,0,.45);
+    display:none; z-index:30; }
+  #bTaunt.show{ display:flex; animation:tIn .55s cubic-bezier(.2,1.6,.4,1) both, tWig 1.6s .6s ease-in-out infinite, tGlow 1s ease-in-out infinite alternate; }
+  #bTaunt .tI{ font-size:18px; display:inline-block; animation:tHorn 1.2s ease-in-out infinite; } #bTaunt .tT{ margin-left:3px; }
+  #bTaunt::after{ content:''; position:absolute; inset:0; border-radius:10px; background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%); background-size:250% 100%; animation:tShine 1.6s linear infinite; pointer-events:none; }
+  #bTaunt .tS{ position:absolute; font-style:normal; color:#ffe27a; font-size:13px; pointer-events:none; text-shadow:0 0 6px #ffd34d; animation:tSp 1.4s ease-in-out infinite; opacity:0; }
+  #bTaunt .s1{ left:-6px; top:-8px; } #bTaunt .s2{ right:-5px; top:-6px; animation-delay:.45s; } #bTaunt .s3{ right:18px; bottom:-9px; animation-delay:.9s; }
+  #bTaunt.go{ display:flex; animation:tGo .45s ease-in forwards; }
+  @keyframes tIn{ 0%{ transform:translateY(30px) scale(.2) rotate(-25deg); opacity:0; } 100%{ transform:none; opacity:1; } }
+  @keyframes tWig{ 0%,70%,100%{ transform:rotate(0); } 76%{ transform:rotate(-5deg) scale(1.06); } 84%{ transform:rotate(5deg) scale(1.06); } 92%{ transform:rotate(-3deg); } }
+  @keyframes tGlow{ from{ filter:brightness(1); } to{ filter:brightness(1.25); } }
+  @keyframes tHorn{ 0%,100%{ transform:scale(1) rotate(0); } 50%{ transform:scale(1.2) rotate(-12deg); } }
+  @keyframes tShine{ from{ background-position:150% 0; } to{ background-position:-100% 0; } }
+  @keyframes tSp{ 0%,100%{ opacity:0; transform:scale(.3) rotate(0); } 50%{ opacity:1; transform:scale(1.2) rotate(90deg); } }
+  @keyframes tGo{ 0%{ transform:scale(1); opacity:1; } 40%{ transform:scale(1.35) rotate(-6deg); opacity:1; filter:brightness(1.8); } 100%{ transform:scale(.1) translateY(-40px); opacity:0; } }
+  .tBub{ position:absolute; z-index:60; pointer-events:none; padding:5px 12px; border-radius:14px; background:linear-gradient(180deg,#c13bff,#6a1bc4); border:2px solid #ffd34d; color:#fff; font-size:18px; letter-spacing:1px; white-space:nowrap; text-shadow:0 2px 0 rgba(0,0,0,.45); box-shadow:0 0 18px rgba(214,90,255,.9); transform:translate(-50%,-50%); }
   #bPlay,#bTeach{ border-radius:9px; font-size:16px; text-shadow:0 2px 0 rgba(0,0,0,.3); }
   #bPlay{ left:706px; top:287px; width:84px; height:38px; background:#1e8bf0; box-shadow:0 4px 0 #0b4a8f, 0 0 0 2px #34434a, 0 6px 0 2px #34434a; }
   #bTeach{ left:706px; top:339px; width:84px; height:38px; background:#e5493a; box-shadow:0 4px 0 #8d2218, 0 0 0 2px #34434a, 0 6px 0 2px #34434a; }
@@ -658,7 +675,8 @@
 
   <div id="tag" class="abs">—</div>
 
-  <button id="bSuit" class="btn sortOn">Suit</button>
+  <button id="bSuit" class="btn sortOn" style="display:none">Suit</button>
+  <button id="bTaunt" class="btn"><span class="tI">😈</span><span class="tT">TAUNT</span><i class="tS s1">✦</i><i class="tS s2">✦</i><i class="tS s3">✦</i></button>
   <button id="bPlay" class="btn" disabled>Play Card</button>
   <button id="bTeach" class="btn" disabled><svg class="hand" viewBox="0 0 24 24"><g fill="#fff" stroke="rgba(0,0,0,.28)" stroke-width=".5"><rect x="5.200" y="7" width="3.200" height="9" rx="1.600"/><rect x="8.800" y="3.500" width="3.200" height="12" rx="1.600"/><rect x="12.400" y="4" width="3.200" height="12" rx="1.600"/><rect x="16" y="7" width="3.200" height="9" rx="1.600"/><rect x="5" y="11" width="14.400" height="9.500" rx="4.200"/><ellipse cx="4.200" cy="14.500" rx="1.900" ry="4" transform="rotate(-28 4.200 14.500)"/></g></svg> Teach</button>
   <button id="bChat" class="btn" aria-label="Chat"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></button>
@@ -869,7 +887,7 @@
     <label><input id="dlT" type="checkbox" checked style="width:auto"> teams set</label> <label><input id="dlR" type="checkbox" checked style="width:auto"> others ready</label><br>
     <button id="dlGo">Show fake lobby</button><button id="dlRnd">Random ranks</button></div>
 </div>
-<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 154</div>
+<div id="build" style="pointer-events:none;position:fixed;left:0;bottom:0;z-index:90;font:9px sans-serif;color:#fff;opacity:.55;padding:6px 10px 3px 6px">build 155</div>
 <div id="errbox" style="position:fixed;left:0;right:0;top:0;z-index:1000;background:#c0392b;color:#fff;font:11px/1.3 sans-serif;padding:4px 8px;display:none"></div>
 <div id="rotate">Please rotate your phone to landscape<br>to play Mendicot</div>
 
@@ -1630,6 +1648,7 @@ function updateLegality(){
   [...handEl.children].forEach(el=>el.classList.remove('dim'));
 }
 function updateButtons(){
+  updateTaunt();
   const mine = gameActive && !busy && viewSeat===currentTurn && !botControlled(currentTurn);
   const ok=!!(mine&&selectedId&&legalMoves(viewSeat).some(c=>c.id===selectedId));
   $('bPlay').disabled=$('bTeach').disabled=!ok;
@@ -1764,11 +1783,30 @@ async function playCard(seat,card,indicate){
   if(trick.length===4) await resolveTrick();
   else await beginTurn(seatOrder[(seatOrder.indexOf(seat)+1)%4]);
 }
+/* ---------- taunt button: once per team, a random player gets it on a random trick between 5 and 11 (same plan on every device, derived from the deal) ---------- */
+let tauntPlan=null, tauntUsed={};
+const absIdx=seat=>online.on?idxOfSeat(seat):seatOrder.indexOf(seat);
+const seatOfAbs=k=>online.on?seatOrder[(k-online.me+4)%4]:seatOrder[k];
+function getTauntPlan(){ if(tauntPlan) return tauntPlan; const key='T|'+(jokerCard?jokerCard.id:'')+'|'+(online.on?(online.pids||[]).join():'solo'); let h=2166136261>>>0; for(let i=0;i<key.length;i++){ h^=key.charCodeAt(i); h=Math.imul(h,16777619)>>>0; }
+  const rnd=()=>{ h=(h+0x6D2B79F5)>>>0; let t=Math.imul(h^(h>>>15),1|h); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; };
+  const t1=5+Math.floor(rnd()*7); let t2=5+Math.floor(rnd()*6); if(t2>=t1) t2++;
+  tauntPlan={}; tauntPlan[rnd()<.5?0:2]=t1; tauntPlan[rnd()<.5?1:3]=t2; return tauntPlan; }
+function tauntFor(seat){ const k=absIdx(seat); const p=getTauntPlan(); return p[k]===trickNo&&!tauntUsed[k]; }
+function updateTaunt(){ const b=$('bTaunt'); if(!b) return; const on=gameActive&&!busy&&viewSeat===currentTurn&&!botControlled(currentTurn)&&tauntFor(viewSeat);
+  if(on&&!b.classList.contains('show')&&!b.classList.contains('go')){ b.classList.add('show'); } else if(!on&&!b.classList.contains('go')) b.classList.remove('show'); }
+function doTaunt(k,snd){ tauntUsed[k]=true; const seat=seatOfAbs(k); if(!seat) return; sample(snd); const sl=AV[seat]; if(!sl) return;
+  const e=document.createElement('div'); e.className='tBub'; e.textContent='😈 TAUNT!'; e.style.left=sl.x+'px'; e.style.top=(sl.y-(seat==='top'?-62:62))+'px'; fxEl.appendChild(e);
+  e.animate([{transform:'translate(-50%,-50%) scale(.2) rotate(-15deg)',opacity:0},{transform:'translate(-50%,-50%) scale(1.25) rotate(4deg)',opacity:1,offset:.18},{transform:'translate(-50%,-50%) scale(1) rotate(0)',opacity:1,offset:.3},{transform:'translate(-50%,-50%) scale(1) rotate(0)',opacity:1,offset:.85},{transform:'translate(-50%,-70%) scale(.8)',opacity:0}],{duration:2600,fill:'forwards'}); setTimeout(()=>e.remove(),2700);
+  ring(sl.x,sl.y,'#d65aff',70,700,3); setTimeout(()=>ring(sl.x,sl.y,'#ffd34d',90,800,3),180); burst(sl.x,sl.y,14,['#d65aff','#ffd34d','#fff','#7a1fd6'],60,4,800); }
+function netTaunt(k,snd){ doTaunt(k,snd==='amara'?'amara':'barame'); }
+function pressTaunt(k){ const snd=Math.random()<.5?'barame':'amara'; if(online.on){ const m={t:'taunt',k,s:snd}; if(net.isHost) sendAll(m); else if(net.hostConn) try{ net.hostConn.send(m); }catch(e){} } doTaunt(k,snd); }
+$('bTaunt').onclick=()=>{ const b=$('bTaunt'); if(b.classList.contains('go')) return; const k=absIdx(viewSeat); if(!tauntFor(viewSeat)) return; b.classList.remove('show'); b.classList.add('go'); setTimeout(()=>{ b.classList.remove('go'); },480); pressTaunt(k); };
 async function beginTurn(seat){
   const g=gen; currentTurn=seat; if(seat===viewSeat&&!botControlled(seat)) setTimeout(()=>{ if(g===gen&&currentTurn===seat) sample('turn'); },550);
   await forcedReveal(seat);
   if(g!==gen) return;
   busy=false;
+  if(online.on&&net.isHost&&online.bots&&online.bots[absIdx(seat)]&&tauntFor(seat)){ const k=absIdx(seat); setTimeout(()=>{ if(g===gen&&!tauntUsed[k]){ const snd=Math.random()<.5?'barame':'amara'; sendAll({t:'taunt',k,s:snd}); doTaunt(k,snd); } },500+Math.random()*900); }
   syncUI();
 }
 async function doReveal(seat,forced){
@@ -2178,7 +2216,7 @@ async function deal(od){
   currentTurn='dealing'; busy=true; gameActive=false;
   $('overlay').style.display='none'; $('ovB').style.display=''; hideEnd();
   hideRank(); playEl.innerHTML=''; handEl.innerHTML=''; fxEl.innerHTML=''; $('joker').style.visibility=''; $('joker').classList.remove('armed'); manualOrder={}; drag=null; setSort('suit');
-  trick=[]; ledSuit=null; leadSeat=null; trickNo=1; selectedId=null;
+  trick=[]; ledSuit=null; leadSeat=null; trickNo=1; selectedId=null; tauntPlan=null; tauntUsed={}; $('bTaunt').classList.remove('show','go');
   handsWon={A:0,B:0}; tensCap={A:[],B:[]}; ghobaDone=false; jokerCard=null; jokerRevealed=false; ultimateSuit=null; stoneReady=false; pendingMorph=false; stopFire(); memReset(); ultByA=false;
   hands={bottom:[],left:[],top:[],right:[]};
   const seq=[];
@@ -2312,8 +2350,8 @@ const Snd=(()=>{
   function stopCur(f=.5){ if(!cur) return; const c=cur; cur=null; try{ c.g.gain.cancelScheduledValues(T()); c.g.gain.setValueAtTime(c.g.gain.value,T()); c.g.gain.linearRampToValueAtTime(0,T()+f); c.s.stop(T()+f+.05); }catch(e){} }
   async function music(n,loop=true){ want=n?{n,loop}:null; if(!ctx||!n){ if(!n) stopCur(); return; } if(cur&&cur.n===n) return; const my=++tok; const b=await load(n); if(my!==tok||!b) return;
     stopCur(.4); const s=ctx.createBufferSource(); s.buffer=b; s.loop=loop; const g=ctx.createGain(); g.gain.setValueAtTime(0,T()); g.gain.linearRampToValueAtTime(1,T()+(loop?.8:.05)); s.connect(g); g.connect(musB); s.start(); cur={n,s,g}; s.onended=()=>{ if(cur&&cur.s===s) cur=null; }; }
-  let active=0, afterEnd=false; const sb={}, live={}; const SAMPLES=['handlost','handwon','turn','play','lead','select','teach','joker','tens23','dhigith','countdown','countdown2','joker2','ten1','ten2','ten3','en1','en2','en3','rasi','dog','actuli','two10s','yedard','ghoba','ghoba','gathiya','joined','lalo','market'];
-  const MILE=['ten1','ten2','ten3','en1','en2','en3','rasi','dog','actuli','two10s','yedard','gathiya','lalo','market'], killS=n=>{ const t=live[n]; if(!t) return; live[n]=null; try{ t.g.gain.cancelScheduledValues(T()); t.g.gain.setValueAtTime(t.g.gain.value,T()); t.g.gain.linearRampToValueAtTime(0,T()+.03); t.s.stop(T()+.05); }catch(e){} };
+  let active=0, afterEnd=false; const sb={}, live={}; const SAMPLES=['handlost','handwon','turn','play','lead','select','teach','joker','tens23','dhigith','countdown','countdown2','joker2','ten1','ten2','ten3','en1','en2','en3','rasi','dog','actuli','two10s','yedard','ghoba','barame','amara','gathiya','joined','lalo','market'];
+  const MILE=['ten1','ten2','ten3','en1','en2','en3','rasi','dog','actuli','two10s','yedard','ghoba','barame','amara','gathiya','lalo','market'], killS=n=>{ const t=live[n]; if(!t) return; live[n]=null; try{ t.g.gain.cancelScheduledValues(T()); t.g.gain.setValueAtTime(t.g.gain.value,T()); t.g.gain.linearRampToValueAtTime(0,T()+.03); t.s.stop(T()+.05); }catch(e){} };
   let duck=0;
   const duckOff=()=>{ if(--duck>0) return; duck=0; try{ musB.gain.cancelScheduledValues(T()); musB.gain.setValueAtTime(musB.gain.value,T()); musB.gain.linearRampToValueAtTime(st.mute?0:st.m*.85,T()+.5); }catch(e){} };
   const duckOn=dur=>{ duck++; try{ musB.gain.cancelScheduledValues(T()); musB.gain.setValueAtTime(musB.gain.value,T()); musB.gain.linearRampToValueAtTime(0,T()+.12); }catch(e){} let done=false; const once=()=>{ if(done) return; done=true; duckOff(); }; setTimeout(once,(dur||3)*1000+1200); return once; };
@@ -2748,6 +2786,7 @@ function hostData(c,m){
   if(m.t==='rk'){ const p=net.lobby&&net.lobby.players.find(x=>x.pid===c.peer); if(p){ p.rk=Math.max(0,Math.min(6,m.rk|0)); if(m.name) p.name=String(m.name).slice(0,24); if(m.avatar!==undefined) p.avatar=cleanAv(m.avatar); bcastLobby(); } return; }
   if(m.t==='move'){ sendAll(m,c.peer); pushMove(m); }
   else if(m.t==='sel'){ const k=(online.pids||[]).indexOf(c.peer); if(k<0) return; const o={t:'sel',k,i:m.i|0}; sendAll(o,c.peer); netSel(k,o.i); }
+  else if(m.t==='taunt'){ const k=(online.pids||[]).indexOf(c.peer); if(k<0||k!==(m.k|0)) return; const o={t:'taunt',k,s:m.s==='amara'?'amara':'barame'}; sendAll(o,c.peer); netTaunt(k,o.s); }
   else if(m.t==='chat'){ const k=(online.pids||[]).indexOf(c.peer); if(k<0) return; const o={t:'chat',k,text:String(m.text||'').slice(0,34)}; sendAll(o,c.peer); netChat(k,o.text); }
   else if(m.t==='leave') hostDrop(c.peer);
   else hostAct(c.peer,m);
@@ -2798,6 +2837,7 @@ function clientData(m){
   else if(m.t==='move') pushMove(m);
   else if(m.t==='sel') netSel(m.k|0,m.i|0);
   else if(m.t==='chat') netChat(m.k|0,m.text);
+  else if(m.t==='taunt') netTaunt(m.k|0,m.s);
   else if(m.t==='closed') netLost('The host closed the room');
   else if(m.t==='abort'){ mtoast((m.who||'A player')+' left the game'); if(online.on) toLobby(); }
 }
@@ -3372,7 +3412,7 @@ $('dHide').onclick=()=>{ $('dbg').style.display='none'; };
 /* ================= first-load screen: everything is downloaded before the menu shows ================= */
 window.PRE={}; window.PREU={}; document.body.appendChild($('loading'));   /* full-screen, outside the scaled stage */
 (function(){
-  const FILES=[['audio/countdown.mp3',140478],['audio/countdown2.mp3',116647],['audio/two10s.mp3',129652],['audio/ghoba.mp3',24695],['audio/yedard.mp3',147971],['audio/dhigith.mp3',125431],['audio/en1.mp3',39750],['audio/en2.mp3',43093],['audio/en3.mp3',44765],['audio/handlost.wav',60186],['audio/handwon.wav',9388],['audio/joker.mp3',144657],['audio/joker2.mp3',132537],['audio/lead.wav',16676],['audio/menu1.mp3',3907701],['audio/menu2.mp3',3792867],['audio/menu3.mp3',2923564],['audio/menu4.mp3',3409233],['audio/menu5.mp3',3345964],['audio/menu6.mp3',3563930],['audio/play.wav',14594],['audio/rasi.mp3',30555],['audio/actuli.mp3',67654],['audio/dog.mp3',60806],['audio/joined.mp3',36909],['audio/lalo.mp3',65944],['audio/market.mp3',64187],['audio/gathiya.mp3',144583],['audio/select.wav',706],['audio/teachfull.mp3',34246],['audio/ten1.mp3',59394],['audio/ten2.mp3',76530],['audio/ten3.mp3',64827],['audio/tens23.mp3',87815],['audio/turn.wav',36178],['audio/winwithfour10.mp3',3146022],['audio/losingsweep.mp3',1206634],['rank0.png',113284],['rank1.png',114943],['rank2.png',118107],['rank3.png',119629],['rank4.png',119743],['rank5.png',118418],['rank6.png',97304],['icon-192.png',31293],['icon-512.png',167597],['metalmania.woff2',76484],['m6x11.ttf',13068]], TOTAL=FILES.filter(f=>!/^audio\/menu\d\.mp3$/.test(f[0])).reduce((a,f)=>a+f[1],0)+3500000, bv=(document.getElementById('build').textContent.match(/\d+/)||[0])[0];
+  const FILES=[['audio/countdown.mp3',140478],['audio/countdown2.mp3',116647],['audio/two10s.mp3',129652],['audio/ghoba.mp3',24695],['audio/barame.mp3',106639],['audio/amara.mp3',30612],['audio/yedard.mp3',147971],['audio/dhigith.mp3',125431],['audio/en1.mp3',39750],['audio/en2.mp3',43093],['audio/en3.mp3',44765],['audio/handlost.wav',60186],['audio/handwon.wav',9388],['audio/joker.mp3',144657],['audio/joker2.mp3',132537],['audio/lead.wav',16676],['audio/menu1.mp3',3907701],['audio/menu2.mp3',3792867],['audio/menu3.mp3',2923564],['audio/menu4.mp3',3409233],['audio/menu5.mp3',3345964],['audio/menu6.mp3',3563930],['audio/play.wav',14594],['audio/rasi.mp3',30555],['audio/actuli.mp3',67654],['audio/dog.mp3',60806],['audio/joined.mp3',36909],['audio/lalo.mp3',65944],['audio/market.mp3',64187],['audio/gathiya.mp3',144583],['audio/select.wav',706],['audio/teachfull.mp3',34246],['audio/ten1.mp3',59394],['audio/ten2.mp3',76530],['audio/ten3.mp3',64827],['audio/tens23.mp3',87815],['audio/turn.wav',36178],['audio/winwithfour10.mp3',3146022],['audio/losingsweep.mp3',1206634],['rank0.png',113284],['rank1.png',114943],['rank2.png',118107],['rank3.png',119629],['rank4.png',119743],['rank5.png',118418],['rank6.png',97304],['icon-192.png',31293],['icon-512.png',167597],['metalmania.woff2',76484],['m6x11.ttf',13068]], TOTAL=FILES.filter(f=>!/^audio\/menu\d\.mp3$/.test(f[0])).reduce((a,f)=>a+f[1],0)+3500000, bv=(document.getElementById('build').textContent.match(/\d+/)||[0])[0];
   const el=$('loading'), fill=$('ldFill'), txt=$('ldTxt'), btn=$('ldBtn'); let got=0; const per={};
   let bg=false; const upd=()=>{ if(bg) return; const pc=Math.min(100,Math.floor(got/TOTAL*100)); fill.style.width=pc+'%'; txt.textContent=pc+'%  ('+(got/1048576).toFixed(1)+' / '+(TOTAL/1048576).toFixed(1)+' MB)'; };
   async function one(path,size){
